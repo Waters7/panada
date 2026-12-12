@@ -61,7 +61,7 @@ class DemoSeeder extends Seeder
             'nomor_sk' => 'HK.02.03/F.XXX/3751/2026 (contoh)',
             'tanggal_sk' => '2026-12-07',
             'tanggal_lulus' => '2026-12-07',
-            'tanggal_ijazah' => '2027-01-20',
+            'tanggal_ijazah' => '2026-12-17',
             'tanggal_wisuda' => '2027-01-20',
             'batas_verifikasi' => '2026-12-31',
         ]);
