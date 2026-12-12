@@ -48,7 +48,7 @@
 
     {{-- ======================= SUDAH DIKIRIM ======================= --}}
     @if ($terkirim)
-        <div class="card p-6 space-y-4">
+        <div id="lembar" class="card p-6 space-y-4 scroll-mt-20">
             <p class="pill bg-teal-soft text-teal-ink">{{ $l->tahap->label() }}</p>
             <h2 class="font-serif font-bold text-[28px]">Lembar verifikasi siap dicetak</h2>
             @if ($v && $v->lembar_diterima_at)
@@ -86,7 +86,7 @@
         </div>
 
 
-        <div id="tracer" class="card p-5 sm:p-6 space-y-4">
+        <div id="tracer" class="card p-5 sm:p-6 space-y-4 scroll-mt-20">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="font-head font-bold text-[20px] flex-1">Tracer study</h2>
                 @if ($tracer)
@@ -118,7 +118,7 @@
         </div>
 
 
-        <div id="buku" class="card p-5 sm:p-6 space-y-3">
+        <div id="buku" class="card p-5 sm:p-6 space-y-3 scroll-mt-20">
             <h2 class="font-head font-bold text-[20px]">Buku alumni</h2>
             <p class="text-body">Kartu Anda di buku alumni angkatan {{ $l->gelombang->tanggal_lulus->format('Y') }} memuat pas foto, nama, NIM, prodi, tempat dan tanggal lahir, serta tanggal yudisium dan wisuda. Buku hanya bisa dibuka alumni dan petugas yang sudah masuk.</p>
             <form method="POST" action="{{ route('lulusan.privasi') }}" class="flex flex-wrap items-center gap-3">
@@ -130,7 +130,7 @@
             <a href="{{ route('buku.baca', $l->gelombang->tanggal_lulus->format('Y')) }}" class="btn-primary">Lihat Buku Alumni</a>
         </div>
 
-        <div class="card p-6">
+        <div id="riwayat" class="card p-6 scroll-mt-20">
             <h2 class="font-head font-bold text-[20px] mb-3">Riwayat ijazah</h2>
             <ol class="space-y-3 border-l-2 border-line pl-4">
                 @foreach ($riwayat as $r)

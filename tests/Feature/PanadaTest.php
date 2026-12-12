@@ -139,3 +139,18 @@ it('mengunci draft setelah kuota habis', function () {
     $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'tanggal_lahir' => $l->tanggal_lahir]);
     $this->post(route('lulusan.buka'), ['siap' => '1'])->assertForbidden();
 });
+
+it('menampilkan menu samping lulusan dengan progres dan pintasan', function () {
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();
+    $this->actingAs($l, 'lulusan');
+
+    $this->get(route('lulusan.draft'))->assertOk()
+        ->assertSee('Menu lulusan')->assertSee('Progres ijazah')->assertSee('Draft ijazah')
+        ->assertSee('Status ijazah')->assertSee('Buku alumni')
+        ->assertDontSee('Tracer study</span>', false);   // belum kirim: belum ada pintasan tracer
+
+    $l->forceFill(['tahap' => TahapIjazah::DisetujuiJurusan])->save();
+    $this->get(route('lulusan.draft'))->assertSee('Ringkasan ijazah')->assertSee('Riwayat proses')->assertSee('data-bagian="tracer"', false);
+    $this->get(route('cek-status', ['nim' => '711430122901']))->assertDontSee('Menu lulusan');
+});

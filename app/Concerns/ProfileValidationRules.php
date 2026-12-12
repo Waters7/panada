@@ -39,8 +39,9 @@ trait ProfileValidationRules
      */
     protected function emailRules(?int $userId = null): array
     {
+        // Petugas masuk dengan NIP; email opsional (untuk notifikasi & lupa kata sandi).
         return [
-            'required',
+            'nullable',
             'string',
             'email',
             'max:255',

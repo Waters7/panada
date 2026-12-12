@@ -4,9 +4,11 @@
     $lulusan = auth('lulusan')->user();
     // Menu samping kiri untuk petugas di halaman kerja petugas (dan buku alumni).
     $samping = $staf && ($petugas || request()->routeIs('buku.*'));
+    // Menu samping lulusan di halaman lulusan, buku alumni, dan cek status miliknya.
+    $sampingLulusan = ! $staf && $lulusan && (request()->routeIs('lulusan.*', 'buku.*') || (request()->routeIs('cek-status') && request('nim') === $lulusan->nim));
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="motion-safe:scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,7 +37,7 @@
 <header class="sticky top-0 z-30 bg-card border-b border-line" x-data="{ buka: false }">
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3 sm:gap-5">
         <a href="{{ route('beranda') }}" class="flex items-center gap-3 shrink-0" aria-label="PANADA beranda">
-            <span class="bg-white rounded-lg px-1.5 py-1 hidden sm:inline-flex"><img src="{{ asset('img/kemenkes-poltekkes.png') }}" alt="Kemenkes Poltekkes Manado" class="h-8 w-auto"></span>
+            <span class="bg-white rounded-lg px-1.5 py-1 hidden sm:inline-flex items-center gap-1.5"><img src="{{ asset('img/kemenkes-poltekkes.png') }}" alt="Kemenkes Poltekkes Manado" class="h-8 w-auto"><span class="w-px h-6 bg-line" aria-hidden="true"></span><img src="{{ asset('img/logo-bib.png') }}" alt="Bergerak, Inovatif, Berdampak" title="Bergerak, Inovatif, Berdampak" class="h-8 w-auto"></span>
             <img src="{{ asset('img/panada.svg') }}" alt="PANADA" class="logo-light h-10 w-auto">
             <img src="{{ asset('img/panada-putih.svg') }}" alt="PANADA" class="logo-dark h-10 w-auto">
         </a>
@@ -76,9 +78,9 @@
             @include('partials.menu-petugas', ['gaya' => 'daftar'])
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
         @elseif ($lulusan)
-            <a href="{{ route('lulusan.draft') }}" class="block py-3 border-b border-line">Draft Ijazah</a>
-            <a href="{{ route('buku.rak') }}" class="block py-3 border-b border-line">Buku Alumni</a>
-            <form method="POST" action="{{ route('lulusan.keluar') }}">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
+            <p class="pt-3 pb-1 text-[13px] text-muted">Lulusan · {{ $lulusan->nama }} ({{ $lulusan->nim }})</p>
+            <div x-on:click="if ($event.target.closest('a')) buka = false">@include('partials.menu-lulusan', ['gaya' => 'daftar'])</div>
+            <form method="POST" action="{{ route('lulusan.keluar') }}" class="border-t border-line mt-3">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
         @else
             <a href="{{ route('lulusan.masuk') }}" class="block py-3 border-b border-line">Masuk Lulusan</a>
             <a href="{{ route('login') }}" class="block py-3 border-b border-line">Masuk Petugas</a>
@@ -91,6 +93,8 @@
 @if ($samping)
     @include('partials.sidebar-petugas')
     @include('partials.palet-cari')
+@elseif ($sampingLulusan)
+    @include('partials.sidebar-lulusan')
 @endif
 <main id="isi" class="flex-1 min-w-0">
 

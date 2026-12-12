@@ -99,3 +99,14 @@ it('seeder petugas mengambil NIP dari daftar pegawai dan tidak menimpa sandi', f
     $seeder->run(base_path('tests/fixtures/pegawai_fiktif.xlsx'));
     expect(Hash::check('SudahDiganti#1', $a->fresh()->password))->toBeTrue()->and(User::count())->toBe(1);
 });
+
+it('membuka dan menyimpan profil akun NIP tanpa email', function () {
+    config(['panada.wajib_2fa' => false]);
+    $u = petugasNip();
+    $u->update(['wajib_ganti_sandi' => false]);
+    $this->actingAs($u)->withSession(['auth.password_confirmed_at' => time()]);
+
+    $this->get(route('profile.edit'))->assertOk()->assertSee('NIP (untuk masuk)');
+    Livewire::test('pages::settings.profile')->set('name', 'Andika Baru')->set('email', '')->call('updateProfileInformation')->assertHasNoErrors();
+    expect($u->fresh()->name)->toBe('Andika Baru')->and($u->fresh()->email)->toBeNull();
+});
