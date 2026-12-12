@@ -12,11 +12,11 @@ use Illuminate\Support\Str;
 
 /**
  * Buku alumni per angkatan (SPEC Modul 5): sampul → (sambutan) → daftar isi → halaman prodi,
- * 3 alumni per halaman, urut prodi lalu nama A–Z (bawaan) atau NIM / urutan SK.
+ * 2 alumni per halaman (kartu memuat judul KTI; tanggal wisuda di kepala halaman), urut prodi lalu nama A–Z (bawaan) atau NIM / urutan SK.
  */
 class BukuAlumniService
 {
-    public const PER_HALAMAN = 3;
+    public const PER_HALAMAN = 2;
 
     public const URUTAN = ['nama' => 'Nama A–Z', 'nim' => 'NIM', 'sk' => 'Urutan SK'];
 
@@ -110,6 +110,7 @@ class BukuAlumniService
             $g = $perGel->first()->gelombang;
             $noGel = $nomorGel[$g->id] ?? 1;
             $labelGel = ($semuaGel->count() > 1 ? "Gelombang {$noGel} · " : '').'Yudisium '.Tanggal::indo($g->tanggal_lulus);
+            $labelWisuda = 'Wisuda '.($g->tanggal_wisuda ? Tanggal::indo($g->tanggal_wisuda) : 'belum dijadwalkan');
             foreach ($perGel->groupBy('prodi_id') as $kelompok) {
                 $p = $kelompok->first()->prodi;
                 $kunci = $g->id.'-'.$p->id;
@@ -118,6 +119,7 @@ class BukuAlumniService
                     $halaman[] = [
                         'jenis' => 'alumni',
                         'gelombang' => $labelGel,
+                        'wisuda' => $labelWisuda,
                         'kunci' => $kunci,
                         'prodi' => $p->nama_singkat,
                         'prodi_id' => $p->id,

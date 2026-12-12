@@ -147,13 +147,13 @@
                 if (h.jenis === 'penutup') return `<div class="absolute inset-0 flex items-center justify-center"><img src="${ikon}" alt="" class="w-[30cqw] opacity-50"></div>`;
                 return `<div class="absolute inset-0 pt-[7cqw] px-[8cqw] pb-[10cqw] flex flex-col">
                     <div class="flex justify-between items-baseline gap-[2cqw] border-b-[0.6cqw] border-teal-bright pb-[1.5cqw]">
-                        <span class="font-serif font-bold text-[4.6cqw]">${esc(h.prodi)}</span><span class="text-[2.4cqw] bredup text-right">${esc(h.gelombang)}<br>Jurusan ${esc(h.jurusan)}</span></div>
-                    <div class="flex-1 grid grid-rows-3 gap-[2.5cqw] mt-[3cqw]">
+                        <span class="font-serif font-bold text-[4.6cqw]">${esc(h.prodi)}</span><span class="text-[2.4cqw] bredup text-right">${esc(h.gelombang)}<br><b class="text-navy">${esc(h.wisuda ?? '')}</b><br>Jurusan ${esc(h.jurusan)}</span></div>
+                    <div class="flex-1 grid grid-rows-2 gap-[3cqw] mt-[3cqw]">
                     ${h.alumni.map((a) => `<div class="bkartu grid grid-cols-[23cqw_1fr] gap-[4cqw] items-center p-[2.5cqw] rounded-[2cqw] ${this.cocok(a) || a.id === saya ? 'outline-[0.6cqw] outline-solid outline-lime' : ''}">
                         ${a.foto ? `<img src="${a.foto}" alt="Pas foto ${esc(a.nama)}" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-[1.2cqw]">`
                                  : `<div class="bsiluet aspect-[3/4] rounded-[1.2cqw] flex items-center justify-center font-serif font-semibold text-[8cqw] text-navy" aria-hidden="true">${esc(a.inisial)}</div>`}
                         <div class="text-[2.7cqw] leading-[1.45] bteks"><p class="m-0 mb-[1.2cqw] font-serif font-bold text-[4.2cqw] leading-tight text-navy">${esc(a.nama)}</p>
-                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Yudisium</b> ${esc(a.yudisium)}<br><b class="text-navy">Wisuda</b> ${esc(a.wisuda)}${a.judul ? `<br><b class="text-navy">Tugas akhir</b> <i>${esc(a.judul)}</i>` : ''}</div></div>`).join('')}
+                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Yudisium</b> ${esc(a.yudisium)}<br><b class="text-navy">Judul KTI</b> <i>${esc(a.judul || '–')}</i></div></div>`).join('')}
                     </div>${this.kaki(no)}</div>`;
             },
         };

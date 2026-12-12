@@ -289,7 +289,7 @@ Satu buku digital per angkatan lulusan (tahun lulus), dibuka seperti buku sunggu
 
 ### Cetak buku alumni
 
-- Tombol **Cetak buku** menghasilkan A4 tegak, **3 alumni per halaman**, urut per program studi lalu nama A–Z.
+- Tombol **Cetak buku** menghasilkan A4 tegak, **2 alumni per halaman**, urut per program studi lalu nama A–Z. Kartu memuat judul KTI; tanggal wisuda ditulis di kepala halaman.
 - Setiap alumni: pas foto 3×4, nama, NIM, program studi, tempat dan tanggal lahir, tanggal yudisium, tanggal wisuda.
 - Halaman berkepala nama prodi dan jurusan, berkaki judul buku dan nomor halaman; ada sampul dan daftar isi dengan nomor halaman.
 

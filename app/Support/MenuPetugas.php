@@ -33,6 +33,7 @@ class MenuPetugas
         'cetak' => 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
         'sandi' => 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
         'bantuan' => 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
+        'pin' => 'M4 7h16M4 12h16M4 17h10M17 15l2 2 3-4',
         'notifikasi' => 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
     ];
 
@@ -55,6 +56,7 @@ class MenuPetugas
             'Ijazah' => [
                 [$SDJ, 'admin.bantuan', 'Permintaan Bantuan', 'bantuan', 'tolong tiket keluhan login tidak bisa masuk'],
                 [$SDJ, 'admin.verifikasi', 'Verifikasi Draft', 'verifikasi', 'setujui kembalikan draft jurusan'],
+                [$SDJ, 'admin.isi-pin', 'Isi PIN Ijazah', 'pin', 'nomor ijazah nasional pisn massal tempel excel'],
                 [$SDJP, 'admin.status', $u->akademik() ? 'Status Ijazah' : 'Status Cetak', 'status', 'cetak tahap ttd'],
                 [$SD, 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
                 [$SD, 'admin.tanda-terima', 'Tanda Terima', 'terima', 'serah ambil wisuda'],
@@ -100,6 +102,7 @@ class MenuPetugas
         return Cache::remember("menu-lencana:{$u->id}", 60, function () use ($u) {
             $n = [];
             if ($u->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan'])) {
+                $n['admin.isi-pin'] = $u->batasiLulusan(Lulusan::query())->whereNull('pin_hash')->where('tahap', '<', TahapIjazah::Tercetak->value)->count();
                 $n['admin.bantuan'] = PermintaanBantuan::untuk($u)->where('status', 'baru')->count();
                 $n['admin.verifikasi'] = $u->batasiLulusan(Lulusan::query())->where('tahap', TahapIjazah::DikirimLulusan->value)->count();
             }

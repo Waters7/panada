@@ -2,7 +2,7 @@
 <div class="bg-navy-band text-white">
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
         <h1 class="font-serif font-bold text-[34px] sm:text-[44px] leading-tight">Rak Buku Alumni</h1>
-        <p class="mt-2 text-[17px] text-white/80 max-w-[640px]">Satu buku untuk setiap angkatan lulusan. Pilih buku untuk membukanya; tiap halaman memuat 3 alumni, dengan penanda per program studi.</p>
+        <p class="mt-2 text-[17px] text-white/80 max-w-[640px]">Satu buku untuk setiap angkatan lulusan. Pilih buku untuk membukanya; tiap halaman memuat {{ \App\Services\BukuAlumniService::PER_HALAMAN }} alumni, dengan penanda per program studi.</p>
         <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 items-end">
             @forelse ($rak as $b)
                 @php $ada = $b['jumlah'] > 0 && (! $b['buku'] || $b['buku']->terbit || $pengelola || auth('web')->check()); @endphp
@@ -31,7 +31,7 @@
                     <p class="text-[13px] text-white/70">
                         @if (! $b['jumlah']) Data belum diimpor
                         @elseif ($b['buku'] && ! $b['buku']->terbit) {{ $b['jumlah'] }} alumni · belum terbit
-                        @else {{ $b['jumlah'] }} alumni · {{ (int) ceil($b['jumlah'] / 3) }}+ halaman
+                        @else {{ $b['jumlah'] }} alumni · {{ (int) ceil($b['jumlah'] / \App\Services\BukuAlumniService::PER_HALAMAN) }}+ halaman
                         @endif
                     </p>
                 @if ($ada) </a> @else </div> @endif

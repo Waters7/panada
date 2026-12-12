@@ -52,14 +52,14 @@ it('membuka buku untuk petugas yang sudah memasang 2FA', function () {
     $this->actingAs($tanpa2fa)->get(route('buku.baca', 2026))->assertRedirect(route('security.edit'));
 });
 
-it('menyusun buku 3 alumni per halaman, urut prodi lalu nama A–Z, dengan daftar isi bernomor halaman', function () {
+it('menyusun buku 2 alumni per halaman, urut prodi lalu nama A–Z, dengan daftar isi bernomor halaman', function () {
     $b = app(BukuAlumniService::class)->susun(2026, untukCetak: true);
     $hal = collect($b['halaman']);
     $alumni = $hal->where('jenis', 'alumni');
 
     expect($hal->first()['jenis'])->toBe('sampul')
         ->and($hal[1]['jenis'])->toBe('daftar_isi')
-        ->and($alumni->every(fn ($h) => count($h['alumni']) >= 1 && count($h['alumni']) <= 3))->toBeTrue()
+        ->and($alumni->every(fn ($h) => count($h['alumni']) >= 1 && count($h['alumni']) <= BukuAlumniService::PER_HALAMAN))->toBeTrue()
         ->and($alumni->sum(fn ($h) => count($h['alumni'])))->toBe(Lulusan::count());
 
     // Urutan: prodi (urutan master), lalu nama A–Z.
@@ -73,11 +73,11 @@ it('menyusun buku 3 alumni per halaman, urut prodi lalu nama A–Z, dengan dafta
     foreach ($b['daftar_isi'] as $d) {
         expect($hal[$d['halaman'] - 1]['prodi'])->toBe($d['prodi']);
         $milik = $alumni->where('prodi', $d['prodi'])->values();
-        expect($milik->slice(0, -1)->every(fn ($h) => count($h['alumni']) === 3))->toBeTrue();
+        expect($milik->slice(0, -1)->every(fn ($h) => count($h['alumni']) === BukuAlumniService::PER_HALAMAN))->toBeTrue();
     }
 });
 
-it('membuat PDF buku A4 tegak dengan jumlah halaman sesuai 3 alumni per halaman', function () {
+it('membuat PDF buku A4 tegak dengan jumlah halaman sesuai 2 alumni per halaman', function () {
     $b = app(BukuAlumniService::class)->susun(2026, untukCetak: true);
     $pdf = $this->actingAs($this->l, 'lulusan')->get(route('buku.pdf', 2026));
     $pdf->assertOk()->assertHeader('content-type', 'application/pdf');

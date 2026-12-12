@@ -9,7 +9,7 @@
     .serif { font-family: dejavuserif; }
     .kepala { border-bottom: 0.6mm solid #0AA899; padding-bottom: 1.5mm; margin-bottom: 4mm; }
     .kepala td { vertical-align: bottom; }
-    .kartu { width: 100%; height: 76mm; border: 0.25mm solid #E6DFCC; background: #FFFFFF; margin-bottom: 4mm; }
+    .kartu { width: 100%; height: 112mm; border: 0.25mm solid #E6DFCC; background: #FFFFFF; margin-bottom: 4mm; }
     .kartu td { vertical-align: middle; }
     .foto { width: 30mm; height: 40mm; }
     .siluet { width: 30mm; height: 40mm; background: #DCEEEA; color: #0D3F6E; text-align: center; font-family: dejavuserif; font-size: 26pt; font-weight: bold; }
@@ -74,15 +74,15 @@
     @elseif ($h['jenis'] === 'alumni')
         <table width="100%" class="kepala"><tr>
             <td class="serif" style="font-size: 17pt; font-weight: bold; color: #0D3F6E;">{{ $h['prodi'] }}</td>
-            <td align="right" style="font-size: 9pt; color: #55687A;">{{ $h['gelombang'] }}<br>Jurusan {{ $h['jurusan'] }}</td>
+            <td align="right" style="font-size: 9pt; color: #55687A;">{{ $h['gelombang'] }}<br><b style="color: #0D3F6E;">{{ $h['wisuda'] }}</b><br>Jurusan {{ $h['jurusan'] }}</td>
         </tr></table>
         @foreach ($h['alumni'] as $a)
             <table class="kartu" cellpadding="0" cellspacing="0"><tr>
-                <td style="width: 40mm; height: 76mm; padding-left: 6mm;">
+                <td style="width: 46mm; height: 112mm; padding-left: 6mm;">
                     @if ($a['foto'])
-                        <img src="{{ $a['foto'] }}" class="foto" style="width: 30mm; height: 40mm;">
+                        <img src="{{ $a['foto'] }}" class="foto" style="width: 36mm; height: 48mm;">
                     @else
-                        <table cellpadding="0" cellspacing="0" style="width: 30mm;"><tr><td class="siluet" style="width: 30mm; height: 40mm; vertical-align: middle;">{{ $a['inisial'] }}</td></tr></table>
+                        <table cellpadding="0" cellspacing="0" style="width: 36mm;"><tr><td class="siluet" style="width: 36mm; height: 48mm; vertical-align: middle;">{{ $a['inisial'] }}</td></tr></table>
                     @endif
                 </td>
                 <td style="padding: 0 6mm;">
@@ -92,8 +92,7 @@
                         <tr><td class="l">Prodi</td><td>{{ $a['prodi'] }}</td></tr>
                         <tr><td class="l">Lahir</td><td>{{ $a['lahir'] }}</td></tr>
                         <tr><td class="l">Yudisium</td><td>{{ $a['yudisium'] }}</td></tr>
-                        <tr><td class="l">Wisuda</td><td>{{ $a['wisuda'] }}</td></tr>
-                        @if ($a['judul'])<tr><td class="l">Tugas akhir</td><td><i>{{ $a['judul'] }}</i></td></tr>@endif
+                        <tr><td class="l">Judul KTI</td><td><i>{{ $a['judul'] ?: '–' }}</i></td></tr>
                     </table>
                 </td>
             </tr></table>
