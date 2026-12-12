@@ -32,6 +32,10 @@ jobs:
             echo "Percobaan $i: HTTP $kode"; [ "$kode" = 200 ] && break; sleep 3
           done
           docker compose exec -T app php artisan about --only=environment
+          docker compose exec -T app php -m | tee /tmp/ext.txt
+          ! grep -qi "warning" /tmp/ext.txt
+          for e in gd intl zip pdo_mysql bcmath; do grep -qx "$e" /tmp/ext.txt || { echo "::error::ekstensi $e tidak ada"; exit 1; }; done
+          docker compose exec -T -u www-data app php artisan db:seed --force
           docker compose exec -T app php -r 'echo is_executable("/usr/bin/soffice") ? "soffice ada\n" : "soffice TIDAK ada\n";'
           [ "$kode" = 200 ] || { docker compose logs app | tail -80; exit 1; }
 

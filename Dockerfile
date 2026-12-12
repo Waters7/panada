@@ -27,7 +27,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-dejavu-core libreoffice-writer-nogui unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd intl zip pdo_mysql bcmath exif opcache pcntl \
-    && apt-get purge -y --auto-remove libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev libicu-dev \
     && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-panada.ini
