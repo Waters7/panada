@@ -29,6 +29,7 @@ class MenuPetugas
         'master' => 'M12 3c4.97 0 9 1.34 9 3s-4.03 3-9 3-9-1.34-9-3 4.03-3 9-3zM3 6v12c0 1.66 4.03 3 9 3s9-1.34 9-3V6M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3',
         'pengguna' => 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
         'akun' => 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+        'notifikasi' => 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
     ];
 
     /** @return list<array{judul: string, item: list<array{rute: string, label: string, ikon: string, lencana: int, kata: string}>}> */
@@ -64,6 +65,7 @@ class MenuPetugas
             ],
             'Pengaturan' => [
                 [['super_admin'], 'admin.pengguna', 'Pengguna', 'pengguna', 'akun petugas peran nip'],
+                [['super_admin'], 'admin.notifikasi', 'Notifikasi Email & WA', 'notifikasi', 'smtp token wa fonnte gmail'],
                 [null, 'profile.edit', 'Akun & 2FA', 'akun', 'profil kata sandi keamanan'],
             ],
         ];

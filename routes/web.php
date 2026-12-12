@@ -94,6 +94,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
     Route::livewire('/tracer', Admin\Tracer::class)->middleware('role:super_admin|admin_direktorat|admin_tracer')->name('tracer');
 
     Route::livewire('/pengguna', Admin\Pengguna::class)->middleware('role:super_admin')->name('pengguna');
+    Route::livewire('/pengaturan-notifikasi', Admin\PengaturanNotifikasi::class)->middleware('role:super_admin')->name('notifikasi');
 });
 
 // Hasil pindai QR lembar verifikasi → profil lulusan (petugas).

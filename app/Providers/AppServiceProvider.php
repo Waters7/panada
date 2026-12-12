@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\PengaturanNotifikasi;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -27,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // SMTP & gateway WA dari menu Pengaturan Notifikasi (menimpa .env bila diisi).
+        try {
+            PengaturanNotifikasi::terapkan();
+        } catch (\Throwable $e) {
+            // DB belum siap (mis. saat build image / migrasi pertama): tetap jalan dengan .env.
+        }
 
         // Halaman publik saat pengumuman: banyak pengguna dari satu IP NAT kampus/operator.
         RateLimiter::for('cek-status', fn (Request $r) => [
