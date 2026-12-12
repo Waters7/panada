@@ -174,6 +174,12 @@ class Lulusan extends Authenticatable
         return static::where('pin_hash', self::hash($pin))->first();
     }
 
+    /** NIK tersamar untuk ditampilkan: 7171 •••• •••• 0001. */
+    public static function samarkanNik(?string $nik): string
+    {
+        return $nik && strlen($nik) === 16 ? substr($nik, 0, 4).' •••• •••• '.substr($nik, -4) : '—';
+    }
+
     public static function cariNik(string $nik): ?self
     {
         return static::where('nik_hash', self::hash($nik))->first();

@@ -35,9 +35,9 @@
     </div>
 
     <div class="card overflow-x-auto">
-        <table class="tbl min-w-[820px]">
+        <table class="tbl min-w-[820px]" data-urut="server">
             <thead>
-                <tr><th class="w-12">No</th><th>Nama</th><th>NIM</th><th>Tempat, tanggal lahir</th><th>Status</th><th>Aksi</th></tr>
+                <tr><th class="w-12">No</th><x-th-urut kolom="nama" :urut="$urut" :arah="$arah">Nama</x-th-urut><x-th-urut kolom="nim" :urut="$urut" :arah="$arah">NIM</x-th-urut><x-th-urut kolom="ttl" :urut="$urut" :arah="$arah">Tempat, tanggal lahir</x-th-urut><x-th-urut kolom="tahap" :urut="$urut" :arah="$arah">Status</x-th-urut><th>Aksi</th></tr>
             </thead>
             <tbody>
             @forelse ($daftar as $l)

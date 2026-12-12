@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\TahapIjazah;
+use App\Livewire\Concerns\UrutTabel;
 use App\Models\Prodi;
 use App\Models\VerifikasiLulusan;
 use Livewire\Attributes\Layout;
@@ -15,7 +16,7 @@ use Livewire\WithPagination;
 #[Title('Verifikasi Draft')]
 class Verifikasi extends KomponenPetugas
 {
-    use WithPagination;
+    use UrutTabel, WithPagination;
 
     #[Url]
     public string $status = 'menunggu';
@@ -69,8 +70,13 @@ class Verifikasi extends KomponenPetugas
             'jumlah' => collect($tab)->map(fn ($l, $k) => $this->query($k)->count()),
             'daftar' => $this->query($this->status)->with(['prodi', 'verifikasiTerakhir'])
                 ->withCount(['masalah as masalah_terbuka' => fn ($m) => $m->where('status', 'terbuka')])
-                ->orderBy('prodi_id')->orderBy('nama')->paginate(25),
+                ->tap(fn ($q) => $this->terapkanUrut($q, fn ($q) => $q->orderBy('prodi_id')->orderBy('nama')))->paginate(25),
             'semuaProdi' => Prodi::when($this->jurusanTerkunci(), fn ($q, $j) => $q->where('jurusan_id', $j))->orderBy('urutan')->get(),
         ]);
+    }
+
+    protected function kolomUrut(): array
+    {
+        return self::urutLulusan();
     }
 }

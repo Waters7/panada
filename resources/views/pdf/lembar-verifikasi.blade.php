@@ -53,6 +53,14 @@
             <td align="center"><img src="{{ $ttd($v->{'ttd_'.$k.'_path'}) }}" style="height: 11mm;"></td>
         </tr>
     @endforeach
+    @if ($v->nik_status)
+        <tr>
+            <td>NIK<br><span class="muted">{{ \App\Models\Lulusan::samarkanNik($l->nik) }}</span></td>
+            <td>{{ $v->nik_status === 'koreksi' ? 'Tidak sesuai' : ($v->nik_status === 'diisi' ? 'Diisi lulusan' : 'Sesuai') }}</td>
+            <td>{{ $v->nik_status === 'koreksi' ? \App\Models\Lulusan::samarkanNik($v->nikUsulan()) : '–' }}</td>
+            <td align="center">–</td>
+        </tr>
+    @endif
 </table>
 
 <div class="kotak" style="margin-top: 3mm;">

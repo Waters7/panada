@@ -9,6 +9,7 @@
     <div>
         <p class="text-[14px] text-muted">Wajib diisi sebelum ijazah diserahkan</p>
         <h1 class="font-serif font-bold text-[32px] sm:text-[38px]">Tanda Terima Ijazah</h1>
+        <p class="mt-2"><a href="{{ route('admin.tanda-terima.massal') }}" class="btn-outline btn-sm">Tanda terima wisuda massal (per gelombang)</a></p>
     </div>
 
     <form method="GET" action="{{ route('admin.tanda-terima') }}" class="card p-4 sm:p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end">

@@ -16,7 +16,7 @@ Satu berkas per prodi, satu sheet. Baris header diawali sel `NO`. Kolom:
 | TEMPAT LAHIR | Kawangkoan | |
 | TANGGAL LAHIR | 13 Januari 2004 | Teks Indonesia; kadang tanggal Excel atau angka serial (mis. 38669) |
 | Program Studi | Program Studi Keperawatan Program Sarjana Terapan | Nama resmi |
-| Gelar | Sarjana Terapan Keperawatan (S.Tr.Kep.) | |
+| Gelar | Sarjana Terapan Keperawatan (S.Tr.Kep) | |
 | NIK | 7171092908050004 | 16 digit. Di beberapa berkas kolom ini **bergeser** dan berisi L/P |
 | JENIS KELAMIN | Perempuan / P / Wanita / Laki-laki / Pria / L | Normalisasi ke L/P |
 | AGAMA | Kristen / Protestan / Kristen Protestan / islam | Normalisasi ke daftar baku |
@@ -57,19 +57,19 @@ Laporan impor: jumlah masuk / ditolak / ditandai, dan tombol unduh baris bermasa
 
 | Kode | Nama resmi | Gelar | Jurusan |
 | --- | --- | --- | --- |
-| 14901 | Program Studi Pendidikan Profesi Ners Program Profesi | Ners (Ns.) | Keperawatan |
-| 14301 | Program Studi Keperawatan Program Sarjana Terapan | Sarjana Terapan Keperawatan (S.Tr.Kep.) | Keperawatan |
-| 14401 | Program Studi Keperawatan Program Diploma Tiga | Ahli Madya Keperawatan (A.Md.Kep.) | Keperawatan |
-| 13331 | Program Studi Promosi Kesehatan Program Sarjana Terapan | Sarjana Terapan Kesehatan (S.Tr.Kes.) | Keperawatan |
-| 15301 | Program Studi Kebidanan Program Sarjana Terapan | Sarjana Terapan Kebidanan (S.Tr.Keb.) | Kebidanan (kelas RPL) |
-| (belum ada) | Program Studi Kebidanan Program Diploma Tiga | Ahli Madya Kebidanan (A.Md.Keb.) | Kebidanan |
-| 13311 | Program Studi Gizi dan Dietetika Program Sarjana Terapan | Sarjana Terapan Gizi dan Dietetika (S.Tr.Gz.) | Gizi (Reguler & RPL) |
-| 13411 | Program Studi Gizi Program Diploma Tiga | Ahli Madya Gizi (A.Md.Gz.) | Gizi |
-| 13351 | Program Studi Sanitasi Lingkungan Program Sarjana Terapan | Sarjana Terapan Kesehatan (S.Tr.Kes.) | Kesehatan Lingkungan (Reguler & RPL) |
-| 13451 | Program Studi Sanitasi Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes.) | Kesehatan Lingkungan |
-| 12402 | Program Studi Kesehatan Gigi Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes.) | Kesehatan Gigi |
-| 48401 | Program Studi Farmasi Program Diploma Tiga | Ahli Madya Farmasi (A.Md.Farm.) | Farmasi |
-| 13453 | Program Studi Teknologi Laboratorium Medis Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes.) | Teknologi Laboratorium Medis |
+| 14901 | Program Studi Pendidikan Profesi Ners Program Profesi | Ners (Ns) | Keperawatan |
+| 14301 | Program Studi Keperawatan Program Sarjana Terapan | Sarjana Terapan Keperawatan (S.Tr.Kep) | Keperawatan |
+| 14401 | Program Studi Keperawatan Program Diploma Tiga | Ahli Madya Keperawatan (A.Md.Kep) | Keperawatan |
+| 13331 | Program Studi Promosi Kesehatan Program Sarjana Terapan | Sarjana Terapan Kesehatan (S.Tr.Kes) | Keperawatan |
+| 15301 | Program Studi Kebidanan Program Sarjana Terapan | Sarjana Terapan Kebidanan (S.Tr.Keb) | Kebidanan (kelas RPL) |
+| (belum ada) | Program Studi Kebidanan Program Diploma Tiga | Ahli Madya Kebidanan (A.Md.Keb) | Kebidanan |
+| 13311 | Program Studi Gizi dan Dietetika Program Sarjana Terapan | Sarjana Terapan Gizi (S.Tr.Gz) | Gizi (Reguler & RPL) |
+| 13411 | Program Studi Gizi Program Diploma Tiga | Ahli Madya Gizi (A.Md.Gz) | Gizi |
+| 13351 | Program Studi Sanitasi Lingkungan Program Sarjana Terapan | Sarjana Terapan Kesehatan (S.Tr.Kes) | Kesehatan Lingkungan (Reguler & RPL) |
+| 13451 | Program Studi Sanitasi Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes) | Kesehatan Lingkungan |
+| 12402 | Program Studi Kesehatan Gigi Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes) | Kesehatan Gigi |
+| 48401 | Program Studi Farmasi Program Diploma Tiga | Ahli Madya Farmasi (A.Md.Farm) | Farmasi |
+| 13453 | Program Studi Teknologi Laboratorium Medis Program Diploma Tiga | Ahli Madya Kesehatan (A.Md.Kes) | Teknologi Laboratorium Medis |
 
 Penandatangan yang diketahui (data master, dengan masa jabatan):
 - Direktur: Dr. Hanung Prasetya, S.Kp., M.Si. — NIP 19710404 199403 1 002

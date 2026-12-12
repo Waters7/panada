@@ -84,6 +84,7 @@
                     @foreach ($komponen as $k => [$label, $nilai])
                         <div><dt class="text-muted text-[14px]">{{ $label }}</dt><dd class="font-semibold">{{ $v->{$k.'_ok'} ? 'Sesuai' : 'Tidak sesuai → '.($v->koreksi[$k]['benar'] ?? '') }}</dd></div>
                     @endforeach
+                    @if ($v->nik_status)<div><dt class="text-muted text-[14px]">NIK</dt><dd class="font-semibold">{{ $v->labelNik() }}</dd></div>@endif
                     <div><dt class="text-muted text-[14px]">Dikirim</dt><dd class="font-semibold">{{ Tanggal::indo($v->created_at) }} {{ $v->created_at->format('H.i') }}</dd></div>
                 </dl>
                 <div class="flex flex-wrap gap-2.5">
@@ -106,6 +107,7 @@
             @if ($tracer)
                 <p class="text-body">Terima kasih, jawaban tracer Anda tercatat (cakupan per {{ Tanggal::indo($tracer->import->cakupan_per) }}).</p>
             @else
+                <p class="text-body"><strong>Penting:</strong> saat mengisi, tulis nama, NIM, NIK, email, dan nomor WhatsApp yang sama dengan data di PANADA agar jawaban Anda tercocokkan.</p>
                 <p class="text-body">Isi tracer study sekali, sekitar 10 menit. Datanya dipakai untuk akreditasi dan perbaikan kurikulum. Status di sini diperbarui setelah bagian akademik mengimpor data tracer terbaru.</p>
                 <a href="{{ config('panada.tracer.url_kuesioner') }}" target="_blank" rel="noopener" class="btn-primary">Isi Tracer Study</a>
             @endif
@@ -203,9 +205,46 @@
                 </fieldset>
             @endforeach
 
+            @php $nikAda = (bool) \App\Support\Normalisasi::nik($l->nik); @endphp
+            <fieldset class="card p-4 sm:p-5 space-y-3" x-data="{ ok: @js(old('nik_ok')) }">
+                <legend class="sr-only">NIK</legend>
+                <p class="text-[14px] text-muted">NIK (Nomor Induk Kependudukan)</p>
+                @if ($nikAda)
+                    <p class="font-head font-bold text-[20px] select-none tracking-wide">{{ \App\Models\Lulusan::samarkanNik($l->nik) }}</p>
+                    <p class="text-[14px] text-muted">Cocokkan 4 angka awal dan 4 angka akhir dengan KTP Anda.</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="opt"><input type="radio" name="nik_ok" value="1" x-model="ok" class="w-5 h-5 accent-teal" @checked(old('nik_ok') === '1')>Sesuai</label>
+                        <label class="opt opt-bad"><input type="radio" name="nik_ok" value="0" x-model="ok" class="w-5 h-5 accent-teal" @checked(old('nik_ok') === '0')>Tidak sesuai</label>
+                    </div>
+                    @error('nik_ok') <p class="err">{{ $message }}</p> @enderror
+                @else
+                    <p class="rounded-xl bg-warn-bg text-warn-ink px-4 py-3 text-[15px]">NIK Anda belum tercatat atau tidak lengkap. Isi 16 digit sesuai KTP; ijazah tidak bisa dicetak tanpa NIK.</p>
+                @endif
+                <div @if ($nikAda) x-show="ok === '0'" x-cloak @endif class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="nik_benar" class="lbl">{{ $nikAda ? 'NIK yang benar' : 'NIK sesuai KTP' }}</label>
+                        <input id="nik_benar" name="nik_benar" value="{{ old('nik_benar') }}" class="field" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="16 digit">
+                        @error('nik_benar') <p class="err mt-2">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="nik_benar_confirmation" class="lbl">Ulangi NIK</label>
+                        <input id="nik_benar_confirmation" name="nik_benar_confirmation" value="{{ old('nik_benar_confirmation') }}" class="field" inputmode="numeric" maxlength="20" autocomplete="off" onpaste="return false">
+                    </div>
+                    @if ($nikAda)
+                        <div class="sm:col-span-2">
+                            <label for="bukti_nik" class="lbl">Bukti (foto KTP)</label>
+                            <input id="bukti_nik" name="bukti_nik" type="file" accept="image/jpeg,image/png,application/pdf" class="field py-2.5">
+                            @error('bukti_nik') <p class="err mt-2">{{ $message }}</p> @enderror
+                            <p class="text-[14px] text-muted mt-1">NIK baru diperiksa admin jurusan sebelum dipakai.</p>
+                        </div>
+                    @endif
+                </div>
+                <p class="text-[14px] text-body border-t border-line pt-3"><strong>Tracer study:</strong> NIK, nama, NIM, email, dan nomor WhatsApp dipakai untuk mencocokkan jawaban tracer study dengan data Anda. Saat mengisi tracer study, tulis data yang <strong>sama persis</strong> dengan di sini.</p>
+            </fieldset>
+
             <label class="card p-4 sm:p-5 flex gap-3 items-start text-[15px] leading-relaxed">
                 <input name="pernyataan" type="checkbox" value="1" class="w-6 h-6 mt-0.5 accent-teal shrink-0" @checked(old('pernyataan'))>
-                <span>Saya menyatakan bahwa nama, NIM, serta tempat dan tanggal lahir pada draft ijazah ini telah saya periksa dan sesuai dengan KTP dan ijazah terakhir saya. Apabila di kemudian hari terdapat kesalahan, hal tersebut merupakan kelalaian saya pribadi dan saya siap menanggung segala konsekuensinya.</span>
+                <span>Saya menyatakan bahwa nama, NIM, NIK, serta tempat dan tanggal lahir pada draft ijazah ini telah saya periksa dan sesuai dengan KTP dan ijazah terakhir saya. Apabila di kemudian hari terdapat kesalahan, hal tersebut merupakan kelalaian saya pribadi dan saya siap menanggung segala konsekuensinya.</span>
             </label>
             @error('pernyataan') <p class="err">{{ $message }}</p> @enderror
 

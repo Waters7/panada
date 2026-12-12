@@ -2,6 +2,7 @@
 
 use App\Enums\TahapIjazah;
 use App\Livewire\Admin\Dasbor;
+use App\Livewire\Admin\StatusIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Models\TandaTerimaIjazah;
@@ -164,4 +165,49 @@ it('admin jurusan hanya melihat angka jurusannya di dasbor', function () {
 
     Livewire::actingAs($kep)->test(Dasbor::class)
         ->assertViewHas('total', $jumlah);
+});
+
+it('mencatat tanda terima wisuda massal dengan satu daftar terima dan melewati yang belum siap', function () {
+    Mail::fake();
+    $kedua = Lulusan::where('nim', '!=', $this->l->nim)->whereNotNull('pin_hash')->first() ?? Lulusan::where('nim', '!=', $this->l->nim)->first();
+    $kedua->forceFill(['tahap' => TahapIjazah::SiapDiambil])->save();
+    $belum = Lulusan::whereNotIn('id', [$this->l->id, $kedua->id])->first();      // masih Diimpor
+    $g = $this->l->gelombang;
+
+    $this->actingAs($this->akademik)->get(route('admin.tanda-terima.massal', ['gel' => $g->id]))
+        ->assertOk()->assertSee($this->l->nama)->assertSee('Belum bisa dicatat');
+
+    $isian = [
+        'gelombang_id' => $g->id, 'ids' => [$this->l->id, $kedua->id, $belum->id],
+        'acara_wisuda' => 'Wisuda Uji', 'tanggal' => '2026-10-02', 'jam' => '09:30',
+        'dokumen' => ['ijazah', 'transkrip'], 'ttd_petugas' => ttdPng(),
+    ];
+    $this->post(route('admin.tanda-terima.massal.simpan'), $isian)->assertSessionHasErrors('bukti_wisuda');
+    $this->post(route('admin.tanda-terima.massal.simpan'), $isian + ['bukti_wisuda' => UploadedFile::fake()->create('daftar-terima.pdf', 300, 'application/pdf')])
+        ->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($this->l->fresh()->tahap)->toBe(TahapIjazah::Diterima)
+        ->and($kedua->fresh()->tahap)->toBe(TahapIjazah::Diterima)
+        ->and($belum->fresh()->tahap)->not->toBe(TahapIjazah::Diterima);
+    $tt = TandaTerimaIjazah::whereIn('lulusan_id', [$this->l->id, $kedua->id])->get();
+    expect($tt)->toHaveCount(2)
+        ->and($tt->pluck('bukti_wisuda_path')->unique())->toHaveCount(1)
+        ->and($tt->first()->diterima_at->format('Y-m-d H:i'))->toBe('2026-10-02 09:30')
+        ->and($tt->first()->diisi_oleh)->toBe('admin');
+    Mail::assertNothingSent();
+
+    $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.tanda-terima.massal'))->assertForbidden();
+});
+
+it('menyaring lulusan tanpa PIN dan mengurutkan tabel status ijazah', function () {
+    $tanpa = Lulusan::whereNull('pin_hash')->count();
+    $c = Livewire::actingAs($this->akademik)->test(StatusIjazah::class);
+    if ($tanpa > 0) {
+        $c->assertSee("{$tanpa} lulusan belum ada PIN");
+    }
+    $c->set('pin', 'belum')->assertViewHas('daftar', fn ($d) => $d->total() === $tanpa);
+    $c->set('pin', '')->call('urutkan', 'nama')
+        ->assertViewHas('daftar', fn ($d) => $d->getCollection()->pluck('nama')->all() === $d->getCollection()->pluck('nama')->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all())
+        ->call('urutkan', 'nama')->assertSet('arah', 'desc')
+        ->call('urutkan', 'bukan_kolom')->assertSet('urut', 'nama');
 });

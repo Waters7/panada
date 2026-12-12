@@ -21,7 +21,19 @@
             <select id="sProdi" wire:model.live="prodi" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}">{{ $p->nama_singkat }}</option>@endforeach</select></div>
         <div><label for="sTahap" class="lbl text-[13px]">Tahap</label>
             <select id="sTahap" wire:model.live="tahap" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option>@foreach (TahapIjazah::cases() as $t)<option value="{{ $t->value }}">{{ $t->label() }}</option>@endforeach</select></div>
+        <div><label for="sPin" class="lbl text-[13px]">PIN</label>
+            <select id="sPin" wire:model.live="pin" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option><option value="belum">Belum ada PIN</option><option value="ada">Sudah ada PIN</option></select></div>
     </div>
+
+    @if ($tanpaPin > 0 && $pin !== 'belum')
+        <div class="rounded-xl bg-warn-bg text-warn-ink px-4 py-3 flex flex-wrap gap-3 items-center" role="status">
+            <p class="flex-1 text-[15px]"><b>{{ $tanpaPin }} lulusan belum ada PIN</b>{{ $gelombang ? ' di gelombang ini' : '' }}: ijazahnya belum bisa dicetak maupun dicatat diterima.</p>
+            <button type="button" wire:click="$set('pin', 'belum')" class="btn-outline btn-sm">Tampilkan</button>
+        </div>
+    @endif
+    @if ($akademik)
+        <p class="text-[14px]"><a href="{{ route('admin.tanda-terima.massal', array_filter(['gel' => $gelombang])) }}" class="underline font-semibold">Catat ijazah yang sudah diberikan saat wisuda → Tanda terima wisuda massal</a></p>
+    @endif
 
     @if ($akademik)
         <div class="card p-4 flex flex-wrap gap-3 items-center">
@@ -65,15 +77,15 @@
     @endif
 
     <div class="card overflow-x-auto">
-        <table class="tbl min-w-[860px]">
+        <table class="tbl min-w-[860px]" data-urut="server">
             <thead>
                 <tr>
                     @if ($akademik)<th class="w-10"><span class="sr-only">Pilih</span></th>@endif
                     <th class="w-12">No</th>
-                    <th>Nama</th>
-                    <th>NIM</th>
-                    <th>Tempat, tanggal lahir</th>
-                    <th>Status</th>
+                    <x-th-urut kolom="nama" :urut="$urut" :arah="$arah">Nama</x-th-urut>
+                    <x-th-urut kolom="nim" :urut="$urut" :arah="$arah">NIM</x-th-urut>
+                    <x-th-urut kolom="ttl" :urut="$urut" :arah="$arah">Tempat, tanggal lahir</x-th-urut>
+                    <x-th-urut kolom="tahap" :urut="$urut" :arah="$arah">Status</x-th-urut>
                     <th>Aksi</th>
                 </tr>
             </thead>

@@ -51,6 +51,20 @@
                             </div>
                         @endforeach
                     </div>
+                    @if ($v->nik_status)
+                        <div @class(['rounded-xl border p-3 space-y-1', 'border-line' => $v->nik_status !== 'koreksi', 'border-warn-line bg-warn-bg text-warn-ink' => $v->nik_status === 'koreksi'])>
+                            <p class="text-[13px] text-muted">NIK · tercatat {{ \App\Models\Lulusan::samarkanNik($l->nik) }}</p>
+                            <p class="font-semibold">{{ $v->labelNik() }}</p>
+                            @if ($v->nik_status === 'koreksi')
+                                <p class="text-[14px]">NIK usulan: <strong class="tracking-wide">{{ $v->nikUsulan() }}</strong> · <a class="underline" target="_blank" href="{{ route('admin.berkas', [$l, 'bukti', 'nik']) }}">Lihat foto KTP</a></p>
+                                @if ($v->nikUsulan() !== $l->nik)
+                                    <button wire:click="terapkanNik" wire:confirm="Ganti NIK {{ $l->nama }} dengan NIK usulan setelah dicocokkan dengan foto KTP?" class="btn-outline btn-sm">Terapkan NIK usulan</button>
+                                @else
+                                    <p class="text-[14px]">✓ NIK usulan sudah diterapkan.</p>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
                 @endif
 
                 @if ($l->tahap === TahapIjazah::DikirimLulusan)

@@ -7,6 +7,7 @@ use App\Models\Lulusan;
 use App\Models\VerifikasiLulusan;
 use App\Support\Normalisasi;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -34,6 +35,13 @@ class VerifikasiDraftService
                 }
             }
 
+            if ($data['nik_status'] === 'koreksi') {
+                $koreksi['nik'] = [
+                    'benar' => Crypt::encryptString($data['nik_benar']),
+                    'bukti' => $bukti['nik']->store($folder, 'local'),
+                ];
+            }
+
             $ttd = [];
             foreach (['nama', 'nim', 'ttl'] as $k) {
                 $png = base64_decode(Str::after($data["ttd_{$k}"], 'base64,'));
@@ -48,6 +56,7 @@ class VerifikasiDraftService
                 'nama_ok' => (bool) $data['nama_ok'],
                 'nim_ok' => (bool) $data['nim_ok'],
                 'ttl_ok' => (bool) $data['ttl_ok'],
+                'nik_status' => $data['nik_status'],
                 'koreksi' => $koreksi ?: null,
                 'ttd_nama_path' => $ttd['nama'],
                 'ttd_nim_path' => $ttd['nim'],
@@ -58,6 +67,10 @@ class VerifikasiDraftService
             ]);
 
             $kontakLama = $l->only(['email', 'no_wa']);
+            if ($data['nik_status'] === 'diisi') {
+                $l->nik = $data['nik_benar'];
+                $l->catat('NIK diisi lulusan', $l->pelaku(), ['nik' => '••••'.substr($data['nik_benar'], -4)]);
+            }
             $l->fill([
                 'email' => strtolower(trim($data['email'])),
                 'no_wa' => Normalisasi::wa($data['no_wa']),
@@ -70,7 +83,7 @@ class VerifikasiDraftService
                 $l->catat('Kontak diperbarui', $oleh, ['email' => $l->email, 'no_wa' => $l->no_wa]);
             }
             $l->pindahTahap(TahapIjazah::DikirimLulusan, $oleh, 'Kode verifikasi '.$v->kode_verifikasi
-                .($v->semuaSesuai() ? '' : ' · ada koreksi: '.implode(', ', array_keys($koreksi))));
+                .($v->semuaSesuai() ? '' : ' · ada koreksi: '.implode(', ', array_keys($koreksi))).($v->nik_status === 'diisi' ? ' · NIK diisi lulusan' : ''));
 
             return $v;
         });

@@ -14,6 +14,7 @@ use App\Models\VerifikasiLulusan;
 use App\Services\IjazahMerge;
 use App\Services\IjazahPdf;
 use App\Services\LembarVerifikasiPdf;
+use App\Services\TemplateImporXlsx;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -47,6 +48,15 @@ class BerkasController extends Controller
         $this->bolehLihat($r, $v->lulusan);
 
         return redirect()->route('admin.lulusan', $v->lulusan_id);
+    }
+
+    /** Template Excel calon yudisium / wisuda (kode prodi sesuai jurusan pengunduh). */
+    public function templateImpor(Request $r, TemplateImporXlsx $template): Response
+    {
+        return response($template->buat($r->user()), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="template-calon-yudisium-wisuda.xlsx"',
+        ]);
     }
 
     /** Berkas privat lulusan: foto, tanda tangan, bukti koreksi. */

@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 class YudisiumImporter
 {
-    private const KOLOM_TEMPLATE = ['kode_prodi', 'nim', 'nama', 'tempat_tanggal_lahir', 'jk', 'agama', 'ipk', 'predikat', 'nik', 'pin'];
+    private const KOLOM_TEMPLATE = ['kode_prodi', 'nim', 'nama', 'tempat_tanggal_lahir', 'jk', 'agama', 'ipk', 'predikat', 'nik', 'pin', 'email', 'no_wa'];
 
     private const KOLOM_GEL1 = [
         'pin' => 'pin', 'no pokok ps' => 'kode_prodi', 'nim' => 'nim', 'nama mahasiswa' => 'nama',
@@ -249,9 +249,21 @@ class YudisiumImporter
             }
         }
 
+        // Kontak (template calon): tidak valid → ditandai tanpa membuka masalah; kosong → kontak lama dipertahankan.
+        $email = filled($r['email'] ?? null) ? strtolower(trim((string) $r['email'])) : null;
+        if ($email && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $tanda[] = ["Email tidak valid ({$email}), tidak disimpan", null];
+            $email = null;
+        }
+        $wa = null;
+        if (filled($r['no_wa'] ?? null) && ! ($wa = Normalisasi::wa($r['no_wa']))) {
+            $tanda[] = ['Nomor WhatsApp tidak valid, tidak disimpan', null];
+        }
+
         return [
             'tolak' => $tolak,
             'tanda' => $tanda,
+            'kontak' => array_filter(['email' => $email, 'no_wa' => $wa]),
             'nim' => $nim,
             'atribut' => [
                 'prodi_id' => $prodi?->id,
@@ -297,7 +309,7 @@ class YudisiumImporter
         if (! $baru && $a['pin'] === null) {
             unset($a['pin']);         // jangan hapus PIN yang sudah diisi petugas
         }
-        $l->fill(array_merge($a, ['gelombang_id' => $g->id, 'catatan_impor' => $alasan ?: null]));
+        $l->fill(array_merge($a, $hasil['kontak'] ?? [], ['gelombang_id' => $g->id, 'catatan_impor' => $alasan ?: null]));
         $l->save();
 
         $sumber = trim(($g->nomor_sk ? "SK {$g->nomor_sk}" : $g->nama).' · '.$laporan->nama_berkas);

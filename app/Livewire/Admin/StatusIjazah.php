@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\TahapIjazah;
+use App\Livewire\Concerns\UrutTabel;
 use App\Models\GelombangYudisium;
 use App\Models\Prodi;
 use App\Models\ProfilPrinter;
@@ -20,7 +21,10 @@ use Livewire\WithPagination;
 #[Title('Status Ijazah')]
 class StatusIjazah extends KomponenPetugas
 {
-    use WithPagination;
+    use UrutTabel, WithPagination;
+
+    #[Url]
+    public string $pin = '';
 
     #[Url(as: 'q')]
     public string $cari = '';
@@ -44,7 +48,7 @@ class StatusIjazah extends KomponenPetugas
 
     public function updated($prop): void
     {
-        if (in_array($prop, ['cari', 'prodi', 'gelombang', 'tahap'], true)) {
+        if (in_array($prop, ['cari', 'prodi', 'gelombang', 'tahap', 'pin'], true)) {
             $this->resetPage();
             $this->pilih = [];
         }
@@ -56,6 +60,8 @@ class StatusIjazah extends KomponenPetugas
             ->when($this->prodi, fn ($q) => $q->where('prodi_id', $this->prodi))
             ->when($this->gelombang, fn ($q) => $q->where('gelombang_id', $this->gelombang))
             ->when($this->tahap !== '', fn ($q) => $q->where('tahap', (int) $this->tahap))
+            ->when($this->pin === 'belum', fn ($q) => $q->whereNull('pin_hash'))
+            ->when($this->pin === 'ada', fn ($q) => $q->whereNotNull('pin_hash'))
             ->cari($this->cari);
     }
 
@@ -109,7 +115,7 @@ class StatusIjazah extends KomponenPetugas
     {
         $daftar = $this->query()->with(['prodi.jurusan', 'gelombang', 'cetak.user'])
             ->withCount(['masalah as masalah_terbuka' => fn ($m) => $m->where('status', 'terbuka')])
-            ->orderBy('prodi_id')->orderBy('nim')->paginate(30);
+            ->tap(fn ($q) => $this->terapkanUrut($q, fn ($q) => $q->orderBy('prodi_id')->orderBy('nim')))->paginate(30);
 
         $semuaProdi = Prodi::when($this->jurusanTerkunci(), fn ($q, $j) => $q->where('jurusan_id', $j))->orderBy('urutan')->get();
 
@@ -120,7 +126,11 @@ class StatusIjazah extends KomponenPetugas
             'cetak' => $this->lulusan()->where('prodi_id', $p->id)->when($this->gelombang, fn ($q) => $q->where('gelombang_id', $this->gelombang))->where('tahap', '>=', TahapIjazah::Tercetak->value)->count(),
         ])->filter(fn ($r) => $r['n'] > 0);
 
+        $tanpaPin = $this->lulusan()->whereNull('pin_hash')->when($this->gelombang, fn ($q) => $q->where('gelombang_id', $this->gelombang))
+            ->when($this->prodi, fn ($q) => $q->where('prodi_id', $this->prodi))->count();
+
         return view('livewire.admin.status-ijazah', [
+            'tanpaPin' => $tanpaPin,
             'daftar' => $daftar,
             'alasan' => $daftar->getCollection()->mapWithKeys(fn ($l) => [$l->id => array_merge(
                 $l->tahap->minimal(TahapIjazah::DisetujuiJurusan) ? [] : ['Belum disetujui jurusan'],
@@ -132,5 +142,10 @@ class StatusIjazah extends KomponenPetugas
             'ringkas' => $ringkas,
             'printer' => ProfilPrinter::orderBy('nama')->get(),
         ]);
+    }
+
+    protected function kolomUrut(): array
+    {
+        return self::urutLulusan();
     }
 }

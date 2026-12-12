@@ -2,15 +2,26 @@
 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 space-y-5">
     <div>
         <h1 class="h2">Impor data yudisium</h1>
-        <p class="text-body mt-1">Template Excel PANADA (lampiran SK) atau Excel ijazah per prodi format Gelombang 1. Baris bermasalah ditolak atau ditandai, tidak disimpan diam-diam.</p>
+        <p class="text-body mt-1">Template Excel PANADA (calon yudisium/wisuda atau lampiran SK) atau Excel ijazah per prodi format Gelombang 1. Baris bermasalah ditolak atau ditandai, tidak disimpan diam-diam.</p>
     </div>
+
+    <section class="card p-5 space-y-2">
+        <h2 class="font-head font-extrabold text-[18px]">Input calon yudisium / wisuda</h2>
+        <ol class="list-decimal pl-5 text-[15px] text-body space-y-1">
+            <li>Unduh template, isi sheet <b>Data</b> mulai baris 2 (kode prodi sudah sesuai jurusan Anda; petunjuk ada di sheet <b>Petunjuk</b>).</li>
+            <li>Pilih gelombang berlabel <b>calon (SK belum terbit)</b>, unggah berkas, lalu tekan Impor.</li>
+            <li>Perbaiki baris yang ditolak/ditandai lalu unggah ulang. NIM yang sama diperbarui, tidak digandakan.</li>
+            <li>Bagian akademik memeriksa, lalu mengisi nomor SK dan tanggal di Data Master. Draft ijazah dibuka setelah itu.</li>
+        </ol>
+        <a href="{{ route('admin.impor.template') }}" class="btn-outline btn-sm">Unduh template calon (.xlsx)</a>
+    </section>
 
     <form wire:submit="impor" class="card p-5 grid md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
         <div>
             <label for="gel" class="lbl">Gelombang yudisium</label>
             <select id="gel" wire:model="gelombangId" class="field">
                 <option value="">Pilih…</option>
-                @foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · lulus {{ Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach
+                @foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->calon() ? 'calon (SK belum terbit)' : 'lulus '.Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach
             </select>
             @error('gelombangId') <p class="err mt-2">{{ $message }}</p> @enderror
             <p class="text-[13px] text-muted mt-1">Gelombang baru dibuat di <a class="underline" href="{{ route('admin.master') }}">Data Master</a>.</p>
@@ -20,7 +31,7 @@
             <input id="berkas" type="file" wire:model="berkas" accept=".xlsx,.xls" class="field py-2.5">
             <div wire:loading wire:target="berkas" class="text-[13px] text-muted mt-1">Mengunggah…</div>
             @error('berkas') <p class="err mt-2">{{ $message }}</p> @enderror
-            <p class="text-[13px] text-muted mt-1"><a class="underline" href="{{ asset('templates/import_yudisium_template.xlsx') }}">Unduh template impor</a></p>
+            <p class="text-[13px] text-muted mt-1"><a class="underline" href="{{ route('admin.impor.template') }}">Unduh template impor</a></p>
         </div>
         <button class="btn-primary" wire:loading.attr="disabled" wire:target="impor,berkas">
             <span wire:loading.remove wire:target="impor">Impor</span><span wire:loading wire:target="impor">Memproses…</span>

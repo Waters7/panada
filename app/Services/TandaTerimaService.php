@@ -70,11 +70,11 @@ class TandaTerimaService
                 'surat_kuasa_path' => $wakil ? $simpan($berkas['surat_kuasa'] ?? null) : null,
                 'ktp_wakil_path' => $wakil ? $simpan($berkas['ktp_wakil'] ?? null) : null,
                 'acara_wisuda' => $wisuda ? trim($data['acara_wisuda']) : null,
-                'bukti_wisuda_path' => $wisuda ? $simpan($berkas['bukti_wisuda'] ?? null) : null,
+                'bukti_wisuda_path' => $wisuda ? ($data['bukti_wisuda_path'] ?? $simpan($berkas['bukti_wisuda'] ?? null)) : null,
                 'dokumen_diterima' => array_values($data['dokumen']),
                 'pemeriksaan_ok' => true,
                 'ttd_penerima_path' => ! empty($data['ttd_penerima']) ? $this->simpanTtd($folder, 'penerima', $data['ttd_penerima']) : null,
-                'ttd_petugas_path' => $this->simpanTtd($folder, 'petugas', $data['ttd_petugas']),
+                'ttd_petugas_path' => $data['ttd_petugas_path'] ?? $this->simpanTtd($folder, 'petugas', $data['ttd_petugas']),
                 'petugas_id' => $petugas->id,
                 'foto_path' => $simpan($berkas['foto'] ?? null),
                 'kode_qr' => $this->kodeBaru(),
@@ -90,9 +90,45 @@ class TandaTerimaService
             return $tt;
         });
 
-        DB::afterCommit(fn () => $this->kirimEmail($tt->fresh('lulusan')));
+        if (empty($data['tanpa_email'])) {
+            DB::afterCommit(fn () => $this->kirimEmail($tt->fresh('lulusan')));
+        }
 
         return $tt;
+    }
+
+    /**
+     * Tanda terima wisuda massal (aturan 7): satu daftar terima wisuda bertanda tangan + satu TTD petugas
+     * dipakai bersama untuk semua lulusan terpilih; setiap lulusan tetap mendapat tanda terima & riwayat sendiri.
+     *
+     * @param  iterable<Lulusan>  $daftar
+     * @return array{ok: int, dilewati: array<string, string>}
+     */
+    public function simpanMassalWisuda(iterable $daftar, array $data, UploadedFile $bukti, User $petugas): array
+    {
+        $folder = 'tanda-terima/wisuda-massal/'.now()->format('YmdHis').'-'.$petugas->id;
+        $dasar = [
+            'cara' => 'wisuda',
+            'diterima_at' => $data['diterima_at'],
+            'acara_wisuda' => $data['acara_wisuda'],
+            'dokumen' => $data['dokumen'],
+            'bukti_wisuda_path' => $bukti->store($folder, 'local'),
+            'ttd_petugas_path' => $this->simpanTtd($folder, 'petugas', $data['ttd_petugas']),
+            'tanpa_email' => empty($data['kirim_email']),
+        ];
+        $ok = 0;
+        $dilewati = [];
+        foreach ($daftar as $l) {
+            if ($alasan = $this->alasanTidakBisa($l)) {
+                $dilewati[$l->nim] = $alasan;
+
+                continue;
+            }
+            $this->simpan($l, $dasar, [], $petugas);
+            $ok++;
+        }
+
+        return ['ok' => $ok, 'dilewati' => $dilewati];
     }
 
     /** "Jumat, 22 Januari 2027 pukul 10.15" */

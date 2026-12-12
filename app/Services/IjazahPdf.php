@@ -40,7 +40,7 @@ class IjazahPdf
             'PIN' => '405025143012026100007', 'KODE_PT' => '405025', 'KODE_PRODI' => '14301',
             'NAMA' => 'Nama Lulusan Contoh Panjang', 'NIM' => '711430122099', 'TEMPAT_LAHIR' => 'Kawangkoan',
             'TGL_LAHIR' => '13 Januari 2004', 'TGL_LULUS' => '15 September 2026',
-            'PRODI_RESMI' => 'Program Studi Keperawatan Program Sarjana Terapan', 'GELAR' => 'Sarjana Terapan Keperawatan (S.Tr.Kep.)',
+            'PRODI_RESMI' => 'Program Studi Keperawatan Program Sarjana Terapan', 'GELAR' => 'Sarjana Terapan Keperawatan (S.Tr.Kep)',
             'KOTA' => 'Manado', 'TGL_IJAZAH' => '2 Oktober 2026', 'JABATAN_KANAN' => 'Ketua Jurusan Keperawatan',
             'NAMA_DIREKTUR' => 'Nama Direktur', 'NIP_DIREKTUR' => '19700101 199001 1 001',
             'NAMA_KANAN' => 'Nama Ketua Jurusan', 'NIP_KANAN' => '19700101 199001 1 001',

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Crypt;
 
 /** Hasil verifikasi draft oleh lulusan: tiga komponen + tiga tanda tangan + pernyataan. */
 class VerifikasiLulusan extends Model
@@ -35,6 +36,24 @@ class VerifikasiLulusan extends Model
 
     public function semuaSesuai(): bool
     {
-        return $this->nama_ok && $this->nim_ok && $this->ttl_ok;
+        return $this->nama_ok && $this->nim_ok && $this->ttl_ok && $this->nik_status !== 'koreksi';
+    }
+
+    /** NIK usulan lulusan (tersimpan terenkripsi di koreksi.nik.benar). */
+    public function nikUsulan(): ?string
+    {
+        $isi = $this->koreksi['nik']['benar'] ?? null;
+
+        return $isi ? rescue(fn () => Crypt::decryptString($isi), null, false) : null;
+    }
+
+    public function labelNik(): string
+    {
+        return match ($this->nik_status) {
+            'sesuai' => 'Sesuai',
+            'diisi' => 'Diisi lulusan (sebelumnya kosong)',
+            'koreksi' => 'Tidak sesuai, diusulkan NIK lain',
+            default => '—',
+        };
     }
 }

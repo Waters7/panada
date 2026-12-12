@@ -1,6 +1,7 @@
 import SignaturePad from 'signature_pad';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
+import './urut-tabel';
 
 window.SignaturePad = SignaturePad;
 window.Cropper = Cropper;

@@ -3,6 +3,7 @@
 use App\Enums\TahapIjazah;
 use App\Enums\TahapSumprof;
 use App\Livewire\Admin\DataMaster;
+use App\Livewire\Admin\Impor;
 use App\Livewire\Admin\LulusanDetail;
 use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
@@ -14,6 +15,8 @@ use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
@@ -109,7 +112,7 @@ it('menjalankan alur lulusan: masuk, buka draft, kirim verifikasi', function () 
         'foto' => UploadedFile::fake()->image('foto.jpg', 600, 800),
         'nama_ok' => '1', 'nim_ok' => '1', 'ttl_ok' => '0', 'ttl_benar' => 'Langowan, 23 Juli 2002',
         'bukti_ttl' => UploadedFile::fake()->image('ktp.jpg', 400, 300),
-        'ttd_nama' => $png, 'ttd_nim' => $png, 'ttd_ttl' => $png,
+        'ttd_nama' => $png, 'ttd_nim' => $png, 'ttd_ttl' => $png, 'nik_ok' => '1',
     ])->assertSessionHasNoErrors()->assertRedirect(route('lulusan.draft'));
 
     $l->refresh();
@@ -252,4 +255,98 @@ it('menampilkan tahap sumpah profesi per gelombang di Cek Status', function () {
 
     $l->gelombang->update(['tahap_sumprof' => null]);
     $this->get(route('cek-status', ['nim' => $l->nim]))->assertOk()->assertDontSee('Naskah sumpah profesi');
+});
+
+function kirimVerifikasi(array $ubah = [])
+{
+    $png = 'data:image/png;base64,'.base64_encode(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+
+    return test()->post(route('lulusan.kirim'), array_merge([
+        'pernyataan' => '1',
+        'email' => 'lulusan.uji@example.com', 'email_confirmation' => 'lulusan.uji@example.com',
+        'no_wa' => '0822 7110 4853',
+        'foto' => UploadedFile::fake()->image('foto.jpg', 600, 800),
+        'nama_ok' => '1', 'nim_ok' => '1', 'ttl_ok' => '1',
+        'ttd_nama' => $png, 'ttd_nim' => $png, 'ttd_ttl' => $png,
+    ], $ubah));
+}
+
+it('meminta lulusan mengisi NIK bila kosong dan menyimpannya', function () {
+    Storage::fake('local');
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();
+    $l->nik = null;
+    $l->save();
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'tanggal_lahir' => $l->tanggal_lahir]);
+    $this->post(route('lulusan.buka'), ['siap' => '1']);
+    $this->get(route('lulusan.draft'))->assertSee('NIK Anda belum tercatat')->assertSee('sama persis');
+
+    kirimVerifikasi()->assertSessionHasErrors('nik_benar');
+    kirimVerifikasi(['nik_benar' => '7171 0101 0101 9999', 'nik_benar_confirmation' => '7171010101019998'])->assertSessionHasErrors('nik_benar');
+    kirimVerifikasi(['nik_benar' => '7171 0101 0101 9999', 'nik_benar_confirmation' => '7171010101019999'])->assertSessionHasNoErrors();
+
+    $l->refresh();
+    expect($l->nik)->toBe('7171010101019999')
+        ->and($l->verifikasiTerakhir->nik_status)->toBe('diisi')
+        ->and(Lulusan::cariNik('7171010101019999')?->id)->toBe($l->id);
+});
+
+it('mencatat usulan NIK lain tanpa menimpa, lalu admin jurusan menerapkannya', function () {
+    Storage::fake('local');
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();
+    $lama = $l->nik;
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'tanggal_lahir' => $l->tanggal_lahir]);
+    $this->post(route('lulusan.buka'), ['siap' => '1']);
+    $this->get(route('lulusan.draft'))->assertSee(substr($lama, -4))->assertDontSee($lama);
+
+    kirimVerifikasi(['nik_ok' => '0', 'nik_benar' => '7171010101018888', 'nik_benar_confirmation' => '7171010101018888'])->assertSessionHasErrors('bukti_nik');
+    kirimVerifikasi(['nik_ok' => '0', 'nik_benar' => '7171010101018888', 'nik_benar_confirmation' => '7171010101018888',
+        'bukti_nik' => UploadedFile::fake()->image('ktp.jpg', 400, 300)])->assertSessionHasNoErrors();
+
+    $l->refresh();
+    $v = $l->verifikasiTerakhir;
+    expect($l->nik)->toBe($lama)
+        ->and($v->nik_status)->toBe('koreksi')->and($v->semuaSesuai())->toBeFalse()
+        ->and($v->nikUsulan())->toBe('7171010101018888')
+        ->and(json_encode($v->koreksi))->not->toContain('7171010101018888');
+    $this->get(route('lulusan.lembar'))->assertOk();
+
+    $this->actingAs(petugas('admin_jurusan', $l->prodi->jurusan->nama), 'web');
+    Livewire\Livewire::test(LulusanDetail::class, ['lulusan' => $l])
+        ->assertSee('7171010101018888')->call('terapkanNik')->assertSee('NIK usulan sudah diterapkan');
+    expect($l->fresh()->nik)->toBe('7171010101018888');
+});
+
+it('menyediakan template calon per jurusan dan mengimpornya beserta kontak', function () {
+    $admin = petugas('admin_jurusan', 'Keperawatan');
+    $calon = GelombangYudisium::create(['nama' => 'Calon Maret 2027', 'tahun_akademik' => '2026/2027', 'tanggal_lulus' => '2027-03-15']);
+    expect($calon->calon())->toBeTrue()->and($this->gelombang->calon())->toBeFalse();
+
+    $res = $this->actingAs($admin)->get(route('admin.impor.template'))->assertOk();
+    $berkas = storage_path('framework/testing/template-calon.xlsx');
+    @mkdir(dirname($berkas), 0775, true);
+    file_put_contents($berkas, $res->getContent());
+
+    $x = IOFactory::load($berkas);
+    $kode = collect($x->getSheetByName('Kode prodi')->toArray())->skip(1)->pluck(0)->filter()->values();
+    expect($kode)->toContain('14901', '14301')->not->toContain('13311');
+    expect($x->getSheetByName('Data')->getCell('A1')->getValue())->toBe('kode_prodi');
+
+    $x->getSheetByName('Data')->fromArray([
+        ['14301', '711430126901', 'Calon  Fiktif Satu', 'Manado, 13 Januari 2004', 'P', 'Kristen', '3,75', 'Pujian', '', '', 'calon.satu@example.com', '0812 3456 7890'],
+        ['14301', '711430126902', 'Calon Fiktif Dua', 'Tomohon, 2 Februari 2004', 'L', 'Islam', '3,50', 'Pujian', '', '', 'bukan-email', '123'],
+        ['13311', '711331126903', 'Calon Gizi', 'Manado, 1 Mei 2004', 'L', 'Islam', '3,50', 'Pujian', '', '', '', ''],
+    ], null, 'A2');
+    (new Xlsx($x))->save($berkas);
+
+    $lap = app(YudisiumImporter::class)->impor($berkas, 'calon.xlsx', $calon, $admin);
+    @unlink($berkas);
+
+    expect($lap->jumlah_masuk)->toBe(2)->and($lap->jumlah_ditolak)->toBe(1)->and($lap->jumlah_ditandai)->toBe(1);
+    $satu = Lulusan::where('nim', '711430126901')->first();
+    expect($satu->email)->toBe('calon.satu@example.com')->and($satu->no_wa)->not->toBeNull()->and($satu->gelombang_id)->toBe($calon->id);
+    expect(Lulusan::where('nim', '711430126902')->first()->email)->toBeNull();
+
+    Livewire\Livewire::actingAs($admin)->test(Impor::class)->assertSee('calon (SK belum terbit)')->assertSee('Unduh template calon');
 });

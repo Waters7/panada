@@ -164,3 +164,10 @@
 @keyframes lk-kertas { 0%, 4% { transform: translateY(-26px); opacity: 0; } 14%, 100% { transform: translateY(0); opacity: 1; } }
 @keyframes lk-kirim { 0%, 16% { transform: translateX(0); } 28%, 100% { transform: translateX(44px); } }
 @keyframes lk-maju { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+
+/* Judul kolom yang bisa diurutkan (resources/js/urut-tabel.js) */
+.tbl th[aria-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+.tbl th[tabindex][aria-sort]::after { content: " ▲▼"; font-size: 10px; opacity: .35; }
+.tbl th[tabindex][aria-sort="ascending"]::after { content: " ▲"; opacity: 1; }
+.tbl th[tabindex][aria-sort="descending"]::after { content: " ▼"; opacity: 1; }
+.tbl th[tabindex]:hover, .tbl th[tabindex]:focus-visible { color: var(--color-ink); }

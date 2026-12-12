@@ -20,6 +20,12 @@ class GelombangYudisium extends Model
         'nomor_sumpah' => 'array',
     ];
 
+    /** Calon: SK yudisium belum terbit (nomor SK kosong); data diisi admin jurusan dari template calon. */
+    public function calon(): bool
+    {
+        return blank($this->nomor_sk);
+    }
+
     /** Draft boleh dibuka lulusan: admin sudah membuka dan tanggal ijazah sudah ditetapkan. */
     public function draftSiap(): bool
     {

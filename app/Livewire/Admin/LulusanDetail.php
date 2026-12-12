@@ -201,6 +201,27 @@ class LulusanDetail extends KomponenPetugas
 
     // ---------------- Koreksi data ----------------
 
+    /** Terapkan NIK usulan lulusan (verifikasi status "koreksi") setelah dicocokkan dengan foto KTP. */
+    public function terapkanNik(): void
+    {
+        abort_if($this->lulusan->tahap->minimal(TahapIjazah::Tercetak) && ! $this->petugas()->akademik(), 403, 'Ijazah sudah tercetak; koreksi lewat bagian akademik.');
+        $l = $this->lulusan;
+        $nik = $l->verifikasiTerakhir?->nik_status === 'koreksi' ? $l->verifikasiTerakhir->nikUsulan() : null;
+        abort_unless($nik && strlen($nik) === 16, 422, 'Tidak ada NIK usulan.');
+        if (($lain = Lulusan::cariNik($nik)) && $lain->id !== $l->id) {
+            $this->addError('nik', 'NIK usulan sudah tercatat atas nama '.$lain->nama.'.');
+
+            return;
+        }
+        $lama = ['nik' => ['lama' => $l->nik ? '••••'.substr($l->nik, -4) : null, 'baru' => '••••'.substr($nik, -4)]];
+        $l->nik = $nik;
+        $l->save();
+        $l->catat('Data dikoreksi', $this->pelaku(), $lama);
+        activity()->causedBy($this->petugas())->performedOn($l)->withProperties(['perubahan' => ['nik' => 'usulan lulusan diterapkan'], 'peran' => $this->petugas()->namaPeran()])->log('Koreksi data lulusan');
+        $this->isiDataForm();
+        $this->segarkan('NIK usulan lulusan diterapkan; NIK lama tersimpan (tersamar) di riwayat.');
+    }
+
     public function simpanData(): void
     {
         abort_if($this->lulusan->tahap->minimal(TahapIjazah::Tercetak) && ! $this->petugas()->akademik(), 403, 'Ijazah sudah tercetak; koreksi lewat bagian akademik.');

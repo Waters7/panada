@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CetakDraftController;
 use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\SumpahController;
 use App\Http\Controllers\Admin\TandaTerimaController;
+use App\Http\Controllers\Admin\TandaTerimaMassalController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BukuAlumniController;
 use App\Http\Controllers\GantiSandiController;
@@ -66,6 +67,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         Route::livewire('/verifikasi', Admin\Verifikasi::class)->name('verifikasi');
         Route::livewire('/lulusan/{lulusan}', Admin\LulusanDetail::class)->name('lulusan');
         Route::livewire('/impor', Admin\Impor::class)->name('impor');
+        Route::get('/impor/template-calon.xlsx', [BerkasController::class, 'templateImpor'])->name('impor.template');
         Route::get('/impor/{impor}/bermasalah.xlsx', [BerkasController::class, 'barisBermasalah'])->name('impor.unduh');
         Route::get('/berkas/lulusan/{lulusan}/{jenis}/{kunci?}', [BerkasController::class, 'lulusan'])->name('berkas');
         Route::get('/lulusan/{lulusan}/lembar-verifikasi.pdf', [BerkasController::class, 'lembar'])->name('lembar');
@@ -81,6 +83,8 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
 
         // Tanda terima → tahap Diterima (aturan 5 & 7).
         Route::get('/tanda-terima', [TandaTerimaController::class, 'form'])->name('tanda-terima');
+        Route::get('/tanda-terima/wisuda-massal', [TandaTerimaMassalController::class, 'form'])->name('tanda-terima.massal');
+        Route::post('/tanda-terima/wisuda-massal', [TandaTerimaMassalController::class, 'simpan'])->middleware('throttle:10,1')->name('tanda-terima.massal.simpan');
         Route::post('/tanda-terima/{lulusan}', [TandaTerimaController::class, 'simpan'])->name('tanda-terima.simpan');
         Route::get('/tanda-terima/{tandaTerima}/pdf', [TandaTerimaController::class, 'pdf'])->name('tanda-terima.pdf');
         Route::get('/tanda-terima/{tandaTerima}/berkas/{jenis}', [TandaTerimaController::class, 'berkas'])->name('tanda-terima.berkas');

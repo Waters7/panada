@@ -181,10 +181,39 @@ class DraftController extends Controller
             $pesan["ttd_{$k}.starts_with"] = "Tanda tangan untuk {$label} tidak terbaca. Ulangi.";
         }
 
+        // NIK: kosong/tidak valid → wajib diisi; sudah ada → Sesuai / Tidak sesuai (+ NIK benar & foto KTP).
+        $nikAda = (bool) Normalisasi::nik($l->nik);
+        $request->merge(['nik_benar' => preg_replace('/\D/', '', (string) $request->input('nik_benar')), 'nik_benar_confirmation' => preg_replace('/\D/', '', (string) $request->input('nik_benar_confirmation'))]);
+        $nikBaru = ['digits:16', 'confirmed', function ($a, $v, $gagal) use ($l) {
+            if ($v && $v === $l->nik) {
+                $gagal('NIK yang Anda tulis sama dengan NIK tercatat. Pilih "Sesuai" bila memang benar.');
+            } elseif ($v && ($lain = Lulusan::cariNik($v)) && $lain->id !== $l->id) {
+                $gagal('NIK ini sudah tercatat atas nama lulusan lain. Hubungi admin jurusan.');
+            }
+        }];
+        if ($nikAda) {
+            $aturan['nik_ok'] = ['required', 'boolean'];
+            $aturan['nik_benar'] = array_merge(['required_if:nik_ok,0', 'nullable'], $nikBaru);
+            $aturan['bukti_nik'] = ['required_if:nik_ok,0', 'nullable', 'file', 'mimes:jpeg,png,pdf', 'max:4096'];
+        } else {
+            $aturan['nik_benar'] = array_merge(['required'], $nikBaru);
+        }
+        $pesan += [
+            'nik_ok.required' => 'Pilih Sesuai atau Tidak sesuai untuk NIK.',
+            'nik_benar.required' => 'NIK wajib diisi (16 digit sesuai KTP).',
+            'nik_benar.required_if' => 'Tulis NIK yang benar sesuai KTP.',
+            'nik_benar.digits' => 'NIK harus 16 digit angka.',
+            'nik_benar.confirmed' => 'Ulangi NIK harus sama.',
+            'bukti_nik.required_if' => 'Unggah foto KTP sebagai bukti NIK.',
+            'bukti_nik.mimes' => 'Bukti harus JPG, PNG, atau PDF.',
+            'bukti_nik.max' => 'Bukti maksimal 4 MB.',
+        ];
+
         $data = $request->validate($aturan, $pesan);
+        $data['nik_status'] = ! $nikAda ? 'diisi' : ($data['nik_ok'] ? 'sesuai' : 'koreksi');
 
         $bukti = [];
-        foreach (['nama', 'nim', 'ttl'] as $k) {
+        foreach (['nama', 'nim', 'ttl', 'nik'] as $k) {
             $bukti[$k] = $request->file("bukti_{$k}");
         }
 
