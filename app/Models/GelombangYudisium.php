@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class GelombangYudisium extends Model
+{
+    protected $table = 'gelombang_yudisium';
+
+    protected $guarded = [];
+
+    protected $casts = [
+        'tanggal_sk' => 'date', 'tanggal_lulus' => 'date', 'tanggal_ijazah' => 'date',
+        'tanggal_wisuda' => 'date', 'batas_verifikasi' => 'date',
+    ];
+
+    public function lulusan(): HasMany
+    {
+        return $this->hasMany(Lulusan::class, 'gelombang_id');
+    }
+
+    public function label(): string
+    {
+        return $this->nama.' · '.$this->tanggal_lulus?->format('Y');
+    }
+}

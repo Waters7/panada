@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Enums\TahapIjazah;
+use App\Models\Prodi;
+use App\Models\VerifikasiLulusan;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
+use Livewire\WithPagination;
+
+/** Daftar kerja verifikasi admin jurusan (Modul 1 · Verifikasi oleh admin jurusan). */
+#[Layout('layouts::panada', ['petugas' => true])]
+#[Title('Verifikasi Draft')]
+class Verifikasi extends KomponenPetugas
+{
+    use WithPagination;
+
+    #[Url]
+    public string $status = 'menunggu';
+
+    #[Url]
+    public ?int $prodi = null;
+
+    #[Url(as: 'q')]
+    public string $cari = '';
+
+    public string $kode = '';
+
+    public function updated($prop): void
+    {
+        if (in_array($prop, ['status', 'prodi', 'cari'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function bukaKode(): void
+    {
+        $v = VerifikasiLulusan::where('kode_verifikasi', strtoupper(trim($this->kode)))->first();
+        if (! $v || ! $this->lulusan()->whereKey($v->lulusan_id)->exists()) {
+            $this->addError('kode', 'Kode verifikasi tidak ditemukan di jurusan Anda.');
+
+            return;
+        }
+        $this->redirectRoute('admin.lulusan', $v->lulusan_id);
+    }
+
+    private function query(string $status)
+    {
+        $q = $this->lulusan()->when($this->prodi, fn ($q) => $q->where('prodi_id', $this->prodi))->cari($this->cari);
+        $kembali = fn ($k) => $k->where('keputusan', 'kembalikan');
+
+        return match ($status) {
+            'belum' => $q->where('tahap', '<', TahapIjazah::DikirimLulusan->value)->whereDoesntHave('keputusanJurusan', $kembali),
+            'menunggu' => $q->where('tahap', TahapIjazah::DikirimLulusan->value),
+            'disetujui' => $q->where('tahap', '>=', TahapIjazah::DisetujuiJurusan->value),
+            'dikembalikan' => $q->where('tahap', '<', TahapIjazah::DikirimLulusan->value)->whereHas('keputusanJurusan', $kembali),
+            default => $q,
+        };
+    }
+
+    public function render()
+    {
+        $tab = ['belum' => 'Belum kirim', 'menunggu' => 'Menunggu verifikasi', 'disetujui' => 'Disetujui', 'dikembalikan' => 'Dikembalikan'];
+
+        return view('livewire.admin.verifikasi', [
+            'tab' => $tab,
+            'jumlah' => collect($tab)->map(fn ($l, $k) => $this->query($k)->count()),
+            'daftar' => $this->query($this->status)->with(['prodi', 'verifikasiTerakhir'])
+                ->withCount(['masalah as masalah_terbuka' => fn ($m) => $m->where('status', 'terbuka')])
+                ->orderBy('prodi_id')->orderBy('nama')->paginate(25),
+            'semuaProdi' => Prodi::when($this->jurusanTerkunci(), fn ($q, $j) => $q->where('jurusan_id', $j))->orderBy('urutan')->get(),
+        ]);
+    }
+}

@@ -1,0 +1,23 @@
+@tailwind base;
+@layer components{
+  .btn{@apply inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-xl font-head font-bold text-[16px] no-underline transition}
+  .btn-primary{@apply btn bg-teal text-white hover:bg-[#066e64] disabled:opacity-50}
+  .btn-outline{@apply btn border-[1.5px] border-ink text-ink bg-card hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed}
+  .btn-lime{@apply btn bg-lime text-navy hover:bg-[#b3c51f]}
+  .btn-sm{@apply min-h-[44px] px-3.5 text-[14px]}
+  .card{@apply bg-card border border-line rounded-2xl}
+  .field{@apply w-full min-h-[50px] px-4 rounded-xl border-[1.5px] border-[#C9BFA6] bg-field text-ink text-[16px] focus:border-teal}
+  .lbl{@apply block font-head font-bold text-[14px] mb-1.5}
+  .h2{@apply font-serif font-bold text-[30px] sm:text-[36px] leading-[1.1]}
+  .pill{@apply inline-flex items-center rounded-full px-3 py-1 text-[12px] font-head font-bold}
+  .opt{@apply flex items-center gap-2 min-h-[48px] px-3 rounded-xl border-[1.5px] border-[#C9BFA6] cursor-pointer text-[15px]}
+  .opt:has(input:checked){@apply border-teal bg-teal-soft font-bold}
+  .opt.bad:has(input:checked){@apply border-warn-line bg-warn-bg}
+  .sig{@apply block w-full h-28 rounded-xl border-[1.5px] border-dashed border-[#C9BFA6] bg-field touch-none cursor-crosshair}
+  .subnav a{@apply shrink-0 min-h-[44px] inline-flex items-center px-4 rounded-full border border-line bg-card font-head font-bold text-[14px]}
+  .subnav a.on{@apply bg-navy text-white border-navy}
+  .err{@apply text-[15px] font-semibold text-warn-ink bg-warn-bg rounded-xl px-4 py-3}
+}
+
+@tailwind components;
+@tailwind utilities;

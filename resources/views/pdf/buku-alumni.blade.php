@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+    @page :first { margin: 0; background-color: #0D3F6E; }
+    @page isi { odd-footer-name: html_kaki; even-footer-name: html_kaki; background-color: #FBF6EA; }
+    body { font-family: dejavusans; color: #2E4A63; font-size: 9.5pt; }
+    .serif { font-family: dejavuserif; }
+    .kepala { border-bottom: 0.6mm solid #0AA899; padding-bottom: 1.5mm; margin-bottom: 4mm; }
+    .kepala td { vertical-align: bottom; }
+    .kartu { width: 100%; height: 76mm; border: 0.25mm solid #E6DFCC; background: #FFFFFF; margin-bottom: 4mm; }
+    .kartu td { vertical-align: middle; }
+    .foto { width: 30mm; height: 40mm; }
+    .siluet { width: 30mm; height: 40mm; background: #DCEEEA; color: #0D3F6E; text-align: center; font-family: dejavuserif; font-size: 26pt; font-weight: bold; }
+    .nama { font-family: dejavuserif; font-weight: bold; font-size: 15pt; color: #0D3F6E; margin-bottom: 2mm; }
+    .data td { padding: 0.8mm 0; font-size: 10pt; }
+    .data .l { color: #0D3F6E; font-weight: bold; width: 24mm; }
+</style>
+</head>
+<body>
+<htmlpagefooter name="kaki">
+    <table width="100%" style="font-size: 8pt; color: #55687A;"><tr><td>{{ $judul }} · Poltekkes Kemenkes Manado</td><td align="right">{PAGENO}</td></tr></table>
+</htmlpagefooter>
+
+{{-- Sampul --}}
+<div style="text-align: center; color: #F5EEDC; padding: 40mm 20mm 0;">
+    <table align="center" cellpadding="0" cellspacing="0"><tr><td style="background: #FFFFFF; padding: 3mm 5mm;"><img src="{{ $logo }}" style="height: 16mm;"></td></tr></table>
+    <div style="margin-top: 18mm;"><img src="{{ $lencana }}" style="width: 100mm;"></div>
+    <p class="serif" style="font-size: 44pt; font-weight: bold; margin: 14mm 0 0;">Buku Alumni</p>
+    <p class="serif" style="font-size: 24pt; font-weight: bold; color: #C5D82D; margin: 3mm 0 0;">Lulusan {{ $tahun }}</p>
+    <p style="font-size: 12pt; margin-top: 14mm;">Politeknik Kesehatan Kementerian Kesehatan Manado</p>
+</div>
+
+@foreach ($halaman as $i => $h)
+    @continue($h['jenis'] === 'sampul')
+    <pagebreak page-selector="isi" />
+    @if ($h['jenis'] === 'sambutan')
+        <p class="serif" style="font-size: 24pt; font-weight: bold; color: #0D3F6E; margin: 6mm 0 2mm;">Sambutan Direktur</p>
+        <div style="height: 0.6mm; background: #0AA899; margin-bottom: 6mm;"></div>
+        <div style="font-size: 11pt; line-height: 1.6; text-align: justify;">{!! nl2br(e($sambutan)) !!}</div>
+    @elseif ($h['jenis'] === 'daftar_isi')
+        <p class="serif" style="font-size: 24pt; font-weight: bold; color: #0D3F6E; margin: 6mm 0 2mm;">Daftar Isi</p>
+        <div style="height: 0.6mm; background: #0AA899; margin-bottom: 6mm;"></div>
+        <table width="100%" style="font-size: 12pt; color: #0D3F6E;">
+            @php $jur = null; @endphp
+            @foreach ($h['isi'] as $d)
+                @if ($d['jurusan'] !== $jur)
+                    @php $jur = $d['jurusan']; @endphp
+                    <tr><td colspan="2" style="padding: 4mm 0 1mm; font-size: 9pt; color: #55687A; text-transform: uppercase;">Jurusan {{ $jur }}</td></tr>
+                @endif
+                <tr>
+                    <td style="padding: 1.6mm 0; border-bottom: 0.3mm dotted #9FB3C6;">{{ $d['prodi'] }} <span style="font-size: 9pt; color: #55687A;">({{ $d['jumlah'] }} alumni)</span></td>
+                    <td align="right" style="padding: 1.6mm 0; border-bottom: 0.3mm dotted #9FB3C6; width: 15mm;">{{ $d['halaman'] }}</td>
+                </tr>
+            @endforeach
+        </table>
+        <p style="margin-top: 8mm; font-size: 9.5pt;">Setiap program studi diurutkan menurut nama, A sampai Z. Tanggal yudisium mengikuti SK Direktur.</p>
+    @elseif ($h['jenis'] === 'alumni')
+        <table width="100%" class="kepala"><tr>
+            <td class="serif" style="font-size: 17pt; font-weight: bold; color: #0D3F6E;">{{ $h['prodi'] }}</td>
+            <td align="right" style="font-size: 9pt; color: #55687A;">Jurusan {{ $h['jurusan'] }}</td>
+        </tr></table>
+        @foreach ($h['alumni'] as $a)
+            <table class="kartu" cellpadding="0" cellspacing="0"><tr>
+                <td style="width: 40mm; height: 76mm; padding-left: 6mm;">
+                    @if ($a['foto'])
+                        <img src="{{ $a['foto'] }}" class="foto" style="width: 30mm; height: 40mm;">
+                    @else
+                        <table cellpadding="0" cellspacing="0" style="width: 30mm;"><tr><td class="siluet" style="width: 30mm; height: 40mm; vertical-align: middle;">{{ $a['inisial'] }}</td></tr></table>
+                    @endif
+                </td>
+                <td style="padding: 0 6mm;">
+                    <div class="nama">{{ $a['nama'] }}</div>
+                    <table class="data" cellpadding="0" cellspacing="0">
+                        <tr><td class="l">NIM</td><td>{{ $a['nim'] }}</td></tr>
+                        <tr><td class="l">Prodi</td><td>{{ $a['prodi'] }}</td></tr>
+                        <tr><td class="l">Lahir</td><td>{{ $a['lahir'] }}</td></tr>
+                        <tr><td class="l">Yudisium</td><td>{{ $a['yudisium'] }}</td></tr>
+                        <tr><td class="l">Wisuda</td><td>{{ $a['wisuda'] }}</td></tr>
+                    </table>
+                </td>
+            </tr></table>
+        @endforeach
+    @endif
+@endforeach
+</body>
+</html>

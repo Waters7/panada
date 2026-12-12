@@ -1,0 +1,145 @@
+@php use App\Support\Tanggal; @endphp
+<div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div>
+        <h1 class="h2">Data master</h1>
+        <p class="text-body mt-1">{{ $pt?->nama }} · Kode PT {{ $pt?->kode_pt }} · {{ $pt?->kota }}{{ $boleh ? '' : ' · tampilan baca saja' }}</p>
+    </div>
+
+    <nav class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Bagian data master">
+        @foreach (['gelombang' => 'Gelombang yudisium', 'prodi' => 'Program studi', 'ttd' => 'Penandatangan', 'printer' => 'Profil printer'] as $k => $lbl)
+            <a href="#" wire:click.prevent="$set('tab', '{{ $k }}')" @if ($tab === $k) aria-current="page" @endif>{{ $lbl }}</a>
+        @endforeach
+    </nav>
+
+    @if ($tab === 'gelombang')
+        @if ($boleh)
+            <form wire:submit="simpanGel" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <h2 class="sm:col-span-2 lg:col-span-4 font-head font-bold text-[18px]">{{ $gelId ? 'Ubah gelombang' : 'Gelombang baru' }}</h2>
+                <div><label class="lbl" for="gNama">Nama</label><input id="gNama" wire:model="gel.nama" class="field" placeholder="Tahap II">@error('gel.nama')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="gTa">Tahun akademik</label><input id="gTa" wire:model="gel.tahun_akademik" class="field" placeholder="2025/2026">@error('gel.tahun_akademik')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="lg:col-span-2"><label class="lbl" for="gSk">Nomor SK</label><input id="gSk" wire:model="gel.nomor_sk" class="field" placeholder="HK.02.03/F.XXX/3751/2026"></div>
+                <div><label class="lbl" for="gTsk">Tanggal SK</label><input id="gTsk" type="date" wire:model="gel.tanggal_sk" class="field"></div>
+                <div><label class="lbl" for="gTl">Tanggal lulus (yudisium)</label><input id="gTl" type="date" wire:model="gel.tanggal_lulus" class="field">@error('gel.tanggal_lulus')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="gTi">Tanggal ijazah</label><input id="gTi" type="date" wire:model="gel.tanggal_ijazah" class="field">@error('gel.tanggal_ijazah')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="gTw">Tanggal wisuda</label><input id="gTw" type="date" wire:model="gel.tanggal_wisuda" class="field"></div>
+                <div><label class="lbl" for="gBv">Batas verifikasi draft</label><input id="gBv" type="date" wire:model="gel.batas_verifikasi" class="field"></div>
+                <div class="sm:col-span-2 lg:col-span-3 flex items-end gap-2.5"><button class="btn-primary btn-sm">Simpan</button>@if ($gelId)<button type="button" wire:click="kosongkanGel" class="btn-outline btn-sm">Batal</button>@endif</div>
+            </form>
+        @endif
+        <div class="card p-5 overflow-x-auto">
+            <table class="tbl min-w-[720px]">
+                <thead><tr><th>Gelombang</th><th>Nomor SK</th><th>Lulus</th><th>Ijazah</th><th>Wisuda</th><th class="text-right">Lulusan</th><th></th></tr></thead>
+                <tbody>
+                @foreach ($gelombang as $g)
+                    <tr>
+                        <td class="font-semibold">{{ $g->nama }}<div class="text-[13px] text-muted">{{ $g->tahun_akademik }}</div></td>
+                        <td>{{ $g->nomor_sk ?? '—' }}</td>
+                        <td>{{ Tanggal::indo($g->tanggal_lulus) }}</td>
+                        <td>{{ Tanggal::indo($g->tanggal_ijazah) ?: '—' }}</td>
+                        <td>{{ Tanggal::indo($g->tanggal_wisuda) ?: '—' }}</td>
+                        <td class="text-right">{{ $g->lulusan_count }}</td>
+                        <td>@if ($boleh)<button wire:click="ubahGel({{ $g->id }})" class="underline text-[14px] min-h-[44px]">Ubah</button>@endif</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
+    @if ($tab === 'prodi')
+        @if ($prodiId && $boleh)
+            <form wire:submit="simpanProdi" class="card p-5 grid sm:grid-cols-2 gap-3">
+                <h2 class="sm:col-span-2 font-head font-bold text-[18px]">Ubah program studi</h2>
+                <div><label class="lbl" for="pKode">Kode prodi (5 digit)</label><input id="pKode" wire:model="prodiForm.kode_prodi" class="field" inputmode="numeric">@error('prodiForm.kode_prodi')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="pSingkat">Nama singkat</label><input id="pSingkat" wire:model="prodiForm.nama_singkat" class="field"></div>
+                <div class="sm:col-span-2"><label class="lbl" for="pResmi">Nama resmi (dicetak di ijazah)</label><input id="pResmi" wire:model="prodiForm.nama_resmi" class="field">@error('prodiForm.nama_resmi')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2"><label class="lbl" for="pGelar">Gelar dan singkatan</label><input id="pGelar" wire:model="prodiForm.gelar" class="field">@error('prodiForm.gelar')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="pRekap">Label rekap tracer</label><input id="pRekap" wire:model="prodiForm.label_rekap_tracer" class="field"></div>
+                <div><label class="lbl" for="pKues">Label prodi di kuesioner tracer</label><input id="pKues" wire:model="prodiForm.label_tracer_kuesioner" class="field"></div>
+                <label class="flex items-center gap-2 min-h-[44px]"><input type="checkbox" wire:model="prodiForm.wajib_sumpah" class="w-5 h-5 accent-teal">Wajib sumpah profesi</label>
+                <div class="sm:col-span-2 flex gap-2.5"><button class="btn-primary btn-sm">Simpan</button><button type="button" wire:click="$set('prodiId', null)" class="btn-outline btn-sm">Batal</button></div>
+            </form>
+        @endif
+        <div class="card p-5 overflow-x-auto">
+            <table class="tbl min-w-[820px]">
+                <thead><tr><th>Kode</th><th>Program studi</th><th>Jurusan</th><th>Kelas</th><th>Gelar</th><th></th></tr></thead>
+                <tbody>
+                @foreach ($prodi as $p)
+                    <tr>
+                        <td class="{{ $p->kode_prodi ? '' : 'text-warn-ink font-bold' }}">{{ $p->kode_prodi ?? 'belum ada' }}</td>
+                        <td><span class="font-semibold">{{ $p->nama_singkat }}</span><div class="text-[13px] text-muted">{{ $p->nama_resmi }}</div></td>
+                        <td>{{ $p->jurusan->nama }}</td>
+                        <td>{{ $p->kelas }}</td>
+                        <td>{{ $p->gelar }}</td>
+                        <td>@if ($boleh)<button wire:click="ubahProdi({{ $p->id }})" class="underline text-[14px] min-h-[44px]">Ubah</button>@endif</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
+    @if ($tab === 'ttd')
+        @if ($boleh)
+            <form wire:submit="simpanTtd" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <h2 class="sm:col-span-2 lg:col-span-3 font-head font-bold text-[18px]">Tambah penandatangan</h2>
+                <div><label class="lbl" for="tJab">Jabatan</label><select id="tJab" wire:model.live="ttd.jabatan" class="field">@foreach (\App\Models\Penandatangan::JABATAN as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                @if ($ttd['jabatan'] === 'kajur')
+                    <div><label class="lbl" for="tJur">Jurusan</label><select id="tJur" wire:model="ttd.jurusan_id" class="field"><option value="">Pilih…</option>@foreach ($jurusan as $j)<option value="{{ $j->id }}">{{ $j->nama }}</option>@endforeach</select>@error('ttd.jurusan_id')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                @endif
+                <div><label class="lbl" for="tNama">Nama dan gelar</label><input id="tNama" wire:model="ttd.nama_gelar" class="field">@error('ttd.nama_gelar')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="tNip">NIP</label><input id="tNip" wire:model="ttd.nip" class="field">@error('ttd.nip')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="tMulai">Mulai menjabat</label><input id="tMulai" type="date" wire:model="ttd.mulai" class="field">@error('ttd.mulai')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="tSel">Selesai (kosong = masih menjabat)</label><input id="tSel" type="date" wire:model="ttd.selesai" class="field">@error('ttd.selesai')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="flex items-end"><button class="btn-primary btn-sm">Tambah</button></div>
+            </form>
+        @endif
+        <div class="card p-5 overflow-x-auto">
+            <table class="tbl min-w-[760px]">
+                <thead><tr><th>Jabatan</th><th>Nama</th><th>NIP</th><th>Masa jabatan</th><th></th></tr></thead>
+                <tbody>
+                @foreach ($penandatangan as $p)
+                    <tr x-data="{ tgl: '' }">
+                        <td>{{ \App\Models\Penandatangan::JABATAN[$p->jabatan] }}{{ $p->jurusan ? ' '.$p->jurusan->nama : '' }}</td>
+                        <td class="font-semibold">{{ $p->nama_gelar }}</td>
+                        <td>{{ $p->nip }}</td>
+                        <td>{{ Tanggal::indo($p->mulai) }} – {{ $p->selesai ? Tanggal::indo($p->selesai) : 'sekarang' }}</td>
+                        <td>
+                            @if ($boleh && ! $p->selesai)
+                                <div class="flex gap-2 items-center"><label class="sr-only" for="akh{{ $p->id }}">Tanggal selesai</label><input id="akh{{ $p->id }}" type="date" x-model="tgl" class="field min-h-[44px] w-[170px]"><button x-on:click="$wire.akhiriJabatan({{ $p->id }}, tgl)" class="underline text-[14px] min-h-[44px]">Akhiri</button></div>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+            <p class="text-[13px] text-muted mt-3">Ijazah memakai pejabat yang aktif pada tanggal ijazah gelombangnya, jadi pejabat lama tetap tercetak benar untuk gelombang lama.</p>
+        </div>
+    @endif
+
+    @if ($tab === 'printer')
+        @if ($boleh)
+            <form wire:submit="simpanPrinter" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                <div class="lg:col-span-2"><label class="lbl" for="prNama">Nama profil</label><input id="prNama" wire:model="printer.nama" class="field" placeholder="Epson L1300 Akademik">@error('printer.nama')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="prX">Geser X (mm)</label><input id="prX" type="number" step="0.1" wire:model="printer.offset_x_mm" class="field"></div>
+                <div><label class="lbl" for="prY">Geser Y (mm)</label><input id="prY" type="number" step="0.1" wire:model="printer.offset_y_mm" class="field"></div>
+                <div><label class="lbl" for="prS">Skala</label><input id="prS" type="number" step="0.001" wire:model="printer.skala" class="field">@error('printer.skala')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2 lg:col-span-5"><button class="btn-primary btn-sm">Simpan profil</button></div>
+            </form>
+        @endif
+        <div class="card p-5 space-y-2">
+            @forelse ($semuaPrinter as $p)
+                <div class="flex flex-wrap items-center gap-3 border-b border-line py-2">
+                    <span class="font-semibold flex-1">{{ $p->nama }}</span>
+                    <span class="text-[14px] text-muted">X {{ $p->offset_x_mm }} mm · Y {{ $p->offset_y_mm }} mm · skala {{ $p->skala }}</span>
+                    @if ($boleh)
+                        <a href="{{ route('admin.cetak.uji', ['printer_id' => $p->id]) }}" target="_blank" class="underline text-[14px] min-h-[44px] inline-flex items-center">Halaman uji</a>
+                        <button wire:click="ubahPrinter({{ $p->id }})" class="underline text-[14px] min-h-[44px]">Ubah</button>
+                    @endif
+                </div>
+            @empty
+                <p class="text-muted">Belum ada profil printer. Tanpa profil, cetak memakai posisi asli tanpa geser.</p>
+            @endforelse
+        </div>
+    @endif
+</div>

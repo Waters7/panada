@@ -1,0 +1,20 @@
+{
+  "name": "PANADA – Portal Alumni dan Data Akademik",
+  "short_name": "PANADA",
+  "description": "Verifikasi draft ijazah, cek status ijazah, tracer study, dan buku alumni Poltekkes Kemenkes Manado.",
+  "lang": "id",
+  "start_url": "/?sumber=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF7EE",
+  "theme_color": "#0D3F6E",
+  "icons": [
+    { "src": "/img/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/pwa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cek Status Ijazah", "url": "/cek-status", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] },
+    { "name": "Masuk Lulusan", "url": "/masuk-lulusan", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] }
+  ]
+}

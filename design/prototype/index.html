@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PANADA – Portal Alumni dan Data Akademik</title>
+<meta name="claude:search" content="Situs web responsif PANADA, portal alumni dan data akademik sebuah politeknik kesehatan. Lulusan memverifikasi draft ijazah berwatermark dengan tanda tangan; petugas mengatur status ijazah (cetak, tanda tangan ketua jurusan dan direktur, siap diambil), mengisi tanda terima, membuat lembar perbaikan ijazah A4, dan memantau dasbor. Ada buku alumni per program studi. Bernuansa retro krem, teal, dan navy.">
+<link rel="icon" href="assets/panada-ikon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#FBF7EE,#0B1E30);--cream:light-dark(#F5EEDC,#0F2840);--card:light-dark(#FFFFFF,#13304A);--ink:light-dark(#0D3F6E,#EAF1F7);--body:light-dark(#2E4A63,#C3D3E2);--muted:light-dark(#55687A,#9FB3C6);--line:light-dark(#E6DFCC,#26496B);--field:light-dark(#FBF7EE,#0E2A43);--teal-soft:light-dark(#E3F4F0,#0F3B3A);--teal-ink:light-dark(#08665D,#7FD3C6);--warn-bg:light-dark(#FDF4DA,#3A2E10);--warn-ink:light-dark(#5C4508,#F2CF73);--band:light-dark(#0D3F6E,#0A2A47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:80px}
+.logo-dark{display:none}
+:root[data-theme=dark] .logo-light{display:none}:root[data-theme=dark] .logo-dark{display:inline-block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-light{display:none}:root:not([data-theme=light]) .logo-dark{display:inline-block}}
+:focus-visible{outline:3px solid #C5D82D;outline-offset:2px}
+[data-view]{display:none}[data-view].on{display:block}
+.a4{position:relative;width:100%;aspect-ratio:297/210;container-type:inline-size;overflow:hidden;color:#111;color-scheme:light}
+.a4 .t{position:absolute;white-space:nowrap}
+#printBook{display:none}
+.bpage{position:relative;width:100%;aspect-ratio:210/297;container-type:inline-size;overflow:hidden;background:#FBF6EA;color:#0D3F6E;color-scheme:light}
+@page{size:A4 landscape;margin:0}@page book{size:A4 portrait;margin:0}
+@media print{body:not(.pbk) *{visibility:hidden}body:not(.pbk) .print-me,body:not(.pbk) .print-me *{visibility:visible}body:not(.pbk) .print-me{position:fixed;left:0;top:0;width:297mm!important;height:210mm;border:0!important;border-radius:0!important}
+body.pbk>*:not(#printBook){display:none!important}body.pbk #printBook{display:block!important}body.pbk #printBook .bpage{page:book;width:210mm;break-after:page;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="sticky top-0 z-30 bg-card border-b border-line">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3 sm:gap-5">
+    <a href="#beranda" class="flex items-center gap-3 shrink-0" aria-label="PANADA beranda">
+      <span class="bg-white rounded-lg px-1.5 py-1 hidden sm:inline-flex"><img src="assets/kemenkes-poltekkes.png" alt="Kemenkes Poltekkes Manado" class="h-8 w-auto"></span>
+      <img src="assets/panada.svg" alt="PANADA" class="logo-light h-10 w-auto"><img src="assets/panada-putih.svg" alt="PANADA" class="logo-dark h-10 w-auto">
+    </a>
+    <nav class="hidden lg:flex ml-auto items-center gap-1 font-head font-semibold text-[15px]">
+      <a href="#beranda" class="px-3 py-2.5 rounded-lg hover:bg-cream">Beranda</a>
+      <a href="#buku" class="px-3 py-2.5 rounded-lg hover:bg-cream">Buku Alumni</a>
+      <a href="#dasbor" class="px-3 py-2.5 rounded-lg hover:bg-cream">Petugas</a>
+      <a href="#masuk" class="btn-primary ml-2">Masuk Lulusan</a>
+    </nav>
+    <button id="menuBtn" class="lg:hidden ml-auto w-11 h-11 rounded-xl border border-line flex items-center justify-center" aria-label="Buka menu" aria-expanded="false" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div id="menu" class="lg:hidden hidden border-t border-line px-4 pb-4 pt-2 font-head font-semibold">
+    <a href="#beranda" class="block py-3 border-b border-line">Beranda</a>
+    <a href="#masuk" class="block py-3 border-b border-line">Masuk Lulusan</a>
+    <a href="#buku" class="block py-3 border-b border-line">Buku Alumni</a>
+    <p class="pt-3 pb-1 text-[13px] text-muted">Petugas</p>
+    <a href="#dasbor" class="block py-3 border-b border-line">Dasbor Monitoring</a>
+    <a href="#status-ijazah" class="block py-3 border-b border-line">Status Ijazah</a>
+    <a href="#tanda-terima" class="block py-3 border-b border-line">Tanda Terima</a>
+    <a href="#perbaikan" class="block py-3">Perbaikan Ijazah</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ BERANDA ============ -->
+<section data-view="beranda">
+  <div class="bg-cream border-b border-line">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 sm:py-16 grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-10 items-center">
+      <div>
+        <p class="font-head font-bold text-teal-ink text-[15px] mb-4">Portal Alumni dan Data Akademik · Poltekkes Kemenkes Manado</p>
+        <h1 class="font-serif font-bold text-[40px] sm:text-[52px] leading-[1.05]">Selamat, Lulusan 2026. Pastikan ijazahmu benar sejak draft.</h1>
+        <p class="mt-5 text-[17px] sm:text-[18px] text-body max-w-[620px]">Periksa nama, NIM, serta tempat dan tanggal lahir di draft ijazah, isi tracer study, lalu temukan dirimu di buku alumni angkatanmu. Semua dari HP, cukup dengan NIM dan tanggal lahir.</p>
+        <div class="mt-7 grid sm:flex sm:flex-wrap gap-3">
+          <a href="#masuk" class="btn-primary min-h-[56px]"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg>Cek Draft Ijazah</a>
+          <a href="#tracer" class="btn-outline min-h-[56px]">Isi Tracer Study</a>
+          <a href="#buku" class="btn-outline min-h-[56px]">Lihat Buku Alumni</a>
+        </div>
+        <div class="mt-7 inline-flex flex-wrap items-center gap-3 card px-4 py-3">
+          <span class="pill bg-lime text-navy">Gelombang II</span>
+          <span class="text-[15px] text-body">SK Yudisium Tahap II terbit 7 Desember 2026 · draft ijazah sudah bisa diperiksa</span>
+        </div>
+      </div>
+      <div class="flex justify-center"><img src="assets/panada-lencana.svg" alt="Lencana PANADA: kue panada dan toga" class="w-full max-w-[380px] h-auto"></div>
+    </div>
+  </div>
+
+  <div id="status" class="max-w-[1240px] mx-auto px-4 sm:px-6 pt-12">
+    <div class="card p-5 sm:p-8">
+      <div class="flex flex-wrap items-end gap-4 sm:gap-8">
+        <div class="flex-[1_1_320px]">
+          <h2 class="h2">Sampai mana ijazahku?</h2>
+          <p class="mt-2 text-body">Ketik NIM untuk melihat tahapnya. Tidak ada data pribadi yang ditampilkan.</p>
+        </div>
+        <form id="statusForm" class="flex-[1_1_380px] flex flex-wrap gap-2.5">
+          <label for="nimCek" class="sr-only">NIM</label>
+          <input id="nimCek" class="field flex-[1_1_200px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125001">
+          <button class="btn bg-navy text-white hover:bg-navy-deep">Cek Status</button>
+        </form>
+      </div>
+      <p id="statusMsg" class="mt-4 text-[15px] text-muted" aria-live="polite">Contoh NIM (fiktif): 711490125001</p>
+      <ol id="steps" class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5"></ol>
+    </div>
+  </div>
+
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
+    <h2 class="h2 mb-6">Tiga langkah verifikasi draft</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">1</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Masuk dengan NIM dan tanggal lahir</h3><p class="text-body">Siapkan KTP dan ijazah terakhir. Draft hanya bisa ditampilkan 2 kali dan selalu berwatermark NIM-mu.</p></div>
+      <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">2</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Periksa dan tanda tangani</h3><p class="text-body">Cocokkan nama, NIM, serta tempat dan tanggal lahir. Tanda tangan di tiap data, centang pernyataan, isi email dan WhatsApp, unggah pas foto.</p></div>
+      <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">3</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Cetak lembar, serahkan ke jurusan</h3><p class="text-body">Lembar verifikasi ber-QR diserahkan ke admin jurusan. Pantau tahap ijazahmu di halaman ini.</p></div>
+    </div>
+  </div>
+
+  <div id="tracer" class="bg-navy-band text-white">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-2 gap-8 items-center">
+      <div>
+        <p class="font-head font-bold text-lime text-[15px] mb-2">Lulusan 2026 · cakupan per 9 Desember 2026</p>
+        <h2 class="font-serif font-bold text-[32px] sm:text-[38px] leading-[1.1]">Ceritamu setelah lulus membantu adik tingkat.</h2>
+        <p class="mt-3 text-[17px] text-[#D7E4EF]">Isi tracer study sekali, sekitar 10 menit. Datanya dipakai untuk akreditasi dan perbaikan kurikulum.</p>
+        <a href="#masuk" class="btn-lime mt-6">Isi Tracer Study</a>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px]">557</div><div class="text-[14px] text-[#D7E4EF]">lulusan 2026</div></div>
+        <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px]">383</div><div class="text-[14px] text-[#D7E4EF]">sudah mengisi</div></div>
+        <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px] text-lime">69%</div><div class="text-[14px] text-[#D7E4EF]">tingkat isi</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-8 items-center">
+    <div>
+      <h2 class="h2">Buku Alumni Angkatan 2026</h2>
+      <p class="mt-3 text-body text-[17px]">Satu buku per angkatan, dibalik halaman demi halaman, dengan pita penanda per program studi. Nama urut A–Z.</p>
+      <a href="#buku" class="btn-primary mt-6">Buka Buku Alumni</a>
+    </div>
+    <div id="teaser" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+  </div>
+
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 pb-14">
+    <h2 class="h2 mb-5">Pengumuman</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <article class="card p-5"><p class="text-[14px] font-semibold text-teal-ink">7 Desember 2026</p><h3 class="mt-1.5 mb-1 font-head font-bold text-[18px]">SK Yudisium Tahap II terbit</h3><p class="text-body text-[15px]">124 lulusan Profesi, Sarjana Terapan, dan Diploma Tiga. Draft ijazah sudah bisa diperiksa.</p></article>
+      <article class="card p-5"><p class="text-[14px] font-semibold text-teal-ink">Saat wisuda atau di loket</p><h3 class="mt-1.5 mb-1 font-head font-bold text-[18px]">Penyerahan ijazah</h3><p class="text-body text-[15px]">Ijazah yang berstatus Siap diambil diserahkan saat wisuda atau di loket akademik, dengan tanda terima.</p></article>
+      <article class="card p-5"><p class="text-[14px] font-semibold text-teal-ink">Jadwal menyusul</p><h3 class="mt-1.5 mb-1 font-head font-bold text-[18px]">Sumpah profesi</h3><p class="text-body text-[15px]">Jadwal dan daftar peserta per agama diumumkan di sini.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MASUK ============ -->
+<section data-view="masuk">
+  <div class="min-h-[calc(100vh-64px)] bg-cream grid md:grid-cols-2">
+    <div class="hidden md:flex items-center justify-center p-10"><img src="assets/panada-lencana.svg" alt="" class="w-full max-w-[420px]"></div>
+    <div class="flex items-start md:items-center justify-center p-4 sm:p-8">
+      <form id="loginForm" class="card w-full max-w-[440px] p-6 sm:p-8 space-y-5" novalidate>
+        <img src="assets/panada-lencana.svg" alt="" class="md:hidden w-36 mx-auto -mt-2">
+        <div><h1 class="font-serif font-bold text-[32px]">Masuk Lulusan</h1><p class="text-body mt-1">Untuk lulusan yang tercantum di SK yudisium.</p></div>
+        <div><label for="nim" class="lbl">NIM</label><input id="nim" class="field" inputmode="numeric" autocomplete="username" value="711430122099"></div>
+        <div><label for="tgl" class="lbl">Tanggal lahir</label><input id="tgl" type="date" class="field" value="2004-01-13"><p class="text-[14px] text-muted mt-1">Sesuai KTP.</p></div>
+        <p id="loginErr" class="hidden err" role="alert"></p>
+        <button class="btn-primary w-full min-h-[54px] text-[17px]">Masuk</button>
+        <p class="text-[14px] text-warn-ink bg-warn-bg rounded-xl px-4 py-3">5 kali salah dalam 15 menit akan mengunci sementara. Lupa data? Hubungi admin jurusan.</p>
+        <p class="text-[13px] text-muted">Mode contoh: NIM 711430122099 (Gelombang I) atau NIM mana pun dari SK Tahap II di buku alumni.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DRAFT ============ -->
+<section data-view="draft">
+  <div class="max-w-[920px] mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex-1"><p class="text-[14px] text-muted" id="dSub"></p><h1 class="font-serif font-bold text-[30px] sm:text-[36px] leading-tight" id="dNama"></h1></div>
+      <span id="quotaPill" class="pill bg-warn-bg text-warn-ink"></span>
+    </div>
+
+    <div id="gate" class="card p-6 space-y-4">
+      <h2 class="font-head font-bold text-[20px]">Sebelum membuka draft</h2>
+      <p class="text-body" id="gateText"></p>
+      <label class="flex gap-3 items-start text-[15px]"><input id="ready" type="checkbox" class="w-5 h-5 mt-0.5 accent-teal shrink-0">Saya sudah menyiapkan KTP dan ijazah terakhir.</label>
+      <button id="openDraft" class="btn-primary w-full sm:w-auto" disabled>Buka Draft</button>
+    </div>
+
+    <div id="locked" class="hidden card p-6 border-warn-line bg-warn-bg text-warn-ink space-y-3">
+      <h2 class="font-head font-bold text-[20px]">Kesempatan melihat draft sudah habis</h2>
+      <p>Draft sudah ditampilkan 2 kali. Hubungi admin jurusan untuk pengajuan reset; reset hanya disetujui bagian akademik.</p>
+      <button id="resetDemo" class="btn-outline">Atur ulang kuota (mode contoh)</button>
+    </div>
+
+    <div id="draftArea" class="hidden space-y-5">
+      <figure class="m-0">
+        <div class="overflow-x-auto rounded-lg border border-[#D9CFB6]"><div class="min-w-[560px] select-none" id="sheet"></div></div>
+        <figcaption class="text-[14px] text-muted mt-2">Tata letak ijazah A4 lanskap sesuai format yang dipakai; huruf Segoe UI dengan ukuran Pedoman Penatausahaan Ijazah 2025. Di HP, geser untuk melihat seluruh lembar.</figcaption>
+      </figure>
+
+      <form id="verForm" class="space-y-5" novalidate>
+        <div><h2 class="font-serif font-bold text-[26px]">Periksa tiga data ini</h2><p class="text-body">Bandingkan dengan KTP dan ijazah terakhir, lalu tanda tangan di setiap kartu.</p></div>
+        <div id="comps" class="space-y-4"></div>
+        <label class="card p-4 sm:p-5 flex gap-3 items-start text-[15px] leading-relaxed">
+          <input id="pernyataan" type="checkbox" class="w-6 h-6 mt-0.5 accent-teal shrink-0">
+          <span>Saya menyatakan bahwa nama, NIM, serta tempat dan tanggal lahir pada draft ijazah ini telah saya periksa dan sesuai dengan KTP dan ijazah terakhir saya. Apabila di kemudian hari terdapat kesalahan, hal tersebut merupakan kelalaian saya pribadi dan saya siap menanggung segala konsekuensinya.</span>
+        </label>
+        <div class="card p-4 sm:p-5 grid sm:grid-cols-2 gap-4">
+          <h2 class="sm:col-span-2 font-serif font-bold text-[24px]">Kontak aktif</h2>
+          <div><label for="email" class="lbl">Email aktif</label><input id="email" type="email" class="field" autocomplete="email" placeholder="nama@gmail.com"><p id="emailHint" class="text-[14px] mt-1 text-muted">Untuk lembar verifikasi dan tanda terima.</p></div>
+          <div><label for="wa" class="lbl">Nomor WhatsApp</label><input id="wa" type="tel" class="field" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890"><p class="text-[14px] mt-1 text-muted">Format 08… atau +62…</p></div>
+        </div>
+        <div class="card p-4 sm:p-5 flex flex-wrap gap-5 items-start">
+          <div class="w-[120px] aspect-[3/4] rounded-xl bg-teal-soft text-teal-ink flex items-center justify-center text-center text-[14px] overflow-hidden" id="fotoBox">Pas foto 3×4</div>
+          <div class="flex-[1_1_220px] space-y-2">
+            <h2 class="font-serif font-bold text-[24px]">Pas foto buku alumni</h2>
+            <ul class="list-disc pl-5 text-[15px] text-body"><li>Latar polos, pakaian seragam dan jas almamater</li><li>Tanpa kacamata; kerudung putih bagi yang berkerudung</li><li>Min. 600×800 px, maks. 2 MB, dipotong 3:4</li></ul>
+            <label class="btn-outline cursor-pointer">Pilih foto<input id="foto" type="file" accept="image/jpeg,image/png" class="sr-only"></label>
+            <p id="fotoHint" class="text-[14px] text-muted"></p>
+          </div>
+        </div>
+        <p id="formErr" class="hidden err" role="alert"></p>
+        <button class="btn-primary w-full min-h-[56px] text-[17px]">Kirim &amp; Buat Lembar Verifikasi</button>
+      </form>
+    </div>
+
+    <div id="done" class="hidden card p-6 space-y-4">
+      <p class="pill bg-teal-soft text-teal-ink">Terkirim · menunggu verifikasi jurusan</p>
+      <h2 class="font-serif font-bold text-[28px]">Lembar verifikasi siap dicetak</h2>
+      <div class="flex flex-wrap gap-5 items-center">
+        <canvas id="qr" width="132" height="132" class="rounded-lg bg-white p-1.5 border border-line" role="img" aria-label="Kode QR lembar verifikasi"></canvas>
+        <div class="space-y-1"><p class="text-muted text-[14px]">Kode verifikasi</p><p id="kode" class="font-head font-extrabold text-[26px] tracking-wide"></p><p class="text-body text-[15px]">Admin jurusan memindai QR ini untuk membuka data Anda.</p></div>
+      </div>
+      <dl id="ringkas" class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-[15px]"></dl>
+      <p class="text-[14px] text-muted">Pada aplikasi Laravel, tombol ini mengunduh PDF lembar verifikasi (mPDF) berisi draft berwatermark, tiga tanda tangan, pernyataan, kontak, dan pas foto.</p>
+      <a href="#beranda" class="btn-outline">Kembali ke beranda</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PETUGAS: subnav template ============ -->
+<template id="subnavTpl"><nav class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Menu petugas"><a href="#dasbor">Dasbor</a><a href="#status-ijazah">Status Ijazah</a><a href="#tanda-terima">Tanda Terima</a><a href="#perbaikan">Perbaikan Ijazah</a></nav></template>
+
+<!-- ============ DASBOR ============ -->
+<section data-view="dasbor">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div data-subnav></div>
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="flex-[1_1_320px]"><p class="text-[14px] font-semibold text-teal-ink">Admin Direktorat · Bagian Akademik</p><h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Monitoring pembuatan ijazah 2026</h1></div>
+      <div><label for="fJur" class="lbl text-[13px]">Jurusan</label><select id="fJur" class="field min-h-[44px] w-auto pr-8"></select></div>
+    </div>
+    <div id="kpi" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+    <p class="text-[13px] text-muted -mt-3">Total lulusan dan tracer dari rekap per 9 Desember 2026. Hitungan tahap ijazah dari data contoh di menu Status Ijazah (54 lulusan).</p>
+    <div class="grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5">
+      <section class="card p-5">
+        <h2 class="font-head font-extrabold text-[18px]">Lulusan per program studi</h2>
+        <p class="text-[14px] text-muted mb-4">Total lulusan dan yang sudah mengisi tracer</p>
+        <div id="bars" class="space-y-2"></div>
+        <div class="flex gap-5 mt-4 text-[13px] text-muted"><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-teal-bright"></span>Sudah isi tracer</span><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#9FD9D0]"></span>Total lulusan</span></div>
+      </section>
+      <section class="card p-5 space-y-3">
+        <h2 class="font-head font-extrabold text-[18px]">Ijazah bermasalah</h2>
+        <div id="masalah" class="space-y-3"></div>
+      </section>
+    </div>
+    <section class="card p-5">
+      <h2 class="font-head font-extrabold text-[18px]">Sebaran tahap ijazah</h2>
+      <p class="text-[14px] text-muted mb-4">Jumlah lulusan di tiap tahap, dari data contoh</p>
+      <div id="funnel" class="space-y-2"></div>
+    </section>
+    <section class="card p-5">
+      <h2 class="font-head font-extrabold text-[18px]">Rekap per program studi</h2>
+      <div class="overflow-x-auto mt-3">
+        <table class="w-full text-[14px] border-collapse min-w-[560px]">
+          <thead><tr class="text-left text-[12px] text-muted uppercase"><th class="py-2 pr-3">Jurusan</th><th class="py-2 pr-3">Prodi</th><th class="py-2 pr-3 text-right">Lulusan</th><th class="py-2 pr-3 text-right">Bermasalah</th><th class="py-2 text-right">Tracer</th></tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ STATUS IJAZAH ============ -->
+<section data-view="status-ijazah">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    <div data-subnav></div>
+    <div><p class="text-[14px] font-semibold text-teal-ink">Admin Direktorat · Bagian Akademik</p><h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Status ijazah per lulusan</h1>
+      <p class="text-body mt-1">Isi PIN, cetak, lalu tandai alurnya: proses tanda tangan Ketua Jurusan, proses tanda tangan Direktur, siap diambil. Setiap perubahan tercatat di riwayat.</p></div>
+    <div class="card p-4 flex flex-wrap items-end gap-3">
+      <div class="flex-[1_1_200px]"><label for="sCari" class="lbl text-[13px]">Cari nama atau NIM</label><input id="sCari" class="field min-h-[44px]"></div>
+      <div><label for="sProdi" class="lbl text-[13px]">Program studi</label><select id="sProdi" class="field min-h-[44px] w-auto pr-8"></select></div>
+      <div><label for="sTahap" class="lbl text-[13px]">Tahap</label><select id="sTahap" class="field min-h-[44px] w-auto pr-8"></select></div>
+    </div>
+    <div class="card p-4 flex flex-wrap items-center gap-3 md:sticky md:top-[66px] z-20">
+      <label class="flex items-center gap-2 min-h-[44px] font-semibold text-[15px]"><input id="sAll" type="checkbox" class="w-5 h-5 accent-teal">Pilih semua yang tampil</label>
+      <span id="sCount" class="text-[14px] text-muted"></span>
+      <div class="flex flex-wrap gap-2 ml-auto items-center">
+        <label for="sBulk" class="sr-only">Ubah tahap terpilih</label>
+        <select id="sBulk" class="field min-h-[44px] w-auto pr-8"></select>
+        <button id="sApply" class="btn-primary btn-sm">Terapkan ke terpilih</button>
+      </div>
+    </div>
+    <p id="sMsg" class="hidden err" role="status"></p>
+    <div id="sList" class="space-y-2.5"></div>
+  </div>
+</section>
+
+<!-- ============ TANDA TERIMA ============ -->
+<section data-view="tanda-terima">
+  <div class="max-w-[760px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    <div data-subnav></div>
+    <div><p class="text-[14px] text-muted">Wajib diisi sebelum ijazah diserahkan</p><h1 class="font-serif font-bold text-[32px] sm:text-[38px]">Tanda Terima Ijazah</h1></div>
+    <fieldset class="card p-4 sm:p-5 space-y-3">
+      <legend class="lbl text-[16px] float-left w-full">Diisi oleh</legend>
+      <div class="grid grid-cols-2 gap-2.5 clear-both">
+        <label class="opt"><input type="radio" name="oleh" value="lulusan" checked class="w-5 h-5 accent-teal">Lulusan</label>
+        <label class="opt"><input type="radio" name="oleh" value="admin" class="w-5 h-5 accent-teal">Admin</label>
+      </div>
+      <div id="adminPick" class="hidden space-y-3">
+        <div><label for="ttNim" class="lbl">NIM lulusan</label><input id="ttNim" class="field" inputmode="numeric" list="nimList" placeholder="Ketik NIM"><datalist id="nimList"></datalist></div>
+        <div><p class="lbl">Cara penyerahan</p><div class="grid sm:grid-cols-2 gap-2.5">
+          <label class="opt"><input type="radio" name="cara" value="wisuda" checked class="w-5 h-5 accent-teal">Diberikan saat wisuda</label>
+          <label class="opt"><input type="radio" name="cara" value="loket" class="w-5 h-5 accent-teal">Di loket akademik</label></div></div>
+      </div>
+    </fieldset>
+
+    <div id="ttHead" class="rounded-2xl bg-navy text-white p-5 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-[14px]"></div>
+
+    <form id="ttForm" class="space-y-5" novalidate>
+      <div class="card p-4 sm:p-5 border-2 border-teal">
+        <p class="lbl text-[16px]">Tanggal diterima</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="ttTgl" class="sr-only">Tanggal diterima</label><input id="ttTgl" type="date" class="field"></div>
+          <div><label for="ttJam" class="sr-only">Jam diterima</label><input id="ttJam" type="time" class="field"></div>
+        </div>
+        <p id="ttTglHint" class="text-[14px] text-muted mt-2">Terisi otomatis saat petugas menekan Serahkan. Koreksi hanya oleh petugas, dengan alasan.</p>
+      </div>
+      <fieldset id="ambilBox" class="card p-4 sm:p-5 space-y-3">
+        <legend class="lbl text-[16px] float-left w-full">Ijazah diambil oleh</legend>
+        <div class="grid grid-cols-2 gap-2.5 clear-both">
+          <label class="opt"><input type="radio" name="ambil" value="sendiri" checked class="w-5 h-5 accent-teal">Sendiri</label>
+          <label class="opt"><input type="radio" name="ambil" value="wakil" class="w-5 h-5 accent-teal">Diwakilkan</label>
+        </div>
+        <div id="wakil" class="hidden grid sm:grid-cols-2 gap-3 pt-1">
+          <div><label for="wNama" class="lbl">Nama wakil</label><input id="wNama" class="field"></div>
+          <div><label for="wHub" class="lbl">Hubungan</label><select id="wHub" class="field"><option>Orang tua</option><option>Saudara kandung</option><option>Suami/istri</option><option>Lainnya</option></select></div>
+          <div><label for="wHp" class="lbl">No. HP wakil</label><input id="wHp" type="tel" class="field" inputmode="tel"></div>
+          <div><label for="wKuasa" class="lbl">Surat kuasa bermeterai + KTP wakil</label><input id="wKuasa" type="file" multiple accept="image/*,application/pdf" class="field py-2.5"></div>
+        </div>
+      </fieldset>
+      <div id="wisudaBox" class="hidden card p-4 sm:p-5 space-y-3">
+        <p class="lbl text-[16px]">Bukti penyerahan saat wisuda</p>
+        <div><label for="wsAcara" class="lbl">Acara</label><input id="wsAcara" class="field" value="Wisuda Poltekkes Kemenkes Manado 2026"></div>
+        <div><label for="wsBukti" class="lbl">Foto/scan daftar tanda terima wisuda yang ditandatangani lulusan</label><input id="wsBukti" type="file" accept="image/*,application/pdf" class="field py-2.5"></div>
+        <p class="text-[14px] text-muted">Tanda tangan lulusan diambil dari daftar terima saat wisuda, jadi kotak tanda tangan penerima tidak wajib.</p>
+      </div>
+      <fieldset class="card p-4 sm:p-5 space-y-1">
+        <legend class="lbl text-[16px] float-left w-full">Dokumen yang diterima</legend>
+        <label class="flex items-center gap-3 min-h-[44px] clear-both"><input type="checkbox" checked class="w-5 h-5 accent-teal">Ijazah asli</label>
+        <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" checked class="w-5 h-5 accent-teal">Transkrip nilai</label>
+        <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" class="w-5 h-5 accent-teal">Surat Keterangan Pendamping Ijazah (SKPI)</label>
+      </fieldset>
+      <label class="card p-4 sm:p-5 flex gap-3 items-start text-[15px] leading-relaxed">
+        <input id="ttCek" type="checkbox" class="w-6 h-6 mt-0.5 accent-teal shrink-0">
+        <span id="ttCekText">Saya telah menerima ijazah di atas dan memeriksa bahwa nama, NIM, tempat dan tanggal lahir, program studi, serta gelar pada ijazah sudah sesuai.</span>
+      </label>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="card p-4" id="sigTerimaBox"><div class="flex justify-between items-center mb-2"><span class="lbl mb-0">Tanda tangan penerima</span><button type="button" class="text-[14px] font-semibold underline min-h-[44px] px-2" data-clear="sigTerima">Ulangi</button></div><canvas id="sigTerima" class="sig" aria-label="Kotak tanda tangan penerima"></canvas></div>
+        <div class="card p-4"><div class="flex justify-between items-center mb-2"><span class="lbl mb-0">Tanda tangan petugas</span><button type="button" class="text-[14px] font-semibold underline min-h-[44px] px-2" data-clear="sigPetugas">Ulangi</button></div><canvas id="sigPetugas" class="sig" aria-label="Kotak tanda tangan petugas"></canvas></div>
+      </div>
+      <p id="ttErr" class="hidden err" role="alert"></p>
+      <button class="btn-primary w-full min-h-[56px] text-[17px]">Simpan Tanda Terima</button>
+    </form>
+    <div id="ttDone" class="hidden card p-6 space-y-2">
+      <p class="pill bg-teal-soft text-teal-ink">Diterima</p>
+      <h2 class="font-serif font-bold text-[26px]" id="ttMsg"></h2>
+      <p class="text-body" id="ttMsg2"></p>
+      <button id="ttUlang" class="btn-outline mt-2">Isi tanda terima lain</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PERBAIKAN IJAZAH ============ -->
+<section data-view="perbaikan">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    <div data-subnav></div>
+    <div><p class="text-[14px] font-semibold text-teal-ink">Admin Direktorat · Bagian Akademik</p><h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Perbaikan ijazah</h1>
+      <p class="text-body mt-1 max-w-[760px]">Perbaikan dibuat atas permohonan pemilik karena kesalahan penulisan muatan ijazah. Sesuai Pedoman Penatausahaan Ijazah 2025, ijazah perbaikan memakai Nomor Ijazah Nasional baru dan mencantumkan keterangan kesalahan serta hasil perbaikannya.</p></div>
+    <div class="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-5 items-start">
+      <form id="pbForm" class="card p-4 sm:p-5 space-y-4" novalidate>
+        <div><label for="pbNim" class="lbl">NIM lulusan</label><input id="pbNim" class="field" inputmode="numeric" list="nimList" placeholder="Ketik NIM"><p id="pbWho" class="text-[14px] text-muted mt-1">Data ijazah lama tampil setelah NIM ditemukan.</p></div>
+        <div><label for="pbPin" class="lbl">Nomor Ijazah Nasional baru</label><input id="pbPin" class="field" inputmode="numeric" value="405025484012025100057"><p id="pbPinHint" class="text-[14px] text-muted mt-1">21 digit dari PISN, diawali 405025 + kode prodi.</p></div>
+        <div><label for="pbAlasan" class="lbl">Dasar permohonan</label><select id="pbAlasan" class="field"><option>Permohonan pemilik ijazah</option><option>Temuan verifikasi akademik, disetujui pemilik</option></select></div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between"><p class="lbl mb-0">Tertulis → Seharusnya</p><button type="button" id="pbAdd" class="btn-outline btn-sm">Tambah baris</button></div>
+          <div id="pbRows" class="space-y-3"></div>
+        </div>
+        <p id="pbErr" class="hidden err" role="alert"></p>
+        <div class="flex flex-wrap gap-2.5"><button class="btn-primary">Simpan perbaikan</button><button type="button" id="pbPrint" class="btn-outline">Cetak lembar A4</button></div>
+        <p id="pbPrintMsg" class="hidden text-[14px] text-muted"></p>
+      </form>
+      <div class="space-y-2">
+        <p class="font-head font-bold text-[15px]">Pratinjau lembar perbaikan · A4 lanskap, format sesuai berkas pedoman</p>
+        <div class="overflow-x-auto rounded-lg border border-line bg-white"><div id="pbSheet" class="min-w-[560px]"></div></div>
+      </div>
+    </div>
+    <section class="card p-5">
+      <h2 class="font-head font-extrabold text-[18px]">Daftar perbaikan ijazah</h2>
+      <div id="pbList" class="mt-3 space-y-2.5"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ BUKU ============ -->
+<section data-view="buku">
+  <div id="shelf" class="bg-navy-band text-white">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <h1 class="font-serif font-bold text-[34px] sm:text-[44px] leading-tight">Rak Buku Alumni</h1>
+      <p class="mt-2 text-[17px] text-[#D7E4EF] max-w-[640px]">Satu buku untuk setiap angkatan lulusan. Pilih buku untuk membukanya; tiap halaman memuat 3 alumni, dengan penanda per program studi.</p>
+      <div id="rak" class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 items-end"></div>
+      <div class="mt-3 h-3 rounded-full bg-[#06233D]"></div>
+    </div>
+  </div>
+  <div id="reader" class="hidden bg-navy-band text-white min-h-[calc(100vh-64px)]">
+    <div class="max-w-[1240px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="tutupBuku" class="btn-sm btn border border-white/40 text-white">‹ Rak buku</button>
+        <h1 id="rTitle" class="order-first sm:order-none w-full sm:w-auto sm:flex-1 font-serif font-bold text-[24px] sm:text-[28px]"></h1>
+        <label for="cari" class="sr-only">Cari nama atau NIM</label>
+        <input id="cari" class="flex-[1_1_180px] max-w-[280px] min-h-[44px] px-4 rounded-xl bg-white/10 border border-white/30 text-white placeholder:text-[#A9C2D8] text-[16px]" placeholder="Cari nama atau NIM">
+        <button id="cetakBuku" class="btn-lime btn-sm">Cetak buku</button>
+      </div>
+      <nav id="tabs" class="flex gap-2 overflow-x-auto pb-1" aria-label="Penanda program studi"></nav>
+      <div class="relative mx-auto max-w-[1060px] [perspective:2400px]">
+        <div id="spread" class="grid grid-cols-1 md:grid-cols-2 shadow-[0_24px_60px_rgba(0,0,0,.45)] rounded-md overflow-hidden touch-pan-y" tabindex="0" aria-label="Halaman buku alumni, gunakan panah kiri dan kanan"></div>
+        <div id="cover3d" class="hidden absolute inset-y-0 right-0 w-full md:w-1/2 origin-left [transform-style:preserve-3d] pointer-events-none"></div>
+      </div>
+      <div class="flex items-center justify-center gap-4 pb-6">
+        <button id="prev" class="w-12 h-12 rounded-full border border-white/40 text-[22px]" aria-label="Halaman sebelumnya">‹</button>
+        <span id="pageNo" class="text-[15px] text-[#D7E4EF] min-w-[150px] text-center"></span>
+        <button id="next" class="w-12 h-12 rounded-full border border-white/40 text-[22px]" aria-label="Halaman berikutnya">›</button>
+      </div>
+      <p class="text-[13px] text-[#A9C2D8] text-center pb-6">Isi contoh: data fiktif untuk pengembangan. Foto tampil setelah lulusan mengunggah pas foto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL PRATINJAU CETAK ============ -->
+<dialog id="dlg" class="w-[min(96vw,1100px)] max-w-none rounded-2xl p-0 bg-card text-ink backdrop:bg-black/50">
+  <div class="p-4 flex items-center gap-3 border-b border-line"><h2 id="dlgTitle" class="font-head font-extrabold text-[17px] flex-1"></h2><button id="dlgPrint" class="btn-primary btn-sm">Cetak</button><button id="dlgClose" class="btn-outline btn-sm" aria-label="Tutup">Tutup</button></div>
+  <div class="p-4 overflow-x-auto"><div id="dlgBody" class="min-w-[560px]"></div></div>
+  <p id="dlgMsg" class="px-4 pb-4 text-[14px] text-muted">Mode cetak di atas blanko: hanya isian yang dicetak; logo, nama perguruan tinggi, hologram, dan stempel sudah ada di blanko.</p>
+</dialog>
+</main>
+
+<div id="printBook"></div>
+<div class="bg-white border-t border-line"><div class="max-w-[1240px] mx-auto px-4 py-4 flex justify-center"><img src="assets/slogan-bbb.png" alt="Bergerak, Inovatif, Berdampak – Menuju Keunggulan Asia Pasifik 2039" class="h-16 sm:h-24 w-auto"></div></div>
+<footer class="bg-navy text-[#D7E4EF]">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center gap-6">
+    <img src="assets/panada-putih.svg" alt="PANADA" class="h-14 w-auto">
+    <p class="flex-[1_1_260px] text-[15px]">Bagian Akademik · Politeknik Kesehatan Kemenkes Manado</p>
+    <div class="flex items-center gap-3 text-[14px]"><img src="assets/blu-speed.png" alt="BLU Speed" class="w-12 h-12">Layanan BLU</div>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const jget=(k,d)=>{try{return JSON.parse(store.get(k))??d}catch(e){return d}};
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const pad=n=>String(n).padStart(2,'0');
+const stampNow=()=>{const d=new Date();return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()} ${pad(d.getHours())}.${pad(d.getMinutes())}`};
+
+/* ---------- data ---------- */
+const PRODI={
+ ners:{n:'Profesi Ners',j:'Keperawatan',kode:'14901',resmi:'Program Studi Pendidikan Profesi Ners Program Profesi',gelar:'Ners (Ns.)'},
+ strkep:{n:'STr Keperawatan',j:'Keperawatan',kode:'14301',resmi:'Program Studi Keperawatan Program Sarjana Terapan',gelar:'Sarjana Terapan Keperawatan (S.Tr.Kep.)'},
+ strgz:{n:'STr Gizi dan Dietetika',j:'Gizi',kode:'13311',resmi:'Program Studi Gizi dan Dietetika Program Sarjana Terapan',gelar:'Sarjana Terapan Gizi dan Dietetika (S.Tr.Gz.)'},
+ strgzrpl:{n:'STr Gizi RPL',j:'Gizi',kode:'13311',resmi:'Program Studi Gizi dan Dietetika Program Sarjana Terapan',gelar:'Sarjana Terapan Gizi dan Dietetika (S.Tr.Gz.)'},
+ sanling:{n:'STr Sanitasi Lingkungan',j:'Kesehatan Lingkungan',kode:'13351',resmi:'Program Studi Sanitasi Lingkungan Program Sarjana Terapan',gelar:'Sarjana Terapan Kesehatan (S.Tr.Kes.)'},
+ sanlingrpl:{n:'STr Sanitasi RPL',j:'Kesehatan Lingkungan',kode:'13351',resmi:'Program Studi Sanitasi Lingkungan Program Sarjana Terapan',gelar:'Sarjana Terapan Kesehatan (S.Tr.Kes.)'},
+ d3gz:{n:'D3 Gizi',j:'Gizi',kode:'13411',resmi:'Program Studi Gizi Program Diploma Tiga',gelar:'Ahli Madya Gizi (A.Md.Gz.)'},
+ d3san:{n:'D3 Sanitasi',j:'Kesehatan Lingkungan',kode:'13451',resmi:'Program Studi Sanitasi Program Diploma Tiga',gelar:'Ahli Madya Kesehatan (A.Md.Kes.)'},
+ d3far:{n:'D3 Farmasi',j:'Farmasi',kode:'48401',resmi:'Program Studi Farmasi Program Diploma Tiga',gelar:'Ahli Madya Farmasi (A.Md.Farm.)'}
+};
+const KAJUR={'Keperawatan':['Maykel Alfian Kiling, S.Pd., S.Kep., Ns., M.Kep.','19750419 199903 1 002'],'Kesehatan Lingkungan':['Steven Jacub Soenjono, SKM., M.Sc.','19770922 200212 1 001']};
+const RAW={
+ners:`Stevani Maria Lumempouw|711490125001|Langowan|11 Maret 2005
+Angelina Mokoginta|711490125002|Manado|4 Juni 2006
+Rivaldo Christian Lumempouw|711490125003|Langowan|3 Juli 2005
+Nadya Christian Rumengan|711490125004|Tahuna|14 Januari 2006
+Tirsa Maria Tamboto|711490125005|Bitung|19 Juli 2002
+Febriani Putri Walangitan|711490125006|Langowan|10 Juli 2003
+Nadya Mokoginta|711490125007|Amurang|27 November 2003
+Gabriel Maria Mokoginta|711490125008|Kawangkoan|4 September 2002
+Vania Dwi Lontoh|711490125009|Tahuna|22 September 2005
+Tirsa Anggelia Lasut|711490125010|Tomohon|15 Juni 2004
+Kezia Dwi Lontoh|711490125011|Tondano|19 Mei 2006
+Andika Sari Tumbelaka|711490125012|Amurang|20 Februari 2002
+Angelina Lumempouw|711490125013|Langowan|5 Agustus 2005
+Priskila Dwi Rarung|711490125014|Tahuna|19 Juni 2004
+Olivia Putri Kaunang|711490125015|Kawangkoan|26 Agustus 2002`,
+strkep:`Angelina Walangitan|711430122001|Tahuna|23 November 2002
+Priskila Sari Supit|711430122002|Manado|22 Agustus 2004
+Monica Putri Rarung|711430122003|Manado|15 Juni 2003
+Daniel Christian Polii|711430122004|Airmadidi|7 Mei 2003
+Fadli Natalia Polii|711430122005|Langowan|28 Agustus 2002
+Hizkia Kaunang|711430122006|Airmadidi|9 Maret 2005
+Tirsa Anggelia Lumempouw|711430122007|Bitung|12 November 2005
+Grace Natalia Tumbelaka|711430122008|Tondano|5 April 2003`,
+strgz:`Indah Supit|711331122001|Tahuna|10 Januari 2003
+Priskila Rumengan|711331122002|Kawangkoan|19 Juni 2003
+Nurul Sari Polii|711331122003|Airmadidi|28 November 2006
+Angelina Christian Lumempouw|711331122004|Kotamobagu|4 Agustus 2005
+Yohana Rumengan|711331122005|Tomohon|15 Maret 2002
+Febriani Putri Supit|711331122006|Tahuna|1 Oktober 2003
+Monica Sari Wenas|711331122007|Tondano|1 Februari 2003
+Kezia Putri Pangemanan|711331122008|Kawangkoan|14 Maret 2024
+Sinta Putri Wenas|711331122009|Tomohon|15 Agustus 2005
+Kezia Tumbelaka|711331122010|Langowan|24 Juni 2004`,
+strgzrpl:`Rafael Anggelia Tamboto|711331124001|Manado|1 April 2006`,
+sanling:`Stevani Putri Kaunang|711335122001|Langowan|25 September 2004
+Vania Christian Tamboto|711335122002|Langowan|12 Maret 2004
+Stevani Christian Mokoginta|711335122003|Kotamobagu|25 September 2004
+Meilany Rarung|711335122004|Amurang|27 Juli 2003
+Rendy Eka Rarung|711335122005|Tondano|24 Januari 2002
+Rafael Natalia Supit|711335122006|Amurang|7 Desember 2006
+Tirsa Natalia Mokoginta|711335122007|Amurang|3 April 2002
+Monica Maria Rarung|711335122008|Amurang|7 Agustus 2006`,
+sanlingrpl:`Olivia Pangemanan|71133512501|Airmadidi|26 November 2002`,
+d3gz:`Kezia Anggelia Assa|711341123001|Amurang|26 Desember 2003
+Juan Sari Lumempouw|711341123002|Bitung|3 Desember 2005
+Christy Lontoh|711341123003|Bitung|6 Maret 2002
+Ikhsan Dwi Wenas|711341123004|Langowan|20 Oktober 2005
+Grace Pangemanan|7711341123905|Langowan|18 Maret 2002
+Hizkia Christian Mokoginta|711341123006|Manado|24 Maret 2005
+Andika Christian Tangkudung|711341123007|Tondano|9 April 2004`,
+d3san:`Angelina Supit|711345122001|Kawangkoan|18 Juli 2003
+Indah Wenas|711345122002|Langowan|22 Oktober 2006`,
+d3far:`Monica Maria Wenas|714840123001|Bitung|5 September 2006`
+};
+const FLAG={'7711341123905':'NIM 13 digit, periksa SIAKAD','711331122008':'Tahun lahir tidak wajar','71133512501':'Pola NIM kelas RPL'};
+const ALL=[];
+for(const k in RAW){ALL.push(...RAW[k].split('\n').map(l=>{const[nama,nim,tempat,tgl]=l.split('|');return{nama,nim,tempat,tgl,p:k,gel:'Gelombang II',lulus:'7 Desember 2026'}}).sort((a,b)=>a.nama.localeCompare(b.nama,'id')))}
+const SAMPLE={nama:'Rivaldo Christian Mandagi',nim:'711430122099',tempat:'Kawangkoan',tgl:'13 Januari 2004',p:'strkep',gel:'Gelombang I',lulus:'15 September 2026',terbit:'2 Oktober 2026',iso:'2004-01-13',pin:'405025143012026100099'};
+const PEOPLE=[SAMPLE,...ALL];
+const findNim=n=>PEOPLE.find(a=>a.nim===n);
+const toIso=t=>{const[d,m,y]=t.split(' ');return `${y}-${pad(BULAN.indexOf(m)+1)}-${pad(d)}`};
+const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
+const TINTS=['#DDF1EC','#EEF3D0','#E1ECF6','#F7EBCB','#EADFF3','#F6E0D6'];
+$('#nimList').innerHTML=PEOPLE.map(a=>`<option value="${a.nim}">${esc(a.nama)}</option>`).join('');
+
+/* ---------- tahap ijazah + riwayat (mode contoh: disimpan di browser ini) ---------- */
+const TAHAP=['Diimpor dari SK','Draft dibuka','Dikirim lulusan','Disetujui jurusan','Siap cetak','Tercetak','Proses TTD Ketua Jurusan','Proses TTD Direktur','Siap diambil','Diterima'];
+const TAHAP_SUB=['data yudisium','maks. 2 kali','3 tanda tangan','lembar ber-QR','PIN + data lengkap','di blanko','di jurusan','di direktorat','loket / wisuda','tanda terima'];
+const ST=jget('panada-tahap',{}),PIN=jget('panada-pin',{});
+if(SAMPLE.pin&&!PIN[SAMPLE.nim])PIN[SAMPLE.nim]=SAMPLE.pin;
+if(ST[SAMPLE.nim]==null)ST[SAMPLE.nim]=8;
+const tahap=n=>ST[n]??0;
+const hist=n=>jget('panada-riwayat-'+n,[]);
+function setTahap(n,t,oleh,ket){ST[n]=t;store.set('panada-tahap',JSON.stringify(ST));const h=hist(n);h.push({w:stampNow(),t:TAHAP[t],o:oleh,k:ket||''});store.set('panada-riwayat-'+n,JSON.stringify(h))}
+function logOnly(n,t,oleh,ket){const h=hist(n);h.push({w:stampNow(),t,o:oleh,k:ket||''});store.set('panada-riwayat-'+n,JSON.stringify(h))}
+const pinOk=(a,v)=>/^\d{21}$/.test(v)&&v.startsWith('405025'+PRODI[a.p].kode);
+
+/* ---------- lembar ijazah A4 (format yang dipakai, ukuran huruf sesuai pedoman) ---------- */
+const mm=v=>(v/2.97).toFixed(3)+'cqw', pt=v=>(v*0.3528/2.97).toFixed(3)+'cqw';
+function ijazahHTML(a,o={}){
+  const P=PRODI[a.p],kj=KAJUR[P.j]||['',''],pin=o.pin||'',cx=169;
+  const line=(y,size,txt,w,extra='')=>`<div class="t" style="left:${mm(cx)};top:${mm(y)};transform:translate(-50%,-100%);font-size:${pt(size)};font-weight:${w||400};${extra}">${txt}</div>`;
+  return `<div class="a4 ${o.cls||''}" style="background:${o.blanko?'#FAF0E6':'#fff'};font-family:'Segoe UI','Selawik','Noto Sans','Helvetica Neue',Arial,sans-serif">
+   ${o.blanko?`<img src="assets/logogram.png" alt="" style="position:absolute;left:${mm(cx-46)};top:${mm(56)};width:${mm(92)};height:${mm(100)};object-fit:contain;opacity:.09">
+    <div style="position:absolute;left:${mm(10)};top:${mm(10)};right:${mm(10)};bottom:${mm(10)};border:${mm(.6)} solid #C9A88A"></div>
+    <img src="assets/kemenkes-poltekkes.png" alt="" style="position:absolute;left:${mm(cx-36)};top:${mm(16)};width:${mm(72)};height:${mm(15)};object-fit:contain;opacity:.55">
+    ${line(41,20,'Politeknik Kesehatan Kementerian Kesehatan Manado',700,"font-family:'Playfair Display',serif;opacity:.55")}`:''}
+   <div class="t" style="right:${mm(11.3)};top:${mm(10)};font-size:${pt(10)}">Nomor Ijazah Nasional: ${esc(pin)}</div>
+   ${line(47.5,10,'Nomor Pokok Perguruan Tinggi : 405025')}${line(52,10,'Nomor Pokok Program Studi : '+P.kode)}
+   ${line(63,12,'Memberikan Ijazah kepada :')}${line(73,24,esc(a.nama),600)}${line(81,16,'NIM : '+esc(a.nim))}
+   ${line(93,12,`Lahir di ${esc(a.tempat)} tanggal ${esc(a.tgl)}`)}${line(99,12,`telah menyelesaikan pendidikan dan dinyatakan lulus pada tanggal ${esc(a.lulus)} pada`)}
+   ${line(107,19,P.resmi,600)}${line(113.5,12,'dan kepadanya diberikan gelar')}${line(125,18,P.gelar,600)}${line(135.5,12,'beserta segala hak, wewenang dan kewajiban yang melekat pada gelar tersebut.')}
+   <div class="t" style="left:${mm(98)};top:${mm(161)};transform:translate(-50%,-100%);font-size:${pt(12)}">Direktur</div>
+   <div class="t" style="left:${mm(98)};top:${mm(192.5)};transform:translate(-50%,-100%);font-size:${pt(12)};font-weight:700">Dr. Hanung Prasetya, S.Kp., M.Si.</div>
+   <div class="t" style="left:${mm(98)};top:${mm(197.5)};transform:translate(-50%,-100%);font-size:${pt(12)}">NIP. 19710404 199403 1 002</div>
+   <div style="position:absolute;left:${mm(149.5)};top:${mm(153.5)};width:${mm(30)};height:${mm(40)};border:${mm(.25)} solid #333"></div>
+   <div class="t" style="left:${mm(238)};top:${mm(156)};transform:translate(-50%,-100%);font-size:${pt(12)}">Manado, ${esc(a.terbit||'(tanggal penerbitan)')}</div>
+   <div class="t" style="left:${mm(238)};top:${mm(161)};transform:translate(-50%,-100%);font-size:${pt(12)}">Ketua Jurusan ${esc(P.j)}</div>
+   <div class="t" style="left:${mm(238)};top:${mm(192.5)};transform:translate(-50%,-100%);font-size:${pt(12)};font-weight:700">${esc(kj[0]||'(nama dari data master)')}</div>
+   <div class="t" style="left:${mm(238)};top:${mm(197.5)};transform:translate(-50%,-100%);font-size:${pt(12)}">NIP. ${esc(kj[1])}</div>
+   ${o.wm?`<div aria-hidden="true" style="position:absolute;inset:-40%;display:flex;flex-direction:column;justify-content:space-around;transform:rotate(-24deg);color:rgba(200,40,40,.2);font:800 ${pt(22)} 'Plus Jakarta Sans',sans-serif;white-space:nowrap;text-align:center;pointer-events:none">${Array(8).fill(`<span>${esc(o.wm)}</span>`).join('')}</div>`:''}
+  </div>`;
+}
+
+/* ---------- lembar perbaikan (sesuai berkas format_perbaikan_ijazah.docx) ---------- */
+function perbaikanHTML(pin,rows,cls=''){
+  const ff="Aptos,'Segoe UI',Calibri,Arial,sans-serif",bd=`${mm(.35)} solid #777`;
+  const cell=(v,h)=>`<td style="border:${bd};width:${mm(100)};height:${mm(9.17)};padding:${mm(h?1.76:1.94)} ${mm(h?1.76:2.12)};text-align:center;vertical-align:middle;${h?'background:#EDEDED;font-weight:700;':''}">${esc(v)}</td>`;
+  return `<div class="a4 ${cls}" style="background:#fff;font-family:${ff}">
+   <img src="assets/logogram.png" alt="" style="position:absolute;left:${mm(85.7)};top:${mm(41.2)};width:${mm(138.2)};height:${mm(125.1)};opacity:.05">
+   <div class="t" style="right:${mm(12.7)};top:${mm(12.7)};font-size:${pt(9)}">Nomor Ijazah Nasional : ${esc(pin)}</div>
+   <table style="position:absolute;left:50%;top:${mm(69)};transform:translateX(-50%);border-collapse:collapse;table-layout:fixed;font-size:${pt(12)}">
+    <thead><tr>${cell('Tertulis',1)}${cell('Seharusnya',1)}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${cell(r.t)}${cell(r.s)}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['beranda','masuk','draft','dasbor','status-ijazah','tanda-terima','perbaikan','buku'];
+let me=null;
+$$('[data-subnav]').forEach(d=>d.append($('#subnavTpl').content.cloneNode(true)));
+function route(){
+  const h=location.hash.slice(1);let v=VIEWS.includes(h)?h:'beranda';
+  if(v==='draft'&&!me)v='masuk';
+  $$('[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  $$('.subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  $('#menu').classList.add('hidden');$('#menuBtn').setAttribute('aria-expanded','false');
+  if(v==='draft')showDraft();
+  if(v==='dasbor')dash();
+  if(v==='status-ijazah')renderStatus();
+  if(v==='perbaikan'){renderPb();renderPbList()}
+  if(v==='tanda-terima')ttRender();
+  requestAnimationFrame(sizeSigs);
+  if(['status','tracer'].includes(h)){$('[data-view=beranda]').classList.add('on');document.getElementById(h).scrollIntoView()}else window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('#menuBtn').addEventListener('click',()=>{const m=$('#menu');m.classList.toggle('hidden');$('#menuBtn').setAttribute('aria-expanded',String(!m.classList.contains('hidden')))});
+
+/* ---------- cek status ---------- */
+function drawSteps(at){
+  $('#steps').innerHTML=TAHAP.map((t,i)=>{const done=i<at,cur=i===at;
+    return `<li class="rounded-xl p-3 text-[14px] ${cur?'bg-navy text-white':done?'bg-teal-soft text-teal-ink':'bg-cream text-muted'}"><b class="block font-head">${done?'✓ ':''}${t}</b>${TAHAP_SUB[i]}</li>`}).join('');
+}
+drawSteps(-1);
+$('#statusForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#nimCek').value.replace(/\D/g,'');const a=findNim(n);
+  if(!a){$('#statusMsg').textContent='NIM tidak ditemukan pada data yudisium. Periksa kembali atau hubungi admin jurusan.';drawSteps(-1);return}
+  const pb=jget('panada-perbaikan',[]).some(x=>x.nim===n);
+  $('#statusMsg').textContent=`NIM ${n} · ${a.gel} · ${PRODI[a.p].n}.${FLAG[n]?' Ijazah tertahan: '+FLAG[n]+'.':''}${pb?' Sedang dalam proses perbaikan ijazah.':''}`;drawSteps(tahap(n))});
+
+/* ---------- teaser ---------- */
+$('#teaser').innerHTML=ALL.filter((a,i)=>[0,16,24,40].includes(i)).map((a,i)=>`<div class="card p-2.5"><div class="aspect-[3/4] rounded-lg flex items-center justify-center font-serif text-[28px] font-semibold text-navy" style="background:${TINTS[i]}">${esc(ini(a.nama))}</div><p class="text-[13px] font-semibold mt-2 leading-tight">${esc(a.nama)}</p><p class="text-[12px] text-muted">${esc(PRODI[a.p].n)}</p></div>`).join('');
+
+/* ---------- login ---------- */
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#nim').value.replace(/\D/g,''),t=$('#tgl').value,a=findNim(n),err=$('#loginErr');
+  if(!n||!t){err.textContent='Isi NIM dan tanggal lahir.';err.classList.remove('hidden');return}
+  if(!a||(a.iso||toIso(a.tgl))!==t){err.textContent='NIM atau tanggal lahir tidak cocok dengan data yudisium.';err.classList.remove('hidden');return}
+  err.classList.add('hidden');me=a;location.hash='draft'});
+
+/* ---------- draft ---------- */
+const MAX=2;
+const views=()=>Number(store.get('panada-lihat-'+me.nim)||0);
+function showDraft(){
+  const P=PRODI[me.p];$('#dNama').textContent=me.nama;$('#dSub').textContent=`${me.gel} · ${P.n}`;
+  const v=views(),fresh=Date.now()-Number(store.get('panada-buka-'+me.nim)||0)<10*60*1000,sent=store.get('panada-kirim-'+me.nim);
+  $('#quotaPill').textContent=`Tampilan ${Math.min(v,MAX)} dari ${MAX}`;
+  $('#done').classList.toggle('hidden',!sent);
+  if(sent){['#gate','#locked','#draftArea'].forEach(s=>$(s).classList.add('hidden'));fillDone();return}
+  if(fresh&&v>0){$('#gate').classList.add('hidden');$('#locked').classList.add('hidden');renderSheet();return}
+  $('#draftArea').classList.add('hidden');
+  if(v>=MAX){$('#gate').classList.add('hidden');$('#locked').classList.remove('hidden');return}
+  $('#locked').classList.add('hidden');$('#gate').classList.remove('hidden');
+  $('#gateText').textContent=`Draft hanya dapat ditampilkan ${MAX} kali. Ini akan menjadi tampilan ke-${v+1} dari ${MAX}. Menyegarkan halaman dalam 10 menit tidak dihitung lagi.`;
+  $('#ready').checked=false;$('#openDraft').disabled=true;
+}
+$('#ready').addEventListener('change',e=>$('#openDraft').disabled=!e.target.checked);
+$('#openDraft').addEventListener('click',()=>{const v=views()+1;store.set('panada-lihat-'+me.nim,String(v));store.set('panada-buka-'+me.nim,String(Date.now()));if(tahap(me.nim)<1)setTahap(me.nim,1,'Lulusan',`tampilan ke-${v}`);else logOnly(me.nim,`Draft tampil ke-${v}`,'Lulusan');showDraft()});
+$('#resetDemo').addEventListener('click',()=>{store.del('panada-lihat-'+me.nim);store.del('panada-buka-'+me.nim);logOnly(me.nim,'Kuota tampil draft direset','Admin Direktorat','mode contoh');showDraft()});
+
+function renderSheet(){
+  const d=new Date();
+  $('#sheet').innerHTML=ijazahHTML(me,{blanko:true,pin:PIN[me.nim]||'(belum terbit)',wm:`DRAFT – BUKAN IJAZAH SAH – ${me.nim} – ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`});
+  $('#comps').innerHTML=[['nama','1 · Nama lengkap',me.nama],['nim','2 · NIM',me.nim],['ttl','3 · Tempat dan tanggal lahir',`${me.tempat}, ${me.tgl}`]].map(([k,t,val])=>`
+   <fieldset class="card p-4 sm:p-5 space-y-3">
+    <legend class="text-[13px] font-semibold text-muted float-left w-full">${t.toUpperCase()}</legend>
+    <p class="font-head font-extrabold text-[19px] clear-both">${esc(val)}</p>
+    <div class="grid grid-cols-2 gap-2.5"><label class="opt"><input type="radio" name="c-${k}" value="ok" class="w-5 h-5 accent-teal">Sesuai</label><label class="opt bad"><input type="radio" name="c-${k}" value="no" class="w-5 h-5 accent-[#B7861B]">Tidak sesuai</label></div>
+    <div class="fix hidden space-y-3"><div><label for="fix-${k}" class="lbl">Data yang benar menurut KTP</label><input id="fix-${k}" class="field"></div><div><label for="bukti-${k}" class="lbl">Foto KTP / ijazah terakhir (wajib)</label><input id="bukti-${k}" type="file" accept="image/*,application/pdf" class="field py-2.5"></div></div>
+    <div><div class="flex justify-between items-center"><span class="text-[14px] font-semibold">Tanda tangan</span><button type="button" class="text-[14px] font-semibold underline min-h-[44px] px-2" data-clear="sig-${k}">Ulangi</button></div><canvas id="sig-${k}" class="sig" aria-label="Kotak tanda tangan untuk ${t}"></canvas></div>
+   </fieldset>`).join('');
+  $$('#comps input[type=radio]').forEach(r=>r.addEventListener('change',()=>{r.closest('fieldset').querySelector('.fix').classList.toggle('hidden',r.value!=='no')}));
+  $('#draftArea').classList.remove('hidden');initSigs();
+}
+
+/* ---------- tanda tangan ---------- */
+const SIGNED=new Set();
+function initSigs(){
+  $$('canvas.sig').forEach(c=>{if(c.dataset.ready)return;c.dataset.ready='1';let down=false,last=null;
+    const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    c.addEventListener('pointerdown',e=>{down=true;last=pos(e);c.setPointerCapture(e.pointerId)});
+    c.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e),x=c.getContext('2d');x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#0D3F6E';x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p;SIGNED.add(c.id)});
+    c.addEventListener('pointerup',()=>down=false);c.addEventListener('pointercancel',()=>down=false);
+  });
+  sizeSigs();
+}
+function sizeSigs(){$$('canvas.sig').forEach(c=>{const r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1,w=Math.round(r.width*dpr);if(c.width===w)return;c.width=w;c.height=Math.round(r.height*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);SIGNED.delete(c.id)})}
+const sigObs=new ResizeObserver(()=>sizeSigs());sigObs.observe(document.body);
+function clearSig(id){const c=document.getElementById(id);if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);SIGNED.delete(id)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(b)clearSig(b.dataset.clear)});
+initSigs();
+
+/* ---------- kontak, foto, kirim ---------- */
+const TYPO={'gamil.com':'gmail.com','gmial.com':'gmail.com','gmail.co':'gmail.com','yahoo.co':'yahoo.com','yaho.com':'yahoo.com'};
+$('#email').addEventListener('input',e=>{const d=e.target.value.split('@')[1]||'';$('#emailHint').innerHTML=TYPO[d]?`Maksud Anda <button type="button" class="underline font-semibold text-teal-ink" id="fixMail">${TYPO[d]}</button>?`:'Untuk lembar verifikasi dan tanda terima.';const f=$('#fixMail');if(f)f.onclick=()=>{e.target.value=e.target.value.split('@')[0]+'@'+TYPO[d];$('#emailHint').textContent='Untuk lembar verifikasi dan tanda terima.'}});
+let fotoOk=false;
+$('#foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{fotoOk=img.naturalWidth>=600&&img.naturalHeight>=800&&f.size<=2*1024*1024;$('#fotoBox').innerHTML='';img.className='w-full h-full object-cover';$('#fotoBox').append(img);$('#fotoHint').textContent=fotoOk?'Foto memenuhi syarat.':`Foto ${img.naturalWidth}×${img.naturalHeight} px, ${(f.size/1048576).toFixed(1)} MB. Minimal 600×800 px dan maks. 2 MB.`};img.src=URL.createObjectURL(f)});
+const normWa=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);return d};
+$('#verForm').addEventListener('submit',e=>{e.preventDefault();const errs=[],LAB={nama:'Nama',nim:'NIM',ttl:'Tempat dan tanggal lahir'};
+  for(const k in LAB){const r=document.querySelector(`input[name="c-${k}"]:checked`);
+    if(!r)errs.push(`${LAB[k]}: pilih Sesuai atau Tidak sesuai`);else if(r.value==='no'&&(!$('#fix-'+k).value.trim()||!$('#bukti-'+k).files.length))errs.push(`${LAB[k]}: isi data yang benar dan unggah bukti`);
+    if(!SIGNED.has('sig-'+k))errs.push(`${LAB[k]}: tanda tangan belum ada`)}
+  if(!$('#pernyataan').checked)errs.push('Centang pernyataan');
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('#email').value))errs.push('Email belum valid');
+  const wa=normWa($('#wa').value);if(!/^628\d{7,11}$/.test(wa))errs.push('Nomor WhatsApp belum valid');
+  if(!fotoOk)errs.push('Pas foto belum memenuhi syarat');
+  const box=$('#formErr');if(errs.length){box.innerHTML='Belum bisa dikirim:<br>'+errs.map(esc).join('<br>');box.classList.remove('hidden');box.scrollIntoView({block:'center'});return}
+  box.classList.add('hidden');
+  const kode='PND-'+me.nim.slice(-4)+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),tidak=[...$$('#comps input:checked')].some(i=>i.value==='no');
+  store.set('panada-kirim-'+me.nim,JSON.stringify({kode,email:$('#email').value,wa,tidak}));
+  if(tahap(me.nim)<2)setTahap(me.nim,2,'Lulusan',tidak?'ada data tidak sesuai':'semua data sesuai');
+  showDraft();window.scrollTo(0,0)});
+function fillDone(){
+  const d=jget('panada-kirim-'+me.nim,{});$('#kode').textContent=d.kode||'';
+  $('#ringkas').innerHTML=[['Nama',me.nama],['NIM',me.nim],['Program studi',PRODI[me.p].n],['Email',d.email||''],['WhatsApp','+'+(d.wa||'')],['Data tidak sesuai',d.tidak?'Ya, menunggu koreksi jurusan':'Tidak ada']].map(([k,v])=>`<div><dt class="text-muted text-[13px]">${k}</dt><dd class="m-0 font-semibold">${esc(v)}</dd></div>`).join('');
+  const q=$('#qr').getContext('2d');let h=0;for(const ch of String(d.kode||'x'))h=(h*31+ch.charCodeAt(0))>>>0;
+  q.fillStyle='#fff';q.fillRect(0,0,132,132);q.fillStyle='#0D3F6E';
+  for(let y=0;y<21;y++)for(let x=0;x<21;x++){const fin=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);let on;if(fin){const a=x>13?x-14:x,b=y>13?y-14:y;on=a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5)}else{h=(h*1103515245+12345)>>>0;on=(h>>16)&1}if(on)q.fillRect(3+x*6,3+y*6,6,6)}
+}
+
+/* ---------- status ijazah (admin direktorat) ---------- */
+$('#sProdi').innerHTML='<option value="">Semua prodi</option>'+Object.entries(PRODI).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join('');
+$('#sTahap').innerHTML='<option value="">Semua tahap</option>'+TAHAP.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+$('#sBulk').innerHTML=TAHAP.map((t,i)=>`<option value="${i}" ${i===6?'selected':''}>${t}</option>`).join('');
+const SEL=new Set();
+function blockReason(a,t){
+  if(t>=4&&FLAG[a.nim])return `tertahan: ${FLAG[a.nim]}`;
+  if(t>=4&&!pinOk(a,PIN[a.nim]||''))return 'PIN belum valid';
+  if(t===9)return 'tahap Diterima diisi lewat tanda terima';
+  return '';
+}
+function filtered(){const q=$('#sCari').value.trim().toLowerCase(),p=$('#sProdi').value,t=$('#sTahap').value;
+  return PEOPLE.filter(a=>(!q||a.nama.toLowerCase().includes(q)||a.nim.includes(q))&&(!p||a.p===p)&&(t===''||tahap(a.nim)===Number(t)))}
+function renderStatus(){
+  const list=filtered();
+  $('#sCount').textContent=`${SEL.size} terpilih · ${list.length} tampil`;
+  $('#sAll').checked=list.length>0&&list.every(a=>SEL.has(a.nim));
+  $('#sList').innerHTML=list.map(a=>{const t=tahap(a.nim),h=hist(a.nim),pin=PIN[a.nim]||'';
+   return `<article class="card p-4" data-nim="${a.nim}">
+    <div class="flex flex-wrap items-start gap-3">
+     <input type="checkbox" class="sel w-5 h-5 mt-1 accent-teal" aria-label="Pilih ${esc(a.nama)}" ${SEL.has(a.nim)?'checked':''}>
+     <div class="flex-[1_1_220px]"><p class="font-head font-extrabold text-[16px] leading-tight">${esc(a.nama)}</p><p class="text-[13px] text-muted">${esc(a.nim)} · ${esc(PRODI[a.p].n)} · ${esc(a.gel)}</p>
+      ${FLAG[a.nim]?`<span class="pill bg-warn-bg text-warn-ink mt-1.5">Bermasalah: ${esc(FLAG[a.nim])}</span>`:''}</div>
+     <div class="flex-[1_1_230px]"><label class="text-[12px] font-semibold text-muted" for="pin-${a.nim}">PIN</label><input id="pin-${a.nim}" class="pin field min-h-[44px] text-[15px]" inputmode="numeric" value="${esc(pin)}" placeholder="21 digit"></div>
+     <div class="flex-[1_1_220px]"><label class="text-[12px] font-semibold text-muted" for="t-${a.nim}">Tahap</label><select id="t-${a.nim}" class="tahap field min-h-[44px] text-[15px]">${TAHAP.map((x,i)=>`<option value="${i}" ${i===t?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div class="flex flex-wrap gap-2 self-end">
+      <button class="prev btn-outline btn-sm" ${t>=4?'':'disabled'} title="Pratinjau cetak di blanko">Cetak</button>
+      <a class="btn-outline btn-sm" href="#tanda-terima" data-tt="${a.nim}">Tanda terima</a>
+      <details class="w-full sm:w-auto"><summary class="btn-outline btn-sm cursor-pointer list-none">Riwayat (${h.length})</summary>
+       <ol class="mt-2 space-y-1.5 text-[13px] border-l-2 border-teal-bright pl-3">${h.slice().reverse().map(x=>`<li><b>${esc(x.t)}</b> · ${esc(x.w)} · ${esc(x.o)}${x.k?' · '+esc(x.k):''}</li>`).join('')||'<li class="text-muted">Belum ada perubahan.</li>'}</ol></details>
+     </div>
+    </div></article>`}).join('')||'<p class="text-muted">Tidak ada lulusan yang cocok.</p>';
+}
+['#sCari','#sProdi','#sTahap'].forEach(s=>$(s).addEventListener('input',renderStatus));
+function msg(t){const m=$('#sMsg');m.textContent=t;m.classList.toggle('hidden',!t)}
+$('#sList').addEventListener('change',e=>{const card=e.target.closest('[data-nim]');if(!card)return;const n=card.dataset.nim,a=findNim(n);
+  if(e.target.classList.contains('sel')){e.target.checked?SEL.add(n):SEL.delete(n);$('#sCount').textContent=`${SEL.size} terpilih · ${filtered().length} tampil`}
+  if(e.target.classList.contains('pin')){const v=e.target.value.replace(/\D/g,'');if(v&&!pinOk(a,v)){msg(`${a.nama}: PIN harus 21 digit dan diawali 405025${PRODI[a.p].kode}.`);return}PIN[n]=v;store.set('panada-pin',JSON.stringify(PIN));logOnly(n,v?'PIN diisi':'PIN dihapus','Admin Direktorat',v);msg('');renderStatus()}
+  if(e.target.classList.contains('tahap')){const t=Number(e.target.value),why=blockReason(a,t);if(why){msg(`${a.nama}: tidak bisa ke "${TAHAP[t]}", ${why}.`);renderStatus();return}msg('');setTahap(n,t,'Admin Direktorat');renderStatus()}});
+$('#sList').addEventListener('click',e=>{const card=e.target.closest('[data-nim]');if(!card)return;const a=findNim(card.dataset.nim);
+  if(e.target.closest('.prev'))openSheet(a);
+  const tt=e.target.closest('[data-tt]');if(tt){ttPreset=a.nim}});
+$('#sAll').addEventListener('change',e=>{filtered().forEach(a=>e.target.checked?SEL.add(a.nim):SEL.delete(a.nim));renderStatus()});
+$('#sApply').addEventListener('click',()=>{const t=Number($('#sBulk').value);if(!SEL.size){msg('Pilih lulusan dulu.');return}
+  const skip=[];let ok=0;for(const n of SEL){const a=findNim(n),why=blockReason(a,t);if(why){skip.push(`${a.nama} (${why})`);continue}setTahap(n,t,'Admin Direktorat','ubah massal');ok++}
+  msg(`${ok} lulusan diubah ke "${TAHAP[t]}".${skip.length?' Dilewati: '+skip.join('; ')+'.':''}`);SEL.clear();renderStatus()});
+
+/* ---------- pratinjau cetak ---------- */
+const dlg=$('#dlg');
+function openSheet(a){delete dlg.dataset.mode;$('#dlgBody').className='min-w-[560px]';$('#dlgTitle').textContent=`Cetak ijazah · ${a.nama}`;$('#dlgBody').innerHTML=ijazahHTML(a,{pin:PIN[a.nim],cls:'print-me border border-line'});$('#dlgMsg').textContent='Mode cetak di atas blanko: hanya isian yang dicetak; logo, nama perguruan tinggi, hologram, dan stempel sudah ada di blanko.';dlg.dataset.nim=a.nim;dlg.showModal()}
+$('#dlgClose').addEventListener('click',()=>dlg.close());
+$('#dlgPrint').addEventListener('click',()=>{const n=dlg.dataset.nim;if(dlg.dataset.mode==='buku'){document.body.classList.add('pbk');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('pbk'),500);return}try{window.print()}catch(e){}if(n&&tahap(n)<5){setTahap(n,5,'Admin Direktorat','dicetak dari pratinjau')}$('#dlgMsg').textContent='Tercatat sebagai Tercetak. Bila dialog cetak tidak muncul di tampilan ini, buka halaman di tab baru lalu cetak (A4 lanskap, skala 100%).';renderStatus()});
+
+/* ---------- tanda terima ---------- */
+let ttPreset=null;
+function nowFill(){const d=new Date();$('#ttTgl').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('#ttJam').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`}
+nowFill();
+const ttWho=()=>$('input[name=oleh]:checked').value==='admin'?(findNim($('#ttNim').value.replace(/\D/g,''))||null):SAMPLE;
+function ttRender(){
+  if(ttPreset){$('input[name=oleh][value=admin]').checked=true;$('#ttNim').value=ttPreset;ttPreset=null}
+  const admin=$('input[name=oleh]:checked').value==='admin',wisuda=admin&&$('input[name=cara]:checked').value==='wisuda',a=ttWho();
+  $('#adminPick').classList.toggle('hidden',!admin);$('#wisudaBox').classList.toggle('hidden',!wisuda);$('#ambilBox').classList.toggle('hidden',wisuda);
+  $('#sigTerimaBox').classList.toggle('opacity-60',wisuda);
+  $('#ttTglHint').textContent=wisuda?'Isi dengan tanggal dan jam acara wisuda saat ijazah diberikan.':'Terisi otomatis saat petugas menekan Serahkan. Koreksi hanya oleh petugas, dengan alasan.';
+  $('#ttCekText').textContent=admin?'Saya, petugas, menyatakan ijazah telah diserahkan kepada lulusan di atas dan datanya sudah diperiksa bersama penerima.':'Saya telah menerima ijazah di atas dan memeriksa bahwa nama, NIM, tempat dan tanggal lahir, program studi, serta gelar pada ijazah sudah sesuai.';
+  const t=a?tahap(a.nim):0;
+  $('#ttHead').innerHTML=a?`<div class="col-span-2 sm:col-span-4"><p class="font-head font-bold text-lime text-[13px]">${t>=9?'Sudah diterima':t===8?'Siap diambil':'Status: '+TAHAP[t]}</p><p class="font-serif font-bold text-[24px]">${esc(a.nama)}</p></div>
+   <div><p class="text-[#A9C2D8]">NIM</p><p class="font-semibold">${esc(a.nim)}</p></div><div><p class="text-[#A9C2D8]">Program studi</p><p class="font-semibold">${esc(PRODI[a.p].n)}</p></div>
+   <div class="col-span-2"><p class="text-[#A9C2D8]">Nomor Ijazah Nasional</p><p class="font-semibold break-all">${esc(PIN[a.nim]||'belum diisi')}</p></div>
+   ${t<8?'<p class="col-span-2 sm:col-span-4 text-[13px] text-lime">Ijazah belum berstatus Siap diambil. Ubah tahapnya di menu Status Ijazah terlebih dahulu.</p>':''}`:'<p class="col-span-2 sm:col-span-4">Ketik NIM lulusan untuk memuat datanya.</p>';
+}
+$$('input[name=oleh],input[name=cara]').forEach(r=>r.addEventListener('change',ttRender));
+$('#ttNim').addEventListener('input',ttRender);
+$$('input[name=ambil]').forEach(r=>r.addEventListener('change',()=>$('#wakil').classList.toggle('hidden',$('input[name=ambil]:checked').value!=='wakil')));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tt]');if(a)ttPreset=a.dataset.tt});
+$('#ttForm').addEventListener('submit',e=>{e.preventDefault();const errs=[],a=ttWho(),admin=$('input[name=oleh]:checked').value==='admin',wisuda=admin&&$('input[name=cara]:checked').value==='wisuda';
+  if(!a)errs.push('NIM lulusan belum ditemukan');else if(tahap(a.nim)<8)errs.push('Ijazah belum berstatus Siap diambil');
+  if(!$('#ttTgl').value||!$('#ttJam').value)errs.push('Tanggal dan jam diterima wajib diisi');
+  if(!wisuda&&$('input[name=ambil]:checked').value==='wakil'&&(!$('#wNama').value.trim()||!$('#wHp').value.trim()||!$('#wKuasa').files.length))errs.push('Lengkapi data wakil dan unggah surat kuasa + KTP wakil');
+  if(wisuda&&!$('#wsBukti').files.length)errs.push('Unggah foto/scan daftar tanda terima wisuda');
+  if(!$('#ttCek').checked)errs.push('Centang pernyataan');
+  if(!wisuda&&!SIGNED.has('sigTerima'))errs.push('Tanda tangan penerima belum ada');
+  if(!SIGNED.has('sigPetugas'))errs.push('Tanda tangan petugas belum ada');
+  const b=$('#ttErr');if(errs.length){b.innerHTML=errs.map(esc).join('<br>');b.classList.remove('hidden');return}
+  b.classList.add('hidden');
+  const [y,m,d]=$('#ttTgl').value.split('-').map(Number),hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(y,m-1,d).getDay()],when=`${hari}, ${d} ${BULAN[m-1]} ${y} pukul ${$('#ttJam').value.replace(':','.')}`;
+  setTahap(a.nim,9,admin?'Admin Direktorat':'Lulusan',`${wisuda?'diberikan saat wisuda':'diserahkan di loket'}, diterima ${when}`);
+  $('#ttMsg').textContent=`${a.nama} menerima ijazah pada ${when}`;
+  $('#ttMsg2').textContent=wisuda?'Dicatat oleh admin: diberikan saat wisuda, dengan bukti daftar terima wisuda. Tercatat di riwayat proses dan dasbor.':'PDF tanda terima ber-QR dikirim ke email lulusan dan tercatat di riwayat proses serta dasbor.';
+  $('#ttForm').classList.add('hidden');$('#ttDone').classList.remove('hidden');window.scrollTo(0,0)});
+$('#ttUlang').addEventListener('click',()=>{$('#ttDone').classList.add('hidden');$('#ttForm').classList.remove('hidden');$('#ttForm').reset();$('#wakil').classList.add('hidden');nowFill();clearSig('sigTerima');clearSig('sigPetugas');ttRender();requestAnimationFrame(sizeSigs)});
+
+/* ---------- perbaikan ijazah ---------- */
+const KOMP=[['nama','Nama'],['nim','NIM'],['tempat','Tempat lahir'],['tgl','Tanggal lahir'],['prodi','Program studi'],['gelar','Gelar'],['lulus','Tanggal lulus'],['lain','Lainnya']];
+let PB=[{k:'tgl',t:'38669',s:'13 November 2005'}];
+const excelDate=v=>{if(!/^\d{5}$/.test(v))return null;const d=new Date(Date.UTC(1899,11,30)+Number(v)*864e5);return `${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+function valOf(a,k){if(!a)return '';const P=PRODI[a.p];return {nama:a.nama,nim:a.nim,tempat:a.tempat,tgl:a.tgl,prodi:P.resmi,gelar:P.gelar,lulus:a.lulus,lain:''}[k]}
+function renderPb(){
+  const a=findNim($('#pbNim').value.replace(/\D/g,''));
+  $('#pbWho').textContent=a?`${a.nama} · ${PRODI[a.p].n} · ${a.gel} · PIN lama: ${PIN[a.nim]||'belum ada'}`:'Data ijazah lama tampil setelah NIM ditemukan.';
+  $('#pbRows').innerHTML=PB.map((r,i)=>{const ex=excelDate(r.t);return `<div class="rounded-xl border border-line p-3 space-y-2" data-i="${i}">
+   <div class="flex gap-2 items-end"><div class="flex-1"><label class="text-[12px] font-semibold text-muted" for="pk-${i}">Data yang salah</label><select id="pk-${i}" class="pk field min-h-[44px] text-[15px]">${KOMP.map(([k,l])=>`<option value="${k}" ${k===r.k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <button type="button" class="pdel btn-outline btn-sm" aria-label="Hapus baris" ${PB.length<2?'disabled':''}>Hapus</button></div>
+   <div class="grid sm:grid-cols-2 gap-2"><div><label class="text-[12px] font-semibold text-muted" for="pt-${i}">Tertulis</label><input id="pt-${i}" class="pt field min-h-[44px] text-[15px]" value="${esc(r.t)}"></div>
+    <div><label class="text-[12px] font-semibold text-muted" for="ps-${i}">Seharusnya</label><input id="ps-${i}" class="ps field min-h-[44px] text-[15px]" value="${esc(r.s)}"></div></div>
+   ${ex?`<p class="text-[13px] text-warn-ink">"${esc(r.t)}" adalah angka tanggal Excel = ${ex}. <button type="button" class="pex underline font-semibold" data-v="${ex}">Pakai sebagai Seharusnya</button></p>`:''}</div>`}).join('');
+  drawPbSheet();
+}
+function drawPbSheet(){$('#pbSheet').innerHTML=perbaikanHTML($('#pbPin').value.replace(/\D/g,''),PB.filter(r=>r.t||r.s),'print-me')}
+$('#pbRows').addEventListener('input',e=>{const box=e.target.closest('[data-i]');if(!box)return;const r=PB[box.dataset.i];
+  if(e.target.classList.contains('pt'))r.t=e.target.value;if(e.target.classList.contains('ps'))r.s=e.target.value;drawPbSheet()});
+$('#pbRows').addEventListener('change',e=>{const box=e.target.closest('[data-i]');if(!box)return;const r=PB[box.dataset.i];
+  if(e.target.classList.contains('pk')){r.k=e.target.value;const a=findNim($('#pbNim').value.replace(/\D/g,''));if(a)r.t=valOf(a,r.k);renderPb()}
+  if(e.target.classList.contains('pt'))renderPb()});
+$('#pbRows').addEventListener('click',e=>{const box=e.target.closest('[data-i]');if(!box)return;
+  if(e.target.closest('.pdel')){PB.splice(box.dataset.i,1);renderPb()}
+  const x=e.target.closest('.pex');if(x){PB[box.dataset.i].s=x.dataset.v;renderPb()}});
+$('#pbAdd').addEventListener('click',()=>{const a=findNim($('#pbNim').value.replace(/\D/g,''));PB.push({k:'nama',t:valOf(a,'nama'),s:''});renderPb()});
+$('#pbNim').addEventListener('input',()=>{const a=findNim($('#pbNim').value.replace(/\D/g,''));if(a)PB.forEach(r=>{if(r.k!=='lain')r.t=valOf(a,r.k)});renderPb()});
+$('#pbPin').addEventListener('input',()=>{const a=findNim($('#pbNim').value.replace(/\D/g,'')),v=$('#pbPin').value.replace(/\D/g,'');
+  $('#pbPinHint').textContent=!/^\d{21}$/.test(v)?'21 digit dari PISN, diawali 405025 + kode prodi.':a&&!pinOk(a,v)?`Harus diawali 405025${PRODI[a.p].kode} untuk ${PRODI[a.p].n}.`:a&&v===PIN[a.nim]?'Ini PIN lama. Perbaikan ijazah wajib memakai PIN baru.':'PIN baru valid.';drawPbSheet()});
+$('#pbForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#pbNim').value.replace(/\D/g,''),a=findNim(n),v=$('#pbPin').value.replace(/\D/g,''),rows=PB.filter(r=>r.t.trim()&&r.s.trim()),errs=[];
+  if(!a)errs.push('NIM lulusan belum ditemukan');
+  if(a&&!pinOk(a,v))errs.push(`Nomor Ijazah Nasional baru harus 21 digit dan diawali 405025${PRODI[a.p].kode}`);
+  if(a&&v===PIN[a.nim])errs.push('Perbaikan ijazah wajib memakai PIN baru, bukan PIN lama');
+  if(!rows.length)errs.push('Isi minimal satu baris Tertulis dan Seharusnya');
+  if(rows.some(r=>r.t.trim()===r.s.trim()))errs.push('Tertulis dan Seharusnya tidak boleh sama');
+  const b=$('#pbErr');if(errs.length){b.innerHTML=errs.map(esc).join('<br>');b.classList.remove('hidden');return}b.classList.add('hidden');
+  const L=jget('panada-perbaikan',[]);L.unshift({nim:n,nama:a.nama,prodi:PRODI[a.p].n,pinLama:PIN[a.nim]||'',pin:v,rows,alasan:$('#pbAlasan').value,w:stampNow(),st:0});store.set('panada-perbaikan',JSON.stringify(L));
+  logOnly(n,'Perbaikan ijazah diajukan','Admin Direktorat',rows.map(r=>`${r.t} → ${r.s}`).join('; '));renderPbList()});
+const PBST=['Diajukan','Dicetak','Proses TTD Ketua Jurusan','Proses TTD Direktur','Siap diambil','Diserahkan'];
+function renderPbList(){const L=jget('panada-perbaikan',[]);
+  $('#pbList').innerHTML=L.map((x,i)=>`<div class="rounded-xl border border-line p-3.5 flex flex-wrap gap-3 items-center" data-pb="${i}">
+    <div class="flex-[1_1_260px]"><p class="font-head font-extrabold">${esc(x.nama)} <span class="text-muted font-normal text-[13px]">· ${esc(x.nim)} · ${esc(x.prodi)}</span></p>
+     <p class="text-[13px] text-body">${x.rows.map(r=>`${esc(r.t)} → <b>${esc(r.s)}</b>`).join('; ')} · PIN baru ${esc(x.pin)} · ${esc(x.w)}</p></div>
+    <label class="sr-only" for="pbs-${i}">Tahap perbaikan</label><select id="pbs-${i}" class="pbs field min-h-[44px] w-auto pr-8 text-[15px]">${PBST.map((s,k)=>`<option value="${k}" ${k===x.st?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="pbo btn-outline btn-sm">Lihat lembar</button></div>`).join('')||'<p class="text-muted">Belum ada perbaikan.</p>'}
+$('#pbList').addEventListener('change',e=>{const r=e.target.closest('[data-pb]');if(!r||!e.target.classList.contains('pbs'))return;const L=jget('panada-perbaikan',[]),x=L[r.dataset.pb];x.st=Number(e.target.value);store.set('panada-perbaikan',JSON.stringify(L));logOnly(x.nim,'Perbaikan ijazah: '+PBST[x.st],'Admin Direktorat')});
+$('#pbList').addEventListener('click',e=>{const r=e.target.closest('[data-pb]');if(!r||!e.target.closest('.pbo'))return;const x=jget('panada-perbaikan',[])[r.dataset.pb];
+  $('#dlgTitle').textContent=`Lembar perbaikan · ${x.nama}`;$('#dlgBody').className='min-w-[560px]';$('#dlgBody').innerHTML=perbaikanHTML(x.pin,x.rows,'print-me border border-line');$('#dlgMsg').textContent='A4 lanskap, margin 12,7 mm, format sesuai berkas format perbaikan ijazah.';delete dlg.dataset.nim;delete dlg.dataset.mode;dlg.showModal()});
+$('#pbPrint').addEventListener('click',()=>{const m=$('#pbPrintMsg');try{window.print()}catch(e){}m.textContent='Bila dialog cetak tidak muncul di tampilan ini, buka halaman di tab baru lalu cetak: A4 lanskap, margin none, skala 100%.';m.classList.remove('hidden')});
+
+/* ---------- dasbor ---------- */
+const REKAP=[['Keperawatan','Profesi Ners',44,20,0],['Keperawatan','STr Keperawatan',54,41,0],['Keperawatan','STr Promkes',23,19,0],['Keperawatan','D3 Keperawatan',63,30,0],['Kebidanan','D3 Kebidanan',44,1,0],['Kebidanan','STr Kebidanan RPL',16,5,0],['Kesehatan Lingkungan','STr Sanitasi Lingkungan',33,23,2],['Kesehatan Lingkungan','D3 Sanitasi',5,3,0],['Kesehatan Lingkungan','STr Sanitasi RPL',1,0,1],['Gizi','STr Gizi dan Dietetika',39,26,1],['Gizi','D3 Gizi',33,24,1],['Gizi','STr Gizi RPL',1,0,0],['Kesehatan Gigi','D3 Kesehatan Gigi',35,31,0],['Farmasi','D3 Farmasi',78,75,0],['TLM','D3 TLM',88,85,0]];
+const MASALAH=[['NIM bermasalah','D3 Gizi','Grace Pangemanan','NIM di SK 7711341123905 (13 digit). Cocokkan dengan SIAKAD.','Gizi'],['Data tidak sesuai','STr Gizi dan Dietetika','Kezia Putri Pangemanan','Tanggal lahir tercatat 14 Maret 2024. Minta KTP.','Gizi'],['PIN belum ada','STr Sanitasi Lingkungan','2 lulusan','Kolom PIN berisi teks "Belum ada PIN". Minta PIN ke PDDikti.','Kesehatan Lingkungan'],['Periksa NIM','STr Sanitasi RPL','Olivia Pangemanan','NIM 71133512501 (11 digit), cocokkan pola NIM kelas RPL.','Kesehatan Lingkungan']];
+$('#fJur').innerHTML='<option value="">Semua jurusan</option>'+[...new Set(REKAP.map(r=>r[0]))].map(j=>`<option>${esc(j)}</option>`).join('');
+function dash(){
+  const j=$('#fJur').value,rows=REKAP.filter(r=>!j||r[0]===j),tot=rows.reduce((s,r)=>s+r[2],0),tr=rows.reduce((s,r)=>s+r[3],0),ms=rows.reduce((s,r)=>s+r[4],0),max=Math.max(...rows.map(r=>r[2]));
+  const ppl=PEOPLE.filter(a=>!j||PRODI[a.p].j===j),cnt=i=>ppl.filter(a=>tahap(a.nim)===i).length,atl=i=>ppl.filter(a=>tahap(a.nim)>=i).length,pb=jget('panada-perbaikan',[]).filter(x=>x.st<5).length;
+  const k=[['Total lulusan',tot,'Tahap I + Tahap II',1],['Disetujui jurusan',atl(3),'sudah lolos verifikasi'],['Tercetak',atl(5),'termasuk tahap sesudahnya'],['Proses TTD Ketua Jurusan',cnt(6),'di jurusan'],['Proses TTD Direktur',cnt(7),'di direktorat'],['Siap diambil',cnt(8),'loket atau wisuda'],['Diterima',cnt(9),'tanda terima lengkap'],['Tracer terisi',Math.round(tr/tot*100)+'%',`${tr} dari ${tot}`],['Perbaikan ijazah',pb,'sedang berjalan'],['Bermasalah',ms,'menahan proses',2]];
+  $('#kpi').innerHTML=k.map(([t,v,s,c])=>`<div class="rounded-2xl p-4 ${c===1?'bg-navy text-white':c===2?'bg-warn-bg text-warn-ink border-2 border-warn-line':'card'}"><p class="text-[13px] ${c?'':'text-muted'}">${t}</p><p class="font-serif font-bold text-[32px] leading-tight">${v}</p><p class="text-[12px] ${c?'':'text-muted'}">${s}</p></div>`).join('');
+  $('#bars').innerHTML=rows.map(r=>`<div class="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_3rem] items-center gap-2.5 text-[13px]"><span class="font-semibold truncate">${esc(r[1])}</span><div class="h-4 rounded bg-cream relative overflow-hidden"><div class="absolute inset-y-0 left-0 rounded bg-[#9FD9D0]" style="width:${r[2]/max*100}%"></div><div class="absolute inset-y-0 left-0 rounded bg-teal-bright" style="width:${r[3]/max*100}%"></div></div><span class="text-right font-bold">${r[2]}</span></div>`).join('');
+  const fm=Math.max(1,...TAHAP.map((_,i)=>cnt(i)));
+  $('#funnel').innerHTML=TAHAP.map((t,i)=>`<div class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_2.5rem] items-center gap-2.5 text-[13px]"><span class="font-semibold">${t}</span><div class="h-4 rounded bg-cream overflow-hidden"><div class="h-full rounded ${i>=6&&i<=8?'bg-lime':'bg-teal-bright'}" style="width:${cnt(i)/fm*100}%"></div></div><span class="text-right font-bold">${cnt(i)}</span></div>`).join('');
+  $('#masalah').innerHTML=MASALAH.filter(m=>!j||m[4]===j).map(m=>`<div class="rounded-xl bg-warn-bg border-l-4 border-warn-line px-4 py-3"><p class="text-[12px] font-bold text-warn-ink uppercase">${esc(m[0])} · ${esc(m[1])}</p><p class="font-bold mt-0.5">${esc(m[2])}</p><p class="text-[14px] text-body">${esc(m[3])}</p></div>`).join('')||'<p class="text-muted">Tidak ada masalah terbuka.</p>';
+  $('#tbl').innerHTML=rows.map(r=>`<tr class="border-t border-line"><td class="py-2.5 pr-3 text-muted">${esc(r[0])}</td><td class="py-2.5 pr-3 font-semibold">${esc(r[1])}</td><td class="py-2.5 pr-3 text-right font-bold">${r[2]}</td><td class="py-2.5 pr-3 text-right font-bold text-warn-ink">${r[4]||'–'}</td><td class="py-2.5 text-right">${Math.round(r[3]/r[2]*100)}%</td></tr>`).join('')+`<tr class="border-t-2 border-line font-extrabold"><td class="py-2.5">Total</td><td></td><td class="py-2.5 pr-3 text-right">${tot}</td><td class="py-2.5 pr-3 text-right">${ms}</td><td class="py-2.5 text-right">${Math.round(tr/tot*100)}%</td></tr>`;
+}
+$('#fJur').addEventListener('change',dash);
+
+/* ---------- buku alumni: rak, buka buku, 3 alumni per halaman ---------- */
+const ANGKATAN=[{th:2026,ada:true},{th:2025,ada:false},{th:2024,ada:false},{th:2023,ada:false}];
+const ORDER=['ners','strkep','strgz','strgzrpl','sanling','sanlingrpl','d3gz','d3san','d3far'];
+function bookPages(){
+  const pg=[{type:'cover'},{type:'toc'}],toc=[];
+  for(const g of ORDER){const list=PEOPLE.filter(a=>a.p===g).sort((x,y)=>x.nama.localeCompare(y.nama,'id'));if(!list.length)continue;
+    toc.push({g,page:pg.length});for(let i=0;i<list.length;i+=3)pg.push({type:'alumni',g,list:list.slice(i,i+3),first:i===0})}
+  pg[1].toc=toc;if(pg.length%2)pg.push({type:'end'});return pg;
+}
+const BP=bookPages();
+const cq=v=>v+'cqw';
+function pageHTML(p,no){
+  const foot=`<div style="position:absolute;left:${cq(8)};right:${cq(8)};bottom:${cq(4.5)};display:flex;justify-content:space-between;font:500 ${cq(2.2)} Inter,sans-serif;color:#55687A"><span>Buku Alumni Lulusan 2026 · Poltekkes Kemenkes Manado</span><span>${no}</span></div>`;
+  if(p.type==='cover')return `<div class="bpage" style="background:#0D3F6E;color:#F5EEDC"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:${cq(3)};padding:${cq(8)}">
+    <div style="position:absolute;inset:${cq(4)};border:${cq(.5)} solid #C5D82D;border-radius:${cq(2)}"></div>
+    <span style="background:#fff;border-radius:${cq(1.5)};padding:${cq(1.2)} ${cq(2)}"><img src="assets/kemenkes-poltekkes.png" alt="Kemenkes Poltekkes Manado" style="height:${cq(7)};width:auto;display:block"></span>
+    <img src="assets/panada-lencana.svg" alt="" style="width:${cq(52)};height:auto">
+    <p style="margin:0;font:700 ${cq(10)}/1 Fraunces,serif">Buku Alumni</p><p style="margin:0;font:600 ${cq(5.5)}/1 Fraunces,serif;color:#C5D82D">Lulusan 2026</p>
+    <p style="margin:0;font:600 ${cq(2.8)} 'Plus Jakarta Sans',sans-serif">Politeknik Kesehatan Kementerian Kesehatan Manado</p></div></div>`;
+  if(p.type==='toc')return `<div class="bpage"><div style="position:absolute;inset:0;padding:${cq(10)} ${cq(9)}"><p style="margin:0;font:700 ${cq(7)} Fraunces,serif">Daftar Isi</p>
+    <div style="height:${cq(.6)};background:#0AA899;margin:${cq(2)} 0 ${cq(4)}"></div>
+    ${p.toc.map(t=>`<button data-page="${t.page}" style="display:flex;width:100%;align-items:baseline;gap:${cq(1.5)};background:none;border:0;padding:${cq(1.6)} 0;font:600 ${cq(3.2)} 'Plus Jakarta Sans',sans-serif;color:#0D3F6E;cursor:pointer;text-align:left"><span>${esc(PRODI[t.g].n)}</span><span style="flex:1;border-bottom:${cq(.3)} dotted #9FB3C6"></span><span>${t.page+1}</span></button>`).join('')}
+    <p style="margin:${cq(5)} 0 0;font:400 ${cq(2.6)}/1.5 Inter,sans-serif;color:#2E4A63">Setiap program studi diurutkan menurut nama, A sampai Z. Tanggal yudisium mengikuti SK Direktur.</p>${foot}</div></div>`;
+  if(p.type==='end')return `<div class="bpage"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><img src="assets/panada-ikon.svg" alt="" style="width:${cq(30)};opacity:.5"></div></div>`;
+  const P=PRODI[p.g];
+  return `<div class="bpage"><div style="position:absolute;inset:0;padding:${cq(7)} ${cq(8)} ${cq(10)};display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:${cq(2)};border-bottom:${cq(.6)} solid #0AA899;padding-bottom:${cq(1.5)}"><span style="font:700 ${cq(4.6)} Fraunces,serif">${esc(P.n)}</span><span style="font:500 ${cq(2.4)} Inter,sans-serif;color:#55687A">Jurusan ${esc(P.j)}</span></div>
+    <div style="flex:1;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:${cq(2.5)};margin-top:${cq(3)}">
+    ${p.list.map((a,i)=>`<div data-nim="${a.nim}" style="display:grid;grid-template-columns:${cq(23)} 1fr;gap:${cq(4)};align-items:center;padding:${cq(2.5)};border-radius:${cq(2)};background:#fff;border:${cq(.25)} solid #E6DFCC">
+      <div style="aspect-ratio:3/4;border-radius:${cq(1.2)};background:${TINTS[(i+no)%6]};display:flex;align-items:center;justify-content:center;font:600 ${cq(8)} Fraunces,serif;color:#0D3F6E">${esc(ini(a.nama))}</div>
+      <div style="font:400 ${cq(2.7)}/1.45 Inter,sans-serif;color:#2E4A63"><p style="margin:0 0 ${cq(1.2)};font:700 ${cq(4.2)}/1.15 Fraunces,serif;color:#0D3F6E">${esc(a.nama)}</p>
+       <b style="color:#0D3F6E">NIM</b> ${esc(a.nim)}<br><b style="color:#0D3F6E">Prodi</b> ${esc(P.n)}<br><b style="color:#0D3F6E">Lahir</b> ${esc(a.tempat)}, ${esc(a.tgl)}<br><b style="color:#0D3F6E">Yudisium</b> ${esc(a.lulus)}<br><b style="color:#0D3F6E">Wisuda</b> belum dijadwalkan</div></div>`).join('')}
+    </div>${foot}</div></div>`;
+}
+let bi=1,mobile=matchMedia('(max-width:767px)');
+const step=()=>mobile.matches?1:2;
+function drawSpread(){
+  if(!mobile.matches&&bi%2===0)bi--;
+  const show=mobile.matches?[bi]:[bi,bi+1];
+  $('#spread').innerHTML=show.filter(i=>i<BP.length).map(i=>`<div class="spage ${!mobile.matches&&i===bi?'md:border-r md:border-[#D9CFB6]':''}">${pageHTML(BP[i],i+1)}</div>`).join('');
+  $('#pageNo').textContent=mobile.matches?`Halaman ${bi+1} dari ${BP.length}`:`Halaman ${bi+1}–${Math.min(bi+2,BP.length)} dari ${BP.length}`;
+  const g=BP[bi].g||BP[bi+1]?.g;$$('#tabs [data-g]').forEach(t=>{const on=t.dataset.g===g;t.style.background=on?'#C5D82D':'';t.style.color=on?'#0D3F6E':'';t.setAttribute('aria-current',on?'true':'false')});
+  const q=$('#cari').value.trim().toLowerCase();if(q)$$('#spread [data-nim]').forEach(el=>{const a=findNim(el.dataset.nim);if(a.nama.toLowerCase().includes(q)||a.nim.includes(q))el.style.outline='0.6cqw solid #C5D82D'});
+}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function turn(to){
+  to=Math.max(1,Math.min(BP.length-1,to));if(to===bi)return;
+  const sp=$('#spread'),dir=to>bi?-1:1;
+  if(!calm())await sp.animate([{transform:'rotateY(0)'},{transform:`rotateY(${dir*80}deg)`,opacity:.4}],{duration:170,easing:'ease-in'}).finished;
+  bi=to;drawSpread();
+  if(!calm())await sp.animate([{transform:`rotateY(${-dir*80}deg)`,opacity:.4},{transform:'rotateY(0)'}],{duration:190,easing:'ease-out'}).finished;
+}
+function openBook(th){
+  $('#shelf').classList.add('hidden');$('#reader').classList.remove('hidden');$('#rTitle').textContent=`Buku Alumni Lulusan ${th}`;
+  $('#tabs').innerHTML=BP[1].toc.map(t=>`<button data-g="${t.g}" data-page="${t.page}" class="shrink-0 min-h-[40px] px-3.5 rounded-full bg-white/10 border border-white/25 text-[13px] font-head font-bold whitespace-nowrap">${esc(PRODI[t.g].n)}</button>`).join('');
+  bi=1;drawSpread();window.scrollTo(0,0);
+  const c=$('#cover3d');
+  if(calm())return;
+  c.innerHTML=pageHTML(BP[0],1);c.classList.remove('hidden');
+  c.animate([{transform:'rotateY(0)'},{transform:'rotateY(-178deg)',opacity:.15}],{duration:900,easing:'cubic-bezier(.5,.05,.3,1)',fill:'forwards'}).finished.then(()=>{c.classList.add('hidden');c.getAnimations().forEach(x=>x.cancel())});
+}
+$('#rak').innerHTML=ANGKATAN.map(b=>`<button ${b.ada?`data-buka="${b.th}"`:'disabled'} class="group text-left ${b.ada?'':'opacity-50 cursor-not-allowed'}">
+  <div class="relative aspect-[3/4] rounded-r-xl rounded-l-sm ${b.ada?'bg-teal':'bg-[#2B4C6B]'} shadow-[6px_8px_0_rgba(0,0,0,.25)] border-l-[10px] border-[#0A2A47] p-4 flex flex-col justify-between transition ${b.ada?'group-hover:-translate-y-2 group-hover:-rotate-1':''}">
+   <img src="assets/panada-ikon.svg" alt="" class="w-14 h-14 rounded-xl bg-[#F5EEDC]">
+   <div><p class="font-serif font-bold text-[30px] leading-none">${b.th}</p><p class="font-head font-bold text-[13px] mt-1">Buku Alumni</p></div></div>
+  <p class="mt-3 font-head font-bold text-[15px]">Lulusan ${b.th}</p><p class="text-[13px] text-[#A9C2D8]">${b.ada?`${PEOPLE.length} alumni contoh · ${BP.length} halaman`:'Data belum diimpor'}</p></button>`).join('');
+$('#rak').addEventListener('click',e=>{const b=e.target.closest('[data-buka]');if(b)openBook(b.dataset.buka)});
+$('#tutupBuku').addEventListener('click',()=>{$('#reader').classList.add('hidden');$('#shelf').classList.remove('hidden')});
+$('#prev').addEventListener('click',()=>turn(bi-step()));$('#next').addEventListener('click',()=>turn(bi+step()));
+$('#spread').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();turn(bi+step())}if(e.key==='ArrowLeft'){e.preventDefault();turn(bi-step())}});
+let sx=null;$('#spread').addEventListener('pointerdown',e=>sx=e.clientX);$('#spread').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)turn(bi+(dx<0?step():-step()))});
+document.addEventListener('click',e=>{const p=e.target.closest('#reader [data-page]');if(p)turn(Number(p.dataset.page))});
+mobile.addEventListener('change',drawSpread);
+$('#cari').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q){drawSpread();return}const i=BP.findIndex(p=>p.list&&p.list.some(a=>a.nama.toLowerCase().includes(q)||a.nim.includes(q)));if(i>0)turn(i);else drawSpread()});
+function printBook(){
+  $('#printBook').innerHTML=BP.map((p,i)=>pageHTML(p,i+1)).join('');
+  $('#dlgTitle').textContent=`Cetak Buku Alumni Lulusan 2026 · ${BP.length} halaman A4`;
+  $('#dlgBody').className='';$('#dlgBody').innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${BP.map((p,i)=>`<div class="border border-line shadow-sm">${pageHTML(p,i+1)}</div>`).join('')}</div>`;
+  $('#dlgMsg').textContent='A4 tegak, 3 alumni per halaman, urut per program studi lalu nama A–Z. Bila dialog cetak tidak muncul di tampilan ini, buka halaman di tab baru lalu cetak (margin none, skala 100%).';
+  dlg.dataset.mode='buku';delete dlg.dataset.nim;dlg.showModal();
+}
+$('#cetakBuku').addEventListener('click',printBook);
+
+
+route();
+}
+</script>
+</body>
+</html>

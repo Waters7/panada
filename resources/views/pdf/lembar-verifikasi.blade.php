@@ -1,0 +1,79 @@
+@php use App\Support\Tanggal; @endphp
+<html>
+<head>
+<style>
+    body { font-family: dejavusans; font-size: 9.5pt; color: #111; }
+    h1 { font-size: 14pt; margin: 0; }
+    .muted { color: #555; }
+    table.data { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+    table.data th, table.data td { border: 0.3mm solid #777; padding: 1.6mm 2mm; vertical-align: middle; }
+    table.data th { background: #EDEDED; font-weight: bold; text-align: left; }
+    .kotak { border: 0.3mm solid #777; padding: 2.5mm; }
+</style>
+</head>
+<body>
+<table width="100%" style="border-bottom: 0.6mm solid #08867A; padding-bottom: 2mm;">
+    <tr>
+        <td width="38mm"><img src="{{ public_path('img/kemenkes-poltekkes.png') }}" style="width: 36mm;"></td>
+        <td>
+            <h1>Lembar Verifikasi Draft Ijazah</h1>
+            <div class="muted">PANADA · Politeknik Kesehatan Kemenkes Manado</div>
+            <div>Kode verifikasi: <b style="font-size: 12pt;">{{ $v->kode_verifikasi }}</b></div>
+        </td>
+        <td width="32mm" align="right"><img src="{{ \App\Support\Qr::dataUri($url, 240) }}" width="28mm" height="28mm" alt="QR"></td>
+    </tr>
+</table>
+
+<table width="100%" style="margin-top: 3mm;">
+    <tr>
+        <td>
+            <b style="font-size: 12pt;">{{ $l->nama }}</b><br>
+            NIM {{ $l->nim }} · {{ $l->prodi->nama_singkat }} · Jurusan {{ $l->prodi->jurusan->nama }}<br>
+            {{ $l->gelombang->nama }} {{ $l->gelombang->nomor_sk ? '· SK '.$l->gelombang->nomor_sk : '' }}
+        </td>
+        <td width="26mm" align="right">
+            @if ($l->foto_path)
+                <img src="{{ storage_path('app/private/'.$l->foto_path) }}" style="width: 24mm; height: 32mm;">
+            @endif
+        </td>
+    </tr>
+</table>
+
+<div style="text-align: center; margin-top: 3mm;">
+    <img src="data:image/png;base64,{{ $draftPng }}" style="width: 180mm;">
+</div>
+
+<table class="data">
+    <tr><th width="28%">Komponen</th><th width="17%">Hasil</th><th>Koreksi</th><th width="30mm">Tanda tangan</th></tr>
+    @foreach (\App\Models\VerifikasiLulusan::KOMPONEN as $k => $label)
+        <tr>
+            <td>{{ $label }}<br><span class="muted">{{ $k === 'nama' ? $l->nama : ($k === 'nim' ? $l->nim : $l->tempat_lahir.', '.Tanggal::indo($l->tanggalLahir())) }}</span></td>
+            <td>{{ $v->{$k.'_ok'} ? 'Sesuai' : 'Tidak sesuai' }}</td>
+            <td>{{ $v->koreksi[$k]['benar'] ?? '–' }}</td>
+            <td align="center"><img src="{{ $ttd($v->{'ttd_'.$k.'_path'}) }}" style="height: 11mm;"></td>
+        </tr>
+    @endforeach
+</table>
+
+<div class="kotak" style="margin-top: 3mm;">
+    <b>Pernyataan.</b> Saya menyatakan bahwa nama, NIM, serta tempat dan tanggal lahir pada draft ijazah ini telah saya periksa dan sesuai dengan KTP dan ijazah terakhir saya. Apabila di kemudian hari terdapat kesalahan, hal tersebut merupakan kelalaian saya pribadi dan saya siap menanggung segala konsekuensinya.
+    <div class="muted" style="margin-top: 1mm;">Disetujui {{ Tanggal::indo($v->pernyataan_at) }} pukul {{ $v->pernyataan_at->format('H.i') }} WITA.</div>
+</div>
+
+<table width="100%" style="margin-top: 3mm;">
+    <tr>
+        <td width="60%" valign="top">
+            <b>Kontak aktif</b><br>
+            Email: {{ $l->email }}<br>
+            WhatsApp: {{ $l->no_wa }}
+        </td>
+        <td valign="top">
+            <div class="kotak" style="height: 22mm;">
+                <b>Paraf admin jurusan</b><br>
+                <span class="muted">Diperiksa tanggal: ..................</span>
+            </div>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<x-layouts::panada>
+    <section class="bg-cream border-b border-line">
+        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 sm:py-16 grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-10 items-center">
+            <div>
+                <p class="font-head font-bold text-teal-ink text-[15px] mb-4">Portal Alumni dan Data Akademik · Poltekkes Kemenkes Manado</p>
+                <h1 class="font-serif font-bold text-[40px] sm:text-[52px] leading-[1.05]">Selamat, Lulusan {{ $tahun }}. Pastikan ijazahmu benar sejak draft.</h1>
+                <p class="mt-5 text-[17px] sm:text-[18px] text-body max-w-[620px]">Periksa nama, NIM, serta tempat dan tanggal lahir di draft ijazah, lalu pantau tahap ijazahmu sampai siap diambil. Semua dari HP, cukup dengan NIM dan tanggal lahir.</p>
+                <div class="mt-7 grid sm:flex sm:flex-wrap gap-3">
+                    <a href="{{ route('lulusan.masuk') }}" class="btn-primary min-h-[56px]">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+                        Cek Draft Ijazah
+                    </a>
+                    <a href="{{ route('cek-status') }}" class="btn-outline min-h-[56px]">Cek Status Ijazah</a>
+                </div>
+                @if ($gelombang)
+                    <div class="mt-7 inline-flex flex-wrap items-center gap-3 card px-4 py-3">
+                        <span class="pill bg-lime text-navy">{{ $gelombang->nama }}</span>
+                        <span class="text-[15px] text-body">
+                            SK Yudisium {{ $gelombang->nama }}
+                            @if ($gelombang->tanggal_sk) terbit {{ \App\Support\Tanggal::indo($gelombang->tanggal_sk) }} @endif
+                            · draft ijazah sudah bisa diperiksa
+                            @if ($gelombang->batas_verifikasi) sampai {{ \App\Support\Tanggal::indo($gelombang->batas_verifikasi) }} @endif
+                        </span>
+                    </div>
+                @endif
+            </div>
+            <div class="flex justify-center"><img src="{{ asset('img/panada-lencana.svg') }}" alt="Lencana PANADA: kue panada dan toga" class="w-full max-w-[380px] h-auto"></div>
+        </div>
+    </section>
+
+    <section class="max-w-[1240px] mx-auto px-4 sm:px-6 pt-12">
+        <div class="card p-5 sm:p-8">
+            <div class="flex flex-wrap items-end gap-4 sm:gap-8">
+                <div class="flex-[1_1_320px]">
+                    <h2 class="h2">Sampai mana ijazahku?</h2>
+                    <p class="mt-2 text-body">Ketik NIM untuk melihat tahapnya. Tidak ada data pribadi yang ditampilkan.</p>
+                </div>
+                <form action="{{ route('cek-status') }}" method="GET" class="flex-[1_1_380px] flex flex-wrap gap-2.5">
+                    <label for="nimCek" class="sr-only">NIM</label>
+                    <input id="nimCek" name="nim" class="field flex-[1_1_200px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125001" required>
+                    <button class="btn-navy">Cek Status</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
+        <h2 class="h2 mb-6">Tiga langkah verifikasi draft</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">1</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Masuk dengan NIM dan tanggal lahir</h3><p class="text-body">Siapkan KTP dan ijazah terakhir. Draft hanya bisa ditampilkan 2 kali dan selalu berwatermark NIM-mu.</p></div>
+            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">2</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Periksa dan tanda tangani</h3><p class="text-body">Cocokkan nama, NIM, serta tempat dan tanggal lahir. Tanda tangan di tiap data, centang pernyataan, isi email dan WhatsApp, unggah pas foto.</p></div>
+            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">3</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Cetak lembar, serahkan ke jurusan</h3><p class="text-body">Lembar verifikasi ber-QR diserahkan ke admin jurusan. Pantau tahap ijazahmu di halaman ini.</p></div>
+        </div>
+    </section>
+
+    <section class="bg-navy-band text-white">
+        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-2 gap-8 items-center">
+            <div>
+                <p class="font-head font-bold text-lime text-[15px] mb-2">Lulusan {{ $tahun }} · data langsung dari PANADA</p>
+                <h2 class="font-serif font-bold text-[32px] sm:text-[38px] leading-[1.1]">Draft yang benar hari ini, ijazah yang benar nanti.</h2>
+                <p class="mt-3 text-[17px] text-white/85">Setiap data yang kamu periksa langsung dipakai untuk cetak ijazah, tanpa salin-tempel Excel.</p>
+                <a href="{{ route('lulusan.masuk') }}" class="btn-lime mt-6">Periksa Draft Sekarang</a>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px]">{{ $angka['lulusan'] }}</div><div class="text-[14px] text-white/80">lulusan {{ $tahun }}</div></div>
+                <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px]">{{ $angka['dikirim'] }}</div><div class="text-[14px] text-white/80">sudah verifikasi draft</div></div>
+                <div class="rounded-2xl bg-white/10 p-4 sm:p-5"><div class="font-serif font-bold text-[34px] sm:text-[44px] text-lime">{{ $angka['lulusan'] ? round($angka['terverifikasi'] / $angka['lulusan'] * 100) : 0 }}%</div><div class="text-[14px] text-white/80">disetujui jurusan</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
+        <h2 class="h2 mb-5">Pengumuman</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+            @foreach ($semuaGelombang as $g)
+                <article class="card p-5">
+                    <p class="text-[14px] font-semibold text-teal-ink">{{ \App\Support\Tanggal::indo($g->tanggal_sk ?? $g->tanggal_lulus) }}</p>
+                    <h3 class="mt-1.5 mb-1 font-head font-bold text-[18px]">SK Yudisium {{ $g->nama }} terbit</h3>
+                    <p class="text-body text-[15px]">{{ $g->lulusan()->count() }} lulusan. @if ($g->tanggal_wisuda) Wisuda {{ \App\Support\Tanggal::indo($g->tanggal_wisuda) }}. @endif</p>
+                </article>
+            @endforeach
+            <article class="card p-5"><p class="text-[14px] font-semibold text-teal-ink">Saat wisuda atau di loket</p><h3 class="mt-1.5 mb-1 font-head font-bold text-[18px]">Penyerahan ijazah</h3><p class="text-body text-[15px]">Ijazah yang berstatus Siap diambil diserahkan saat wisuda atau di loket akademik, dengan tanda terima.</p></article>
+        </div>
+    </section>
+</x-layouts::panada>

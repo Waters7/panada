@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\TahapIjazah;
+use App\Models\GelombangYudisium;
+use App\Models\Lulusan;
+use App\Support\Normalisasi;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class BerandaController extends Controller
+{
+    public function index(): View
+    {
+        $gelombang = GelombangYudisium::latest('tanggal_lulus')->first();
+        $tahun = $gelombang?->tanggal_lulus?->year ?? now()->year;
+
+        $angka = [
+            'lulusan' => Lulusan::whereHas('gelombang', fn ($g) => $g->whereYear('tanggal_lulus', $tahun))->count(),
+            'terverifikasi' => Lulusan::whereHas('gelombang', fn ($g) => $g->whereYear('tanggal_lulus', $tahun))
+                ->where('tahap', '>=', TahapIjazah::DisetujuiJurusan->value)->count(),
+            'dikirim' => Lulusan::whereHas('gelombang', fn ($g) => $g->whereYear('tanggal_lulus', $tahun))
+                ->where('tahap', '>=', TahapIjazah::DikirimLulusan->value)->count(),
+        ];
+
+        return view('publik.beranda', [
+            'gelombang' => $gelombang,
+            'tahun' => $tahun,
+            'angka' => $angka,
+            'semuaGelombang' => GelombangYudisium::orderByDesc('tanggal_lulus')->take(3)->get(),
+        ]);
+    }
+
+    /** Pelacak status publik: hanya tahap, tanpa nama/TTL/PIN (M3). */
+    public function cekStatus(Request $request): View
+    {
+        $nim = Normalisasi::nim((string) $request->query('nim', ''));
+        $lulusan = $nim !== '' ? Lulusan::where('nim', $nim)->first(['id', 'nim', 'tahap']) : null;
+
+        return view('publik.cek-status', [
+            'nim' => $nim,
+            'dicari' => $request->filled('nim'),
+            'tahapSaatIni' => $lulusan?->tahap,
+            'tertahan' => $lulusan?->punyaMasalahTerbuka() ?? false,
+        ]);
+    }
+}

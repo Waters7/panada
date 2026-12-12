@@ -1,0 +1,157 @@
+<x-layouts::panada :title="$judul">
+<div class="bg-navy-band text-white min-h-[calc(100vh-64px)]" x-data="bukuAlumni(@js($halaman), @js($saya))" x-on:keydown.window="tombol($event)">
+    <div class="max-w-[1240px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('buku.rak') }}" class="btn btn-sm border border-white/40 text-white">‹ Rak buku</a>
+            <h1 class="order-first sm:order-none w-full sm:w-auto sm:flex-1 font-serif font-bold text-[24px] sm:text-[28px]">{{ $judul }}</h1>
+            <label for="cari" class="sr-only">Cari nama atau NIM</label>
+            <input id="cari" x-model="cari" x-on:input.debounce.250ms="lompatCari()" class="flex-[1_1_180px] max-w-[280px] min-h-[44px] px-4 rounded-xl bg-white/10 border border-white/30 text-white placeholder:text-white/60 text-[16px]" placeholder="Cari nama atau NIM" autocomplete="off">
+            <label for="urut" class="sr-only">Urutan</label>
+            <select id="urut" class="min-h-[44px] px-3 rounded-xl bg-white/10 border border-white/30 text-white text-[15px]" onchange="location.search = '?urut=' + this.value">
+                @foreach (\App\Services\BukuAlumniService::URUTAN as $k => $label)
+                    <option value="{{ $k }}" class="text-ink" @selected($urut === $k)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <a href="{{ route('buku.pdf', [$tahun, 'urut' => $urut]) }}" target="_blank" class="btn-lime btn-sm">Cetak buku</a>
+        </div>
+        <p x-show="cari && !ketemu" x-cloak class="text-[14px] text-lime" role="status">Nama atau NIM tidak ditemukan di buku ini.</p>
+
+        <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Penanda program studi">
+            @foreach ($daftar_isi as $d)
+                <button type="button" x-on:click="ke({{ $d['halaman'] - 1 }})"
+                    :class="prodiAktif === @js($d['prodi']) ? 'bg-lime text-navy' : 'bg-white/10'"
+                    :aria-current="prodiAktif === @js($d['prodi']) ? 'true' : 'false'"
+                    class="shrink-0 min-h-[40px] px-3.5 rounded-full border border-white/25 text-[13px] font-head font-bold whitespace-nowrap">{{ $d['prodi'] }}</button>
+            @endforeach
+        </nav>
+
+        <div class="relative mx-auto max-w-[1060px] [perspective:2400px]">
+            <div x-ref="lembar" class="grid grid-cols-1 md:grid-cols-2 shadow-[0_24px_60px_rgba(0,0,0,.45)] rounded-md overflow-hidden touch-pan-y" tabindex="0"
+                 aria-label="Halaman buku alumni, gunakan panah kiri dan kanan" x-on:pointerdown="sx = $event.clientX" x-on:pointerup="geser($event)"
+                 x-on:click="const b = $event.target.closest('[data-ke]'); if (b) ke(Number(b.dataset.ke))">
+                <template x-for="i in tampil" :key="i">
+                    <div :class="!hp && i === idx ? 'md:border-r md:border-line' : ''">
+                        <div class="bpage" :class="hal[i].jenis === 'sampul' ? 'bpage-sampul' : ''" x-html="render(i)"></div>
+                    </div>
+                </template>
+            </div>
+            <div x-ref="sampul" x-show="membuka" x-cloak class="absolute inset-y-0 right-0 w-full md:w-1/2 origin-left [transform-style:preserve-3d] pointer-events-none">
+                <div class="bpage bpage-sampul" x-html="render(0)"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 pb-2">
+            <button type="button" x-on:click="ke(idx - langkah)" :disabled="idx <= 0" class="w-12 h-12 rounded-full border border-white/40 text-[22px] disabled:opacity-30" aria-label="Halaman sebelumnya">‹</button>
+            <span class="text-[15px] text-white/80 min-w-[150px] text-center" x-text="label" aria-live="polite"></span>
+            <button type="button" x-on:click="ke(idx + langkah)" :disabled="idx + langkah >= hal.length" class="w-12 h-12 rounded-full border border-white/40 text-[22px] disabled:opacity-30" aria-label="Halaman berikutnya">›</button>
+        </div>
+        <p class="text-[13px] text-white/60 text-center pb-6">Foto tampil setelah lulusan mengunggah pas foto. Alumni bisa menyembunyikan tanggal lahirnya di halaman Draft Ijazah.</p>
+
+        @if ($tanpaFoto->isNotEmpty())
+            <details class="card p-5 text-ink mb-8">
+                <summary class="font-head font-bold cursor-pointer min-h-[44px] flex items-center">{{ $tanpaFoto->count() }} alumni belum mengunggah pas foto (tampil dengan inisial)</summary>
+                <ul class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 text-[14px]">
+                    @foreach ($tanpaFoto as $l)
+                        <li>{{ $l->nama }} <span class="text-muted">· {{ $l->nim }} · {{ $l->prodi->nama_singkat }}</span></li>
+                    @endforeach
+                </ul>
+            </details>
+        @endif
+    </div>
+</div>
+
+@push('skrip')
+<script>
+    function bukuAlumni(hal, saya) {
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const judul = @js($judul);
+        const sambutan = @js($sambutan);
+        const logo = @js(asset('img/kemenkes-poltekkes.png'));
+        const lencana = @js(asset('img/panada-lencana.svg'));
+        const ikon = @js(asset('img/panada-ikon.svg'));
+        const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mq = matchMedia('(max-width: 767px)');
+
+        return {
+            hal, idx: 1, hp: mq.matches, cari: '', ketemu: true, sx: null, membuka: false,
+            init() {
+                mq.addEventListener('change', () => { this.hp = mq.matches; this.rapikan(); });
+                this.rapikan();
+                if (saya) { const i = this.cariHal((a) => a.id === saya); if (i > 0) this.idx = i; this.rapikan(); }
+                this.bukaSampul();
+            },
+            get langkah() { return this.hp ? 1 : 2; },
+            get tampil() { return (this.hp ? [this.idx] : [this.idx, this.idx + 1]).filter((i) => i < this.hal.length); },
+            get label() {
+                const n = this.hal.length;
+                return this.hp || this.idx + 1 >= n ? `Halaman ${this.idx + 1} dari ${n}` : `Halaman ${this.idx + 1}–${this.idx + 2} dari ${n}`;
+            },
+            get prodiAktif() { return this.tampil.map((i) => this.hal[i].prodi).find(Boolean) ?? null; },
+            rapikan() { if (!this.hp && this.idx % 2 === 0) this.idx = Math.max(1, this.idx - 1); },
+            cariHal(f) { return this.hal.findIndex((h) => h.alumni && h.alumni.some(f)); },
+            async ke(to) {
+                to = Math.max(this.hp ? 0 : 1, Math.min(this.hal.length - 1, to));
+                if (!this.hp && to % 2 === 0) to = Math.max(1, to - 1);
+                if (to === this.idx) return;
+                const el = this.$refs.lembar, arah = to > this.idx ? -1 : 1;
+                if (!tenang()) await el.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${arah * 80}deg)`, opacity: .4 }], { duration: 170, easing: 'ease-in' }).finished;
+                this.idx = to;
+                await this.$nextTick();
+                if (!tenang()) await el.animate([{ transform: `rotateY(${-arah * 80}deg)`, opacity: .4 }, { transform: 'rotateY(0)' }], { duration: 190, easing: 'ease-out' }).finished;
+            },
+            tombol(e) {
+                if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+                if (e.key === 'ArrowRight') { e.preventDefault(); this.ke(this.idx + this.langkah); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); this.ke(this.idx - this.langkah); }
+            },
+            geser(e) { if (this.sx === null) return; const dx = e.clientX - this.sx; this.sx = null; if (Math.abs(dx) > 50) this.ke(this.idx + (dx < 0 ? this.langkah : -this.langkah)); },
+            cocok(a) { const q = this.cari.trim().toLowerCase(); return q !== '' && (a.nama.toLowerCase().includes(q) || a.nim.includes(q)); },
+            lompatCari() {
+                if (!this.cari.trim()) { this.ketemu = true; return; }
+                const i = this.cariHal((a) => this.cocok(a));
+                this.ketemu = i > 0;
+                if (i > 0) this.ke(i);
+            },
+            bukaSampul() {
+                if (tenang()) return;
+                this.membuka = true;
+                this.$nextTick(() => this.$refs.sampul.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-178deg)', opacity: .15 }], { duration: 900, easing: 'cubic-bezier(.5,.05,.3,1)', fill: 'forwards' })
+                    .finished.then(() => { this.membuka = false; this.$refs.sampul.getAnimations().forEach((a) => a.cancel()); }));
+            },
+            kaki(no) {
+                return `<div class="absolute left-[8cqw] right-[8cqw] bottom-[4.5cqw] flex justify-between text-[2.2cqw] bredup"><span>${esc(judul)} · Poltekkes Kemenkes Manado</span><span>${no}</span></div>`;
+            },
+            judulHal(t) { return `<p class="m-0 font-serif font-bold text-[7cqw]">${t}</p><div class="h-[0.6cqw] bgaris mt-[2cqw] mb-[4cqw]"></div>`; },
+            render(i) {
+                const h = this.hal[i], no = i + 1;
+                if (!h) return '';
+                if (h.jenis === 'sampul') return `<div class="absolute inset-0 flex flex-col items-center justify-center text-center gap-[3cqw] p-[8cqw]">
+                    <div class="absolute inset-[4cqw] border-[0.5cqw] border-lime rounded-[2cqw]"></div>
+                    <span class="bg-white rounded-[1.5cqw] px-[2cqw] py-[1.2cqw]"><img src="${logo}" alt="Kemenkes Poltekkes Manado" class="h-[7cqw] w-auto block"></span>
+                    <img src="${lencana}" alt="" class="w-[52cqw] h-auto">
+                    <p class="m-0 font-serif font-bold text-[10cqw] leading-none">Buku Alumni</p>
+                    <p class="m-0 font-serif font-semibold text-[5.5cqw] leading-none text-lime">Lulusan ${esc(@js($tahun))}</p>
+                    <p class="m-0 font-head font-semibold text-[2.8cqw]">Politeknik Kesehatan Kementerian Kesehatan Manado</p></div>`;
+                if (h.jenis === 'sambutan') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Sambutan Direktur')}
+                    <div class="text-[2.6cqw] leading-relaxed bteks whitespace-pre-line text-justify">${esc(sambutan)}</div>${this.kaki(no)}</div>`;
+                if (h.jenis === 'daftar_isi') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Daftar Isi')}
+                    ${h.isi.map((t) => `<button type="button" data-ke="${t.halaman - 1}" class="flex w-full items-baseline gap-[1.5cqw] py-[1.6cqw] text-left font-head font-semibold text-[3.2cqw] text-navy cursor-pointer">
+                        <span>${esc(t.prodi)}</span><span class="flex-1 border-b-[0.3cqw] border-dotted border-muted"></span><span>${t.halaman}</span></button>`).join('')}
+                    <p class="mt-[5cqw] text-[2.6cqw] leading-normal bteks">Setiap program studi diurutkan menurut nama, A sampai Z. Tanggal yudisium mengikuti SK Direktur.</p>${this.kaki(no)}</div>`;
+                if (h.jenis === 'penutup') return `<div class="absolute inset-0 flex items-center justify-center"><img src="${ikon}" alt="" class="w-[30cqw] opacity-50"></div>`;
+                return `<div class="absolute inset-0 pt-[7cqw] px-[8cqw] pb-[10cqw] flex flex-col">
+                    <div class="flex justify-between items-baseline gap-[2cqw] border-b-[0.6cqw] border-teal-bright pb-[1.5cqw]">
+                        <span class="font-serif font-bold text-[4.6cqw]">${esc(h.prodi)}</span><span class="text-[2.4cqw] bredup">Jurusan ${esc(h.jurusan)}</span></div>
+                    <div class="flex-1 grid grid-rows-3 gap-[2.5cqw] mt-[3cqw]">
+                    ${h.alumni.map((a) => `<div class="bkartu grid grid-cols-[23cqw_1fr] gap-[4cqw] items-center p-[2.5cqw] rounded-[2cqw] ${this.cocok(a) || a.id === saya ? 'outline-[0.6cqw] outline-solid outline-lime' : ''}">
+                        ${a.foto ? `<img src="${a.foto}" alt="Pas foto ${esc(a.nama)}" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-[1.2cqw]">`
+                                 : `<div class="bsiluet aspect-[3/4] rounded-[1.2cqw] flex items-center justify-center font-serif font-semibold text-[8cqw] text-navy" aria-hidden="true">${esc(a.inisial)}</div>`}
+                        <div class="text-[2.7cqw] leading-[1.45] bteks"><p class="m-0 mb-[1.2cqw] font-serif font-bold text-[4.2cqw] leading-tight text-navy">${esc(a.nama)}</p>
+                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Yudisium</b> ${esc(a.yudisium)}<br><b class="text-navy">Wisuda</b> ${esc(a.wisuda)}</div></div>`).join('')}
+                    </div>${this.kaki(no)}</div>`;
+            },
+        };
+    }
+</script>
+@endpush
+</x-layouts::panada>

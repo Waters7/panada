@@ -1,0 +1,148 @@
+# Panduan Admin PANADA
+
+Panduan untuk petugas (super admin, admin direktorat, admin jurusan, admin tracer, pimpinan) dan pengelola server.
+
+## 1. Masuk dan akun
+
+- Alamat masuk petugas: `/login`. **Masuk dengan NIP** (18 digit; spasi boleh). Akun lama tanpa NIP masih bisa memakai email.
+- **Login pertama:** kata sandi = NIP. PANADA langsung meminta kata sandi baru (minimal 8 karakter, tidak boleh sama dengan NIP). Semua menu terkunci sampai diganti.
+- Setelah itu PANADA meminta **2FA** (aplikasi autentikator seperti Google Authenticator). Simpan kode pemulihan.
+- Lupa kata sandi: minta super admin membuka **Pengguna → Setel ulang sandi**. Kata sandi kembali = NIP dan wajib diganti lagi.
+- Lulusan tidak memakai akun: mereka masuk di `/masuk-lulusan` dengan NIM + tanggal lahir.
+
+### Mengelola akun (super admin)
+
+Menu **Pengguna**: isi nama, NIP, email (opsional), lalu centang satu atau beberapa peran. Bila peran *Admin Jurusan* dicentang, pilih jurusannya. Akun baru otomatis berkata sandi awal = NIP.
+
+Satu akun boleh punya beberapa peran; hak aksesnya digabung. Contoh: Admin Direktorat + Admin Jurusan Gizi melihat semua jurusan (hak direktorat lebih luas).
+
+Akun petugas asli dibuat dengan seeder (lihat §6): `php artisan db:seed --class=PetugasSeeder`.
+
+## 2. Hak akses per peran
+
+| Menu | Super Admin | Admin Direktorat | Admin Jurusan | Admin Tracer | Pimpinan |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Dasbor | ✔ | ✔ | ✔ (jurusannya) | – (langsung ke Tracer) | ✔ |
+| Status ijazah | ✔ | ✔ | lihat, jurusannya | – | lihat |
+| Data master | kelola | kelola | lihat | – | lihat |
+| Verifikasi draft | ✔ | ✔ | ✔ jurusannya | – | – |
+| Impor data | ✔ | ✔ | ✔ | – | – |
+| Cetak ijazah, ubah tahap setelah Tercetak | ✔ | ✔ | – | – | – |
+| Tanda terima | ✔ | ✔ | – | – | – |
+| Perbaikan ijazah | ✔ | ✔ | – | – | – |
+| Sumpah profesi | ✔ | ✔ | – | – | – |
+| Tracer study | ✔ | ✔ | – | ✔ | – |
+| Buku alumni | kelola | kelola | baca | baca | baca |
+| Pengguna | ✔ | – | – | – | – |
+
+Matriks ini diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga gagal bila ada rute `admin.*` baru tanpa auth, 2FA, dan pembatas peran.
+
+## 3. Alur kerja harian
+
+1. **Impor** Excel ijazah dari jurusan (menu Impor). Baca laporan impor: baris ditolak/ditandai harus diperbaiki di Excel lalu diimpor ulang.
+2. **Lulusan** membuka draft (kuota 2 kali), memeriksa, lalu mengirim. Notifikasi tidak dikirim untuk ini.
+3. **Admin jurusan** memverifikasi: setujui atau kembalikan dengan catatan. Saat dikembalikan, lulusan menerima notifikasi email/WA.
+4. **Direktorat** mencetak (hanya yang lolos syarat *Siap cetak*), lalu memajukan tahap: Tercetak → TTD Kajur → TTD Direktur → **Siap diambil**. Pada *Siap diambil*, lulusan otomatis menerima email/WA.
+5. **Penyerahan** lewat menu Tanda Terima, oleh lulusan + TTD petugas, atau massal saat wisuda (wajib unggah daftar terima).
+6. **Perbaikan ijazah**: cari NIM, isi PIN baru dan baris Tertulis/Seharusnya, unduh lembar (PDF/DOCX), majukan tahapnya.
+7. **Tracer**: impor ekspor kuesioner Kemenkes, cek tab *Perlu konfirmasi*, kirim pengingat ke yang belum mengisi, unduh rekap .xlsx.
+8. **Sumpah profesi**: buat acara, pilih prodi/tahun lulus, unduh naskah per agama, berita acara, sertifikat, daftar hadir, kartu QR.
+9. **Buku alumni**: atur sambutan, terbitkan per tahun, unduh PDF cetak.
+
+## 4. Notifikasi (email & WA)
+
+- Dikirim lewat **antrean** (`App\Jobs\KirimNotifikasi`), 3 kali coba. Hasil tercatat di riwayat proses lulusan ("Notifikasi dikirim").
+- Email: atur `MAIL_*` di `.env` (SMTP kampus).
+- WA: isi `PANADA_WA_GATEWAY` (URL kirim gateway bergaya Fonnte/Wablas) dan `PANADA_WA_TOKEN`. Kosong = WA tidak dikirim otomatis; admin tracer masih bisa memakai tombol wa.me.
+- Templat pengingat tracer diubah di menu Tracer → Belum mengisi → Templat pesan.
+
+## 5. Server produksi
+
+### Kebutuhan
+
+PHP 8.3+ (ekstensi gd, intl, zip, mbstring, pdo_mysql, bcmath), MySQL 8 / MariaDB 10.11, Composer, Node 20+ (hanya untuk build), `mysqldump`, nginx/Apache dengan HTTPS.
+
+### Pemasangan
+
+```bash
+git clone https://github.com/Waters7/panada.git && cd panada
+composer install --no-dev --optimize-autoloader
+cp .env.example .env && php artisan key:generate
+# isi .env: APP_ENV=production, APP_DEBUG=false, APP_URL=https://..., DB_*, MAIL_*, PANADA_*
+php artisan migrate --force
+php artisan db:seed --force                 # master prodi, peran, akun petugas (perlu pegawai_aktif.xlsx)
+php artisan storage:link
+npm ci && npm run build
+php artisan optimize
+```
+
+Taruh daftar pegawai di `storage/app/private/import/pegawai_aktif.xlsx` sebelum seeder (jangan di-commit).
+
+`APP_KEY` mengenkripsi NIK, PIN, dan tanggal lahir. **Simpan salinan `.env` di tempat aman.** Bila `APP_KEY` hilang, data terenkripsi tidak bisa dibaca lagi, termasuk dari cadangan.
+
+### Proses latar (wajib)
+
+Cron, satu baris:
+
+```
+* * * * * cd /var/www/panada && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Pekerja antrean (supervisor/systemd), untuk notifikasi, pengingat tracer, dan impor:
+
+```
+php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+```
+
+Setelah setiap pembaruan kode: `php artisan migrate --force && php artisan optimize && php artisan queue:restart`.
+
+### Cadangan harian
+
+- Terjadwal **01.30**: `php artisan panada:cadangan --berkas`. Isinya `panada-YYYYMMDD-HHMMSS.sql.gz` (basis data) dan `panada-berkas-….zip` (TTD, foto, bukti, tanda terima; tanpa folder impor).
+- Lokasi: `storage/app/private/cadangan` (atur `PANADA_CADANGAN_DIR`). Disimpan `PANADA_CADANGAN_HARI` hari (bawaan 14).
+- **Salin ke luar server** (NAS/drive kampus) secara berkala; cadangan di server yang sama tidak menolong bila disk rusak.
+- Pulihkan:
+
+```bash
+gunzip -c panada-20261212-013000.sql.gz | mysql -u root panada
+unzip panada-berkas-20261212-013000.zip -d storage/app/private
+```
+
+Uji pemulihan ke basis data lain sebulan sekali.
+
+### Saat pengumuman (lonjakan login)
+
+- Batas gagal masuk lulusan: 5 kali per NIM (15 menit) dan `PANADA_LOGIN_MAKS_PER_IP` (60) per IP. Batas per IP sengaja longgar karena banyak lulusan memakai IP NAT yang sama.
+- Cek status publik: `PANADA_CEK_STATUS_PER_IP` (300/menit) per IP.
+- Bila di belakang reverse proxy, isi `PANADA_TRUSTED_PROXIES` agar IP asli terbaca. Tanpa itu, semua pengguna terlihat dari satu IP.
+- Uji beban di **server staging** dengan salinan data:
+
+```bash
+php artisan panada:uji-beban https://staging.panada... --pengguna=200 --serentak=25
+```
+
+Alurnya: buka masuk → kirim NIM + tanggal lahir → buka draft → cek status. Hasilnya p50/p95 per langkah. Perintah ini menolak berjalan di `APP_ENV=production` kecuali dengan `--paksa`.
+
+Rekomendasi: `SESSION_DRIVER=database` atau redis, `CACHE_STORE=redis` bila ada, OPcache aktif, PHP-FPM `pm.max_children` ≥ 20.
+
+### PWA
+
+PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya menyimpan aset statis. Halaman, PDF, dan foto (data pribadi) tidak pernah disimpan di cache HP. Saat offline tampil halaman "Tidak ada koneksi".
+
+### Keamanan
+
+- `APP_DEBUG=false` di produksi.
+- Semua halaman berheader `X-Frame-Options`, `nosniff`, `Referrer-Policy`, dan HSTS pada HTTPS. Halaman yang memerlukan login dikirim `Cache-Control: private, no-store`.
+- Berkas asli kampus (SK, Excel ijazah, ekspor tracer, daftar pegawai) hanya di `storage/app/private/import/`, tidak pernah di-commit.
+- Log aktivitas (spatie activitylog) mencatat ganti kata sandi, setel ulang, perubahan tahap, dan reset kuota.
+
+## 6. Seeder
+
+| Seeder | Isi | Kapan |
+|---|---|---|
+| `MasterSeeder` | jurusan, prodi, data master | selalu |
+| `PeranSeeder` | 5 peran | selalu |
+| `PetugasSeeder` | akun petugas asli; NIP dibaca dari `pegawai_aktif.xlsx` | produksi & lokal |
+| `DemoSeeder` | lulusan/akun fiktif @panada.test | hanya `APP_ENV=local` |
+
+`PetugasSeeder` aman dijalankan ulang: akun yang ada hanya diperbarui nama/peran/jurusan, kata sandinya tidak diubah. Untuk menambah petugas, tambahkan baris di `PetugasSeeder::DAFTAR` (pola nama → peran, jurusan) atau buat lewat menu Pengguna.

@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source "../views";
+@source "../../app/Livewire";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Bawaan Flux (halaman Pengaturan akun petugas). */
+@theme {
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: #08867A;
+    --color-accent-content: #08867A;
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: #C5D82D;
+        --color-accent-content: #C5D82D;
+        --color-accent-foreground: #0D3F6E;
+    }
+}
+
+[data-flux-field] { @apply grid gap-2; }
+[data-flux-label] { @apply !mb-0 !leading-tight; }
+
+/* ===================== Tema PANADA (dari kit: stubs/resources/css/app.css) ===================== */
+/* Warna tema yang berubah terang/gelap. Starter kit memakai class .dark di <html>. */
+:root {
+  --paper: #FBF7EE; --cream: #F5EEDC; --card: #FFFFFF; --ink: #0D3F6E; --body: #2E4A63;
+  --muted: #55687A; --line: #E6DFCC; --field: #FBF7EE; --teal-soft: #E3F4F0; --teal-ink: #08665D;
+  --warn-bg: #FDF4DA; --warn-ink: #5C4508; --band: #0D3F6E;
+}
+.dark {
+  --paper: #0B1E30; --cream: #0F2840; --card: #13304A; --ink: #EAF1F7; --body: #C3D3E2;
+  --muted: #9FB3C6; --line: #26496B; --field: #0E2A43; --teal-soft: #0F3B3A; --teal-ink: #7FD3C6;
+  --warn-bg: #3A2E10; --warn-ink: #F2CF73; --band: #0A2A47;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-ink: var(--teal-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-navy-band: var(--band);
+}
+
+@theme {
+  --color-teal: #08867A;
+  --color-teal-bright: #0AA899;
+  --color-navy: #0D3F6E;
+  --color-navy-deep: #0A2A47;
+  --color-lime: #C5D82D;
+  --color-warn-line: #E9B43A;
+
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-head: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-ijazah: "Segoe UI", "Selawik", "Noto Sans", Arial, sans-serif;
+  --font-ijazah-judul: "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html { scroll-padding-top: 80px; }
+  body { @apply bg-paper text-ink font-sans antialiased; font-size: 16px; line-height: 1.55; overflow-x: clip; }
+  :focus-visible { outline: 3px solid var(--color-lime); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* Komponen. Di Tailwind 4, kelas yang dipakai ulang lewat @apply harus berupa @utility. */
+@utility btn { @apply inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl font-head font-bold text-base no-underline transition; }
+@utility btn-primary { @apply btn bg-teal text-white hover:bg-[#066e64] disabled:opacity-50; }
+@utility btn-outline { @apply btn border-[1.5px] border-ink text-ink bg-card hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed; }
+@utility btn-lime { @apply btn bg-lime text-navy hover:bg-[#b3c51f]; }
+@utility btn-sm { @apply min-h-11 px-3.5 text-sm; }
+@utility card { @apply bg-card border border-line rounded-2xl; }
+@utility field { @apply w-full min-h-[50px] px-4 rounded-xl border-[1.5px] border-[#C9BFA6] bg-field text-ink text-base focus:border-teal; }
+@utility lbl { @apply block font-head font-bold text-sm mb-1.5; }
+@utility h2 { @apply font-serif font-bold text-[30px] sm:text-[36px] leading-[1.1]; }
+@utility pill { @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-head font-bold; }
+@utility opt {
+  @apply flex items-center gap-2 min-h-12 px-3 rounded-xl border-[1.5px] border-[#C9BFA6] cursor-pointer text-[15px];
+  &:has(input:checked) { @apply border-teal bg-teal-soft font-bold; }
+}
+@utility opt-bad { &:has(input:checked) { @apply border-warn-line bg-warn-bg; } }
+@utility sig { @apply block w-full h-28 rounded-xl border-[1.5px] border-dashed border-[#C9BFA6] bg-field touch-none cursor-crosshair; }
+@utility err { @apply text-[15px] font-semibold text-warn-ink bg-warn-bg rounded-xl px-4 py-3; }
+
+@layer components {
+  .subnav a { @apply shrink-0 min-h-11 inline-flex items-center px-4 rounded-full border border-line bg-card font-head font-bold text-sm; }
+  .subnav a.on, .subnav a[aria-current="page"] { @apply bg-navy text-white border-navy; }
+}
+
+/* Tambahan PANADA */
+@utility btn-navy { @apply btn bg-navy text-white hover:bg-navy-deep; }
+@utility btn-warn { @apply btn border-[1.5px] border-warn-line bg-warn-bg text-warn-ink; }
+@utility ok { @apply text-[15px] font-semibold text-teal-ink bg-teal-soft rounded-xl px-4 py-3; }
+@utility tbl { @apply w-full text-[15px] border-collapse; & th { @apply text-left font-head font-bold text-[13px] text-muted px-3 py-2 border-b border-line; } & td { @apply px-3 py-2.5 border-b border-line align-top; } }
+
+@layer components {
+  .logo-dark { display: none; }
+  .dark .logo-light { display: none; }
+  .dark .logo-dark { display: inline-block; }
+  [x-cloak] { display: none !important; }
+}
+
+/* Buku alumni: halaman selalu berwarna kertas terang (juga di tema gelap), ukuran teks relatif lebar halaman (cqw). */
+@layer components {
+  .bpage { position: relative; width: 100%; aspect-ratio: 210 / 297; container-type: inline-size; overflow: hidden; background: #FBF6EA; color: var(--color-navy); color-scheme: light; }
+  .bpage-sampul { background: var(--color-navy); color: #F5EEDC; }
+  .bkartu { background: #FFFFFF; border: 0.25cqw solid #E6DFCC; }
+  .bsiluet { background: #DCEEEA; }
+  .bteks { color: #2E4A63; }
+  .bredup { color: #55687A; }
+  .bgaris { background: var(--color-teal-bright); }
+}

@@ -1,0 +1,100 @@
+<?php
+
+use App\Http\Controllers\Admin\BerkasController;
+use App\Http\Controllers\Admin\PerbaikanController;
+use App\Http\Controllers\Admin\SumpahController;
+use App\Http\Controllers\Admin\TandaTerimaController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\BukuAlumniController;
+use App\Http\Controllers\GantiSandiController;
+use App\Http\Controllers\Lulusan\AuthController;
+use App\Http\Controllers\Lulusan\DraftController;
+use App\Livewire\Admin;
+use Illuminate\Support\Facades\Route;
+
+// ---------------- Publik ----------------
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::get('/cek-status', [BerandaController::class, 'cekStatus'])->middleware('throttle:cek-status')->name('cek-status');
+
+// ---------------- Lulusan (guard "lulusan") ----------------
+Route::middleware('guest:lulusan')->group(function () {
+    Route::get('/masuk-lulusan', [AuthController::class, 'form'])->name('lulusan.masuk');
+    Route::post('/masuk-lulusan', [AuthController::class, 'masuk'])->name('lulusan.masuk.kirim');
+});
+
+Route::middleware('auth:lulusan')->prefix('lulusan')->name('lulusan.')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'keluar'])->name('keluar');
+    Route::get('/draft', [DraftController::class, 'show'])->name('draft');
+    Route::post('/draft/buka', [DraftController::class, 'buka'])->middleware('throttle:10,1')->name('buka');
+    Route::get('/draft/gambar.png', [DraftController::class, 'gambar'])->middleware('throttle:30,1')->name('draft.gambar');
+    Route::post('/verifikasi', [DraftController::class, 'kirim'])->name('kirim');
+    Route::get('/lembar-verifikasi.pdf', [DraftController::class, 'lembar'])->name('lembar');
+    Route::get('/foto', [DraftController::class, 'foto'])->name('foto');
+    Route::get('/tanda-terima.pdf', [DraftController::class, 'tandaTerima'])->name('tanda-terima');
+    Route::post('/kontak', [DraftController::class, 'kontak'])->middleware('throttle:10,1')->name('kontak');
+});
+
+// ---------------- Buku alumni (lulusan atau petugas yang sudah masuk) ----------------
+Route::middleware(['auth:web,lulusan', 'wajibGantiSandi', 'wajib2fa'])->prefix('buku-alumni')->name('buku.')->group(function () {
+    Route::get('/', [BukuAlumniController::class, 'rak'])->name('rak');
+    Route::get('/{tahun}', [BukuAlumniController::class, 'baca'])->whereNumber('tahun')->name('baca');
+    Route::get('/{tahun}/cetak.pdf', [BukuAlumniController::class, 'pdf'])->whereNumber('tahun')->middleware('throttle:6,1')->name('pdf');
+    Route::get('/foto/{lulusan}', [BukuAlumniController::class, 'foto'])->name('foto');
+    Route::post('/{tahun}/pengaturan', [BukuAlumniController::class, 'simpan'])->whereNumber('tahun')->name('simpan');
+});
+Route::post('/lulusan/privasi-buku', [BukuAlumniController::class, 'privasi'])->middleware('auth:lulusan')->name('lulusan.privasi');
+
+// ---------------- Petugas ----------------
+Route::middleware('auth')->group(function () {
+    Route::get('/petugas/ganti-sandi', [GantiSandiController::class, 'form'])->name('petugas.ganti-sandi');
+    Route::post('/petugas/ganti-sandi', [GantiSandiController::class, 'simpan'])->middleware('throttle:6,1')->name('petugas.ganti-sandi.simpan');
+});
+
+$petugas = ['auth', 'verified', 'wajibGantiSandi', 'wajib2fa', 'role:super_admin|admin_direktorat|admin_jurusan|admin_tracer|pimpinan'];
+
+Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () {
+    Route::livewire('/', Admin\Dasbor::class)->name('dasbor');
+    Route::livewire('/status-ijazah', Admin\StatusIjazah::class)->middleware('role:super_admin|admin_direktorat|admin_jurusan|pimpinan')->name('status');
+    Route::livewire('/master', Admin\DataMaster::class)->middleware('role:super_admin|admin_direktorat|admin_jurusan|pimpinan')->name('master');
+
+    Route::middleware('role:super_admin|admin_direktorat|admin_jurusan')->group(function () {
+        Route::livewire('/verifikasi', Admin\Verifikasi::class)->name('verifikasi');
+        Route::livewire('/lulusan/{lulusan}', Admin\LulusanDetail::class)->name('lulusan');
+        Route::livewire('/impor', Admin\Impor::class)->name('impor');
+        Route::get('/impor/{impor}/bermasalah.xlsx', [BerkasController::class, 'barisBermasalah'])->name('impor.unduh');
+        Route::get('/berkas/lulusan/{lulusan}/{jenis}/{kunci?}', [BerkasController::class, 'lulusan'])->name('berkas');
+        Route::get('/lulusan/{lulusan}/lembar-verifikasi.pdf', [BerkasController::class, 'lembar'])->name('lembar');
+    });
+
+    // Cetak ijazah: hanya super_admin & admin_direktorat (aturan 6).
+    Route::middleware('role:super_admin|admin_direktorat')->group(function () {
+        Route::post('/cetak/lulusan/{lulusan}', [BerkasController::class, 'cetakSatuan'])->name('cetak.satuan');
+        Route::post('/cetak/prodi', [BerkasController::class, 'cetakProdi'])->name('cetak.prodi');
+        Route::get('/cetak/halaman-uji.pdf', [BerkasController::class, 'halamanUji'])->name('cetak.uji');
+
+        // Tanda terima → tahap Diterima (aturan 5 & 7).
+        Route::get('/tanda-terima', [TandaTerimaController::class, 'form'])->name('tanda-terima');
+        Route::post('/tanda-terima/{lulusan}', [TandaTerimaController::class, 'simpan'])->name('tanda-terima.simpan');
+        Route::get('/tanda-terima/{tandaTerima}/pdf', [TandaTerimaController::class, 'pdf'])->name('tanda-terima.pdf');
+        Route::get('/tanda-terima/{tandaTerima}/berkas/{jenis}', [TandaTerimaController::class, 'berkas'])->name('tanda-terima.berkas');
+
+        // Sumpah profesi (SPEC Modul 4, kerangka).
+        Route::livewire('/sumpah', Admin\Sumpah::class)->name('sumpah');
+        Route::get('/sumpah/{acara}/dokumen/{jenis}', [SumpahController::class, 'dokumen'])->name('sumpah.dokumen');
+        Route::get('/sumpah/hadir/{peserta}', [SumpahController::class, 'hadir'])->middleware('signed')->name('sumpah.hadir');
+
+        // Perbaikan ijazah (SPEC Modul 7).
+        Route::livewire('/perbaikan', Admin\Perbaikan::class)->name('perbaikan');
+        Route::get('/perbaikan/{perbaikan}/lembar.{format}', [PerbaikanController::class, 'lembar'])->whereIn('format', ['pdf', 'docx'])->name('perbaikan.lembar');
+    });
+
+    // Tracer study (aturan 6: admin_tracer hanya modul ini).
+    Route::livewire('/tracer', Admin\Tracer::class)->middleware('role:super_admin|admin_direktorat|admin_tracer')->name('tracer');
+
+    Route::livewire('/pengguna', Admin\Pengguna::class)->middleware('role:super_admin')->name('pengguna');
+});
+
+// Hasil pindai QR lembar verifikasi → profil lulusan (petugas).
+Route::get('/v/{kode}', [BerkasController::class, 'kode'])->middleware($petugas)->name('admin.kode');
+
+require __DIR__.'/settings.php';

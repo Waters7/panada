@@ -1,0 +1,57 @@
+<div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div class="flex flex-wrap items-end gap-4">
+        <div class="flex-1 min-w-[220px]">
+            <h1 class="h2">Verifikasi draft ijazah</h1>
+            <p class="text-body mt-1">Pindai QR lembar verifikasi dengan kamera HP, atau ketik kode / cari NIM.</p>
+        </div>
+        <form wire:submit="bukaKode" class="flex flex-wrap gap-2 items-end">
+            <div>
+                <label for="kode" class="lbl text-[13px]">Kode verifikasi</label>
+                <input id="kode" wire:model="kode" class="field min-h-[44px] w-[180px] uppercase" placeholder="PND-XXXXXX" autocomplete="off">
+            </div>
+            <button class="btn-navy btn-sm">Buka</button>
+        </form>
+    </div>
+    @error('kode') <p class="err">{{ $message }}</p> @enderror
+
+    <nav class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Status verifikasi">
+        @foreach ($tab as $k => $label)
+            <a href="#" wire:click.prevent="$set('status', '{{ $k }}')" @if ($status === $k) aria-current="page" @endif>{{ $label }} · {{ $jumlah[$k] }}</a>
+        @endforeach
+    </nav>
+
+    <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex-[1_1_220px]">
+            <label for="cari" class="lbl text-[13px]">Cari nama atau NIM</label>
+            <input id="cari" wire:model.live.debounce.400ms="cari" class="field min-h-[44px]">
+        </div>
+        <div>
+            <label for="prodi" class="lbl text-[13px]">Program studi</label>
+            <select id="prodi" wire:model.live="prodi" class="field min-h-[44px] w-auto pr-8">
+                <option value="">Semua</option>
+                @foreach ($semuaProdi as $p) <option value="{{ $p->id }}">{{ $p->nama_singkat }}</option> @endforeach
+            </select>
+        </div>
+    </div>
+
+    <div class="space-y-2.5">
+        @forelse ($daftar as $l)
+            <a href="{{ route('admin.lulusan', $l) }}" wire:navigate @class(['card p-4 flex flex-wrap items-center gap-3 hover:border-teal', 'border-warn-line bg-warn-bg' => $l->masalah_terbuka])>
+                <div class="flex-[1_1_240px]">
+                    <p class="font-head font-bold">{{ $l->nama }}</p>
+                    <p class="text-[14px] text-muted">{{ $l->nim }} · {{ $l->prodi->nama_singkat }}</p>
+                </div>
+                <span class="pill bg-cream text-ink">{{ $l->tahap->label() }}</span>
+                @if ($l->verifikasiTerakhir && ! $l->verifikasiTerakhir->semuaSesuai())
+                    <span class="pill bg-warn-bg text-warn-ink">Ada koreksi</span>
+                @endif
+                @if ($l->masalah_terbuka)
+                    <span class="pill bg-warn-bg text-warn-ink border border-warn-line">Bermasalah</span>
+                @endif
+            </a>
+        @empty
+            <p class="card p-5 text-muted">Tidak ada lulusan di daftar ini.</p>
+        @endforelse
+    </div>
+    {{ $daftar->links() }}
+</div>
