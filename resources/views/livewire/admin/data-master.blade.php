@@ -14,8 +14,11 @@
     @if ($tab === 'gelombang')
         @if ($boleh)
             <form wire:submit="simpanGel" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <h2 class="sm:col-span-2 lg:col-span-4 font-head font-bold text-[18px]">{{ $gelId ? 'Ubah gelombang' : 'Gelombang baru' }}</h2>
-                <div><label class="lbl" for="gNama">Nama</label><input id="gNama" wire:model="gel.nama" class="field" placeholder="Tahap II">@error('gel.nama')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <h2 class="font-head font-bold text-[18px]">{{ $gelId ? 'Ubah gelombang' : 'Gelombang baru' }}</h2>
+                    <p class="text-[14px] text-muted">Sebelum draft ijazah dibuka: pilih gelombang (wisuda bisa dua kali setahun), isi tanggal ijazah sesuai pelaksanaan, lalu centang "Buka draft". Tanggal ijazah tercetak di draft dan ijazah.</p>
+                </div>
+                <div><label class="lbl" for="gNama">Gelombang</label><input id="gNama" wire:model="gel.nama" class="field" list="daftarTahap" placeholder="Tahap I / Tahap II"><datalist id="daftarTahap"><option value="Tahap I"><option value="Tahap II"><option value="Tahap III"></datalist>@error('gel.nama')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                 <div><label class="lbl" for="gTa">Tahun akademik</label><input id="gTa" wire:model="gel.tahun_akademik" class="field" placeholder="2025/2026">@error('gel.tahun_akademik')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                 <div class="lg:col-span-2"><label class="lbl" for="gSk">Nomor SK</label><input id="gSk" wire:model="gel.nomor_sk" class="field" placeholder="HK.02.03/F.XXX/3751/2026"></div>
                 <div><label class="lbl" for="gTsk">Tanggal SK</label><input id="gTsk" type="date" wire:model="gel.tanggal_sk" class="field"></div>
@@ -23,12 +26,17 @@
                 <div><label class="lbl" for="gTi">Tanggal ijazah</label><input id="gTi" type="date" wire:model="gel.tanggal_ijazah" class="field">@error('gel.tanggal_ijazah')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                 <div><label class="lbl" for="gTw">Tanggal wisuda</label><input id="gTw" type="date" wire:model="gel.tanggal_wisuda" class="field"></div>
                 <div><label class="lbl" for="gBv">Batas verifikasi draft</label><input id="gBv" type="date" wire:model="gel.batas_verifikasi" class="field"></div>
+                <label class="sm:col-span-2 lg:col-span-4 flex gap-3 items-start rounded-xl border border-line p-3 min-h-[44px]">
+                    <input type="checkbox" wire:model="gel.draft_dibuka" class="w-5 h-5 mt-0.5 accent-teal shrink-0">
+                    <span><span class="font-semibold">Buka draft ijazah untuk lulusan gelombang ini</span><br><span class="text-[14px] text-muted">Selama belum dicentang, lulusan melihat "Draft ijazah belum dibuka" dan kesempatan membuka draft tidak terpakai.</span></span>
+                </label>
+                @error('gel.tanggal_ijazah')<p class="err sm:col-span-2 lg:col-span-4">{{ $message }}</p>@enderror
                 <div class="sm:col-span-2 lg:col-span-3 flex items-end gap-2.5"><button class="btn-primary btn-sm">Simpan</button>@if ($gelId)<button type="button" wire:click="kosongkanGel" class="btn-outline btn-sm">Batal</button>@endif</div>
             </form>
         @endif
         <div class="card p-5 overflow-x-auto">
             <table class="tbl min-w-[720px]">
-                <thead><tr><th>Gelombang</th><th>Nomor SK</th><th>Lulus</th><th>Ijazah</th><th>Wisuda</th><th class="text-right">Lulusan</th><th></th></tr></thead>
+                <thead><tr><th>Gelombang</th><th>Nomor SK</th><th>Lulus</th><th>Ijazah</th><th>Wisuda</th><th>Draft</th><th class="text-right">Lulusan</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($gelombang as $g)
                     <tr>
@@ -37,6 +45,7 @@
                         <td>{{ Tanggal::indo($g->tanggal_lulus) }}</td>
                         <td>{{ Tanggal::indo($g->tanggal_ijazah) ?: '—' }}</td>
                         <td>{{ Tanggal::indo($g->tanggal_wisuda) ?: '—' }}</td>
+                        <td>@if ($g->draftSiap())<span class="pill bg-teal-soft text-teal-ink">Dibuka</span>@elseif (! $g->tanggal_ijazah)<span class="pill bg-warn-bg text-warn-ink">Isi tanggal ijazah</span>@else<span class="pill bg-cream">Ditutup</span>@endif</td>
                         <td class="text-right">{{ $g->lulusan_count }}</td>
                         <td>@if ($boleh)<button wire:click="ubahGel({{ $g->id }})" class="underline text-[14px] min-h-[44px]">Ubah</button>@endif</td>
                     </tr>

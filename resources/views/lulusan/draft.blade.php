@@ -249,6 +249,11 @@
         </form>
 
     {{-- ======================= GERBANG / HABIS ======================= --}}
+    @elseif (! $draftSiap)
+        <div class="card p-6 space-y-2">
+            <h2 class="font-head font-bold text-[20px]">Draft ijazah belum dibuka</h2>
+            <p class="text-body">Bagian akademik sedang menetapkan tanggal ijazah untuk {{ $l->gelombang->nama }} tahun akademik {{ $l->gelombang->tahun_akademik }}. Anda akan dapat membuka draft setelah diumumkan. Kesempatan membuka draft ({{ $l->kuota_draft }} kali) belum terpakai.</p>
+        </div>
     @elseif ($sisa > 0)
         <form method="POST" action="{{ route('lulusan.buka') }}" class="card p-6 space-y-4" x-data="{ siap: false }">
             @csrf

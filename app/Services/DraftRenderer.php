@@ -33,12 +33,9 @@ class DraftRenderer
         imagealphablending($im, true);
         imagesavealpha($im, false);
 
-        // Blanko krem (#FAF0E6) + unsur pracetak tipis (hanya pada draft).
-        imagefill($im, 0, 0, imagecolorallocate($im, 0xFA, 0xF0, 0xE6));
-        $bingkai = imagecolorallocate($im, 0xC9, 0xB9, 0x8E);
+        // Kertas putih polos tanpa bingkai; hanya isi ijazah + watermark.
+        imagefill($im, 0, 0, imagecolorallocate($im, 0xFF, 0xFF, 0xFF));
         imagesetthickness($im, 2);
-        imagerectangle($im, 10 * self::S, 10 * self::S, $w - 10 * self::S, $h - 10 * self::S, $bingkai);
-        imagerectangle($im, 12 * self::S, 12 * self::S, $w - 12 * self::S, $h - 12 * self::S, $bingkai);
         $this->tempelLogo($im);
 
         $hitam = imagecolorallocate($im, 0x11, 0x11, 0x11);

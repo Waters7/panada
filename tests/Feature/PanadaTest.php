@@ -218,3 +218,24 @@ it('admin mengubah dan mengganti ketua jurusan; pejabat lama otomatis diakhiri',
         ->and(Penandatangan::aktif('kajur', $gizi, new DateTime('2027-01-20'))->id)->toBe($lama->id)
         ->and(Penandatangan::aktif('kajur', $gizi, new DateTime('2027-03-05'))->nama_gelar)->toBe('Kajur Baru Fiktif, M.Gz.');
 });
+
+it('draft baru bisa dibuka setelah admin menetapkan tanggal ijazah dan membuka draft gelombang', function () {
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();
+    $g = $l->gelombang;
+    $g->update(['draft_dibuka' => false]);
+
+    $this->actingAs($l, 'lulusan')->get(route('lulusan.draft'))->assertOk()->assertSee('Draft ijazah belum dibuka');
+    $this->post(route('lulusan.buka'), ['siap' => '1'])->assertSessionHasErrors('siap');
+    expect($l->tampilanDraft()->count())->toBe(0);
+
+    $this->actingAs(petugas('super_admin'), 'web');
+    $c = Livewire\Livewire::test(DataMaster::class)->call('ubahGel', $g->id)
+        ->set('gel.tanggal_ijazah', null)->set('gel.draft_dibuka', true)->call('simpanGel')
+        ->assertHasErrors(['gel.tanggal_ijazah' => 'required_if']);
+    $c->set('gel.tanggal_ijazah', '2026-12-17')->call('simpanGel')->assertHasNoErrors();
+    expect($g->fresh()->draftSiap())->toBeTrue()->and($g->fresh()->tanggal_ijazah->toDateString())->toBe('2026-12-17');
+
+    $this->actingAs($l->fresh(), 'lulusan')->post(route('lulusan.buka'), ['siap' => '1'])->assertSessionHasNoErrors();
+    expect($l->tampilanDraft()->count())->toBe(1);
+});

@@ -13,8 +13,14 @@ class GelombangYudisium extends Model
 
     protected $casts = [
         'tanggal_sk' => 'date', 'tanggal_lulus' => 'date', 'tanggal_ijazah' => 'date',
-        'tanggal_wisuda' => 'date', 'batas_verifikasi' => 'date',
+        'tanggal_wisuda' => 'date', 'batas_verifikasi' => 'date', 'draft_dibuka' => 'boolean',
     ];
+
+    /** Draft boleh dibuka lulusan: admin sudah membuka dan tanggal ijazah sudah ditetapkan. */
+    public function draftSiap(): bool
+    {
+        return $this->draft_dibuka && $this->tanggal_ijazah !== null;
+    }
 
     public function lulusan(): HasMany
     {

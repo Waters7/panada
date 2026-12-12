@@ -65,6 +65,7 @@ class DraftController extends Controller
         return view('lulusan.draft', [
             'l' => $l,
             'sisa' => $this->kuota->sisa($l),
+            'draftSiap' => $l->gelombang->draftSiap(),
             'dipakai' => $l->tampilanDraft()->count(),
             'terkirim' => $terkirim,
             'aktif' => $aktif,
@@ -110,6 +111,9 @@ class DraftController extends Controller
 
         if ($l->tahap->minimal(TahapIjazah::DikirimLulusan)) {
             return redirect()->route('lulusan.draft');
+        }
+        if (! $l->gelombang->draftSiap()) {
+            return redirect()->route('lulusan.draft')->withErrors(['siap' => 'Draft ijazah gelombang Anda belum dibuka.']);
         }
 
         $token = $request->session()->get('draft_token') ?? Str::random(48);

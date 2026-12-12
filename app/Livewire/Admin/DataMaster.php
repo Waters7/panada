@@ -53,7 +53,7 @@ class DataMaster extends KomponenPetugas
     public function kosongkanGel(): void
     {
         $this->gelId = null;
-        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null];
+        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null, 'draft_dibuka' => false];
     }
 
     public function ubahGel(int $id): void
@@ -72,16 +72,24 @@ class DataMaster extends KomponenPetugas
             'gel.nomor_sk' => 'nullable|string|max:100',
             'gel.tanggal_sk' => 'nullable|date',
             'gel.tanggal_lulus' => 'required|date',
-            'gel.tanggal_ijazah' => 'nullable|date|after_or_equal:gel.tanggal_lulus',
+            'gel.tanggal_ijazah' => 'nullable|required_if:gel.draft_dibuka,true|date|after_or_equal:gel.tanggal_lulus',
             'gel.tanggal_wisuda' => 'nullable|date',
             'gel.batas_verifikasi' => 'nullable|date',
+            'gel.draft_dibuka' => 'boolean',
         ], [
+            'gel.tanggal_ijazah.required_if' => 'Isi tanggal ijazah sebelum membuka draft untuk lulusan.',
             'gel.tahun_akademik.regex' => 'Format tahun akademik 2025/2026.',
             'gel.tanggal_lulus.required' => 'Tanggal lulus (tanggal yudisium) wajib diisi.',
             'gel.tanggal_ijazah.after_or_equal' => 'Tanggal ijazah tidak boleh sebelum tanggal lulus.',
         ])['gel'];
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
-        GelombangYudisium::updateOrCreate(['id' => $this->gelId], $data);
+        $data['draft_dibuka'] = (bool) ($data['draft_dibuka'] ?? false);
+        $g = GelombangYudisium::updateOrCreate(['id' => $this->gelId], $data);
+        if ($g->wasChanged(['tanggal_ijazah', 'draft_dibuka']) || $g->wasRecentlyCreated) {
+            activity()->causedBy($this->petugas())->performedOn($g)
+                ->withProperties(['tanggal_ijazah' => $g->tanggal_ijazah?->toDateString(), 'draft_dibuka' => $g->draft_dibuka])
+                ->log('Pengaturan draft gelombang');
+        }
         $this->kosongkanGel();
         session()->flash('pesan', 'Gelombang disimpan.');
     }
