@@ -42,6 +42,13 @@
                     <p class="text-[14px] text-muted">{{ $l->nim }} · {{ $l->prodi->nama_singkat }}</p>
                 </div>
                 <span class="pill bg-cream text-ink">{{ $l->tahap->label() }}</span>
+                @if ($l->tahap === \App\Enums\TahapIjazah::DikirimLulusan && $l->verifikasiTerakhir)
+                    @if ($l->verifikasiTerakhir->lembar_diterima_at)
+                        <span class="pill bg-teal-soft text-teal-ink">Lembar cetak diterima</span>
+                    @else
+                        <span class="pill bg-warn-bg text-warn-ink">Lembar cetak belum diserahkan</span>
+                    @endif
+                @endif
                 @if ($l->verifikasiTerakhir && ! $l->verifikasiTerakhir->semuaSesuai())
                     <span class="pill bg-warn-bg text-warn-ink">Ada koreksi</span>
                 @endif

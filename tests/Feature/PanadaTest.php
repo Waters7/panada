@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TahapIjazah;
+use App\Livewire\Admin\LulusanDetail;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Services\YudisiumImporter;
@@ -111,6 +112,23 @@ it('menjalankan alur lulusan: masuk, buka draft, kirim verifikasi', function () 
     expect($l->verifikasiTerakhir->kode_verifikasi)->toStartWith('PND-');
 
     $this->get(route('lulusan.lembar'))->assertOk()->assertHeader('content-type', 'application/pdf');
+    $this->get(route('lulusan.draft'))->assertSee('Wajib: cetak lembar ini dan serahkan ke admin Jurusan');
+
+    // Admin jurusan lain tidak bisa membuka; admin jurusan sendiri wajib menerima lembar cetak dulu.
+    $lain = petugas('admin_jurusan', 'Farmasi');
+    $this->actingAs($lain, 'web')->get(route('admin.lulusan', $l))->assertForbidden();
+
+    $admin = petugas('admin_jurusan', $l->prodi->jurusan->nama);
+    $this->actingAs($admin, 'web');
+    Livewire\Livewire::test(LulusanDetail::class, ['lulusan' => $l])
+        ->assertSee('Lembar verifikasi cetak belum diterima')
+        ->call('setujui')->assertHasErrors('catatanKeputusan')
+        ->call('terimaLembar')
+        ->call('setujui')->assertHasNoErrors();
+
+    expect($l->fresh()->tahap)->toBe(TahapIjazah::DisetujuiJurusan)
+        ->and($l->verifikasiTerakhir->fresh()->lembar_diterima_oleh)->toBe($admin->id)
+        ->and($l->riwayat()->where('kejadian', 'Lembar verifikasi cetak diterima jurusan')->exists())->toBeTrue();
 });
 
 it('mengunci draft setelah kuota habis', function () {

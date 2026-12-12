@@ -1,4 +1,14 @@
 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+    @php
+        $jam = (int) now()->format('G');
+    @endphp
+    <div class="card overflow-hidden flex flex-wrap items-center gap-4 p-4 sm:p-5">
+        <div class="flex-[1_1_260px]">
+            <p class="font-serif font-bold text-[22px] sm:text-[26px] leading-tight">Selamat {{ $jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : ($jam < 19 ? 'sore' : 'malam')) }}, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(',')->words(2, '') }}</p>
+            <p class="text-body text-[15px] mt-1">{{ now()->translatedFormat('l, j F Y') }} · tekan <kbd class="text-[12px] border border-line rounded-md px-1.5">Ctrl K</kbd> untuk mencari lulusan atau menu.</p>
+        </div>
+        <span class="bg-white rounded-xl px-3 py-2 shrink-0"><img src="{{ asset('img/slogan-bbb.png') }}" alt="Bergerak, Inovatif, Berdampak – Menuju Keunggulan Asia Pasifik 2039" class="h-14 sm:h-16 w-auto"></span>
+    </div>
     <div class="flex flex-wrap items-end gap-3">
         <div class="flex-1 min-w-[220px]">
             <p class="text-[14px] text-muted">{{ auth()->user()->namaPeran() }}{{ auth()->user()->jurusan ? ' · Jurusan '.auth()->user()->jurusan->nama : '' }}</p>

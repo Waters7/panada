@@ -2,6 +2,8 @@
 @php
     $staf = auth('web')->user();
     $lulusan = auth('lulusan')->user();
+    // Menu samping kiri untuk petugas di halaman kerja petugas (dan buku alumni).
+    $samping = $staf && ($petugas || request()->routeIs('buku.*'));
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -22,6 +24,7 @@
             const t = localStorage.getItem('panada-tema');
             const gelap = t ? t === 'gelap' : matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.classList.toggle('dark', gelap);
+            document.documentElement.classList.toggle('sb-ciut', localStorage.getItem('panada-sb') === 'ciut');
         })();
     </script>
     @livewireStyles
@@ -41,9 +44,7 @@
             <a href="{{ route('beranda') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Beranda</a>
             <a href="{{ route('cek-status') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Cek Status</a>
             @if ($staf)
-                <a href="{{ route('buku.rak') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Buku Alumni</a>
-                <a href="{{ route('admin.dasbor') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Petugas</a>
-                <a href="{{ route('profile.edit') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Akun</a>
+                <a href="{{ route('admin.dasbor') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Ruang Petugas</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-outline btn-sm ml-2">Keluar</button></form>
             @elseif ($lulusan)
                 <a href="{{ route('lulusan.draft') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Draft Ijazah</a>
@@ -69,9 +70,10 @@
         <a href="{{ route('cek-status') }}" class="block py-3 border-b border-line">Cek Status Ijazah</a>
         @if ($staf)
             <p class="pt-3 pb-1 text-[13px] text-muted">Petugas · {{ $staf->name }}</p>
+            <button type="button" x-on:click="buka = false; $dispatch('buka-cari')" class="w-full min-h-[48px] flex items-center gap-2 px-3 my-1 rounded-xl border border-line bg-field text-muted font-sans font-normal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Cari menu atau lulusan…
+            </button>
             @include('partials.menu-petugas', ['gaya' => 'daftar'])
-            <a href="{{ route('buku.rak') }}" class="block py-3 border-b border-line">Buku Alumni</a>
-            <a href="{{ route('profile.edit') }}" class="block py-3 border-b border-line">Akun &amp; 2FA</a>
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
         @elseif ($lulusan)
             <a href="{{ route('lulusan.draft') }}" class="block py-3 border-b border-line">Draft Ijazah</a>
@@ -85,12 +87,12 @@
     </div>
 </header>
 
-<main id="isi" class="flex-1">
-    @if ($petugas && $staf)
-        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 pt-5">
-            @include('partials.menu-petugas', ['gaya' => 'pil'])
-        </div>
-    @endif
+<div class="flex-1 flex">
+@if ($samping)
+    @include('partials.sidebar-petugas')
+    @include('partials.palet-cari')
+@endif
+<main id="isi" class="flex-1 min-w-0">
 
     @if (session('pesan'))
         <div class="max-w-[1240px] mx-auto px-4 sm:px-6 pt-5"><p class="ok" role="status">{{ session('pesan') }}</p></div>
@@ -101,6 +103,7 @@
 
     {{ $slot }}
 </main>
+</div>
 
 <div class="bg-white border-t border-line">
     <div class="max-w-[1240px] mx-auto px-4 py-4 flex justify-center">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BerkasController;
+use App\Http\Controllers\Admin\CariCepatController;
 use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\SumpahController;
 use App\Http\Controllers\Admin\TandaTerimaController;
@@ -54,6 +55,7 @@ $petugas = ['auth', 'verified', 'wajibGantiSandi', 'wajib2fa', 'role:super_admin
 
 Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () {
     Route::livewire('/', Admin\Dasbor::class)->name('dasbor');
+    Route::get('/cari-cepat', CariCepatController::class)->middleware('throttle:60,1')->name('cari');
     Route::livewire('/status-ijazah', Admin\StatusIjazah::class)->middleware('role:super_admin|admin_direktorat|admin_jurusan|pimpinan')->name('status');
     Route::livewire('/master', Admin\DataMaster::class)->middleware('role:super_admin|admin_direktorat|admin_jurusan|pimpinan')->name('master');
 

@@ -75,3 +75,18 @@ it('memastikan setiap rute admin dilindungi auth, 2FA, dan peran', function () {
 
     expect($tanpa)->toBe([]);
 });
+
+it('menampilkan menu samping sesuai peran dan cari cepat dibatasi jurusan', function () {
+    imporContoh();
+    $tracer = petugas('admin_tracer');
+    $this->actingAs($tracer)->get(route('admin.tracer'))->assertOk()
+        ->assertSee('Tracer Study')->assertSee('Buku Alumni')->assertDontSee('Verifikasi Draft')->assertDontSee('Impor Yudisium');
+    $this->getJson(route('admin.cari', ['q' => '711']))->assertOk()->assertExactJson([]);
+
+    $l = Lulusan::with('prodi.jurusan')->first();
+    $jur = petugas('admin_jurusan', $l->prodi->jurusan->nama);
+    $this->actingAs($jur)->getJson(route('admin.cari', ['q' => $l->nim]))->assertOk()->assertJsonFragment(['judul' => $l->nama]);
+
+    $lain = petugas('admin_jurusan', $l->prodi->jurusan->nama === 'Farmasi' ? 'Gizi' : 'Farmasi');
+    $this->actingAs($lain)->getJson(route('admin.cari', ['q' => $l->nim]))->assertOk()->assertExactJson([]);
+});

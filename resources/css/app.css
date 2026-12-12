@@ -8,6 +8,8 @@
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Menu samping petugas diciutkan (kelas sb-ciut di <html>, diingat di localStorage). */
+@custom-variant ciut (&:where(.sb-ciut, .sb-ciut *));
 
 /* Bawaan Flux (halaman Pengaturan akun petugas). */
 @theme {

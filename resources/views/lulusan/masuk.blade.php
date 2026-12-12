@@ -1,6 +1,6 @@
 <x-layouts::panada title="Masuk Lulusan">
     <section class="min-h-[calc(100vh-64px)] bg-cream grid md:grid-cols-2">
-        <div class="hidden md:flex items-center justify-center p-10"><img src="{{ asset('img/panada-lencana.svg') }}" alt="" class="w-full max-w-[420px]"></div>
+        <div class="hidden md:flex flex-col items-center justify-center gap-8 p-10"><img src="{{ asset('img/panada-lencana.svg') }}" alt="" class="w-full max-w-[380px]"><span class="bg-white rounded-2xl px-4 py-3"><img src="{{ asset('img/slogan-bbb.png') }}" alt="Bergerak, Inovatif, Berdampak – Menuju Keunggulan Asia Pasifik 2039" class="w-full max-w-[360px] h-auto"></span></div>
         <div class="flex items-start md:items-center justify-center p-4 sm:p-8">
             <form method="POST" action="{{ route('lulusan.masuk.kirim') }}" class="card w-full max-w-[440px] p-6 sm:p-8 space-y-5" novalidate>
                 @csrf
@@ -28,5 +28,6 @@
                 @endif
             </form>
         </div>
+        <div class="md:hidden flex justify-center px-4 pb-8"><span class="bg-white rounded-2xl px-4 py-3"><img src="{{ asset('img/slogan-bbb.png') }}" alt="Bergerak, Inovatif, Berdampak – Menuju Keunggulan Asia Pasifik 2039" class="w-full max-w-[300px] h-auto"></span></div>
     </section>
 </x-layouts::panada>

@@ -55,11 +55,20 @@
 
                 @if ($l->tahap === TahapIjazah::DikirimLulusan)
                     <div class="border-t border-line pt-4 space-y-3">
+                        @if ($v?->lembar_diterima_at)
+                            <p class="ok">✓ Lembar verifikasi cetak diterima {{ Tanggal::indo($v->lembar_diterima_at) }} {{ $v->lembar_diterima_at->format('H.i') }} oleh {{ $v->penerimaLembar?->name }}.</p>
+                        @else
+                            <div class="rounded-xl bg-warn-bg text-warn-ink px-4 py-3 space-y-2">
+                                <p class="font-semibold">Lembar verifikasi cetak belum diterima.</p>
+                                <p class="text-[14px]">Lulusan wajib mencetak lembar verifikasi (kode <strong>{{ $v?->kode_verifikasi }}</strong>) dan menyerahkannya ke admin jurusan. Cocokkan kode/QR di lembar dengan data ini, lalu tandai.</p>
+                                <button wire:click="terimaLembar" wire:confirm="Lembar cetak dengan kode {{ $v?->kode_verifikasi }} sudah Anda terima dan cocok?" class="btn-primary btn-sm">Tandai lembar cetak sudah diterima</button>
+                            </div>
+                        @endif
                         <label for="catatanKeputusan" class="lbl">Catatan (wajib bila dikembalikan)</label>
                         <textarea id="catatanKeputusan" wire:model="catatanKeputusan" rows="2" class="field py-3"></textarea>
                         @error('catatanKeputusan') <p class="err">{{ $message }}</p> @enderror
                         <div class="flex flex-wrap gap-2.5">
-                            <button wire:click="setujui" wire:confirm="Setujui verifikasi {{ $l->nama }}?" class="btn-primary">Setujui</button>
+                            <button wire:click="setujui" wire:confirm="Setujui verifikasi {{ $l->nama }}?" class="btn-primary" @disabled(! $v?->lembar_diterima_at) title="{{ $v?->lembar_diterima_at ? '' : 'Tandai lembar cetak diterima dulu' }}">Setujui</button>
                             <button wire:click="kembalikan" class="btn-warn">Kembalikan untuk perbaikan</button>
                         </div>
                         @if ($v && ! $v->semuaSesuai())

@@ -51,6 +51,18 @@
         <div class="card p-6 space-y-4">
             <p class="pill bg-teal-soft text-teal-ink">{{ $l->tahap->label() }}</p>
             <h2 class="font-serif font-bold text-[28px]">Lembar verifikasi siap dicetak</h2>
+            @if ($v && $v->lembar_diterima_at)
+                <p class="ok">✓ Lembar cetak Anda sudah diterima admin jurusan pada {{ Tanggal::indo($v->lembar_diterima_at) }}.</p>
+            @elseif ($v)
+                <div class="rounded-xl bg-warn-bg text-warn-ink px-4 py-3">
+                    <p class="font-bold">Wajib: cetak lembar ini dan serahkan ke admin Jurusan {{ $l->prodi?->jurusan?->nama }}.</p>
+                    <ol class="list-decimal pl-5 mt-1 text-[15px] space-y-0.5">
+                        <li>Unduh lembar verifikasi (PDF) di bawah, cetak di kertas A4.</li>
+                        <li>Bawa lembar cetak ke admin jurusan.</li>
+                        <li>Verifikasi baru diproses setelah lembar diterima.</li>
+                    </ol>
+                </div>
+            @endif
             @if ($v)
                 <div class="flex flex-wrap gap-5 items-center">
                     <div class="rounded-lg bg-white p-1.5 border border-line w-[144px]" role="img" aria-label="Kode QR lembar verifikasi">{!! $qr !!}</div>

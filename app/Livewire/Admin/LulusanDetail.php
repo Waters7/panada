@@ -72,11 +72,29 @@ class LulusanDetail extends KomponenPetugas
 
     // ---------------- Verifikasi jurusan ----------------
 
+    /** Lembar verifikasi cetak (bertanda tangan) sudah diserahkan lulusan ke admin jurusan. */
+    public function terimaLembar(): void
+    {
+        $v = $this->lulusan->verifikasiTerakhir;
+        if (! $v || $this->lulusan->tahap !== TahapIjazah::DikirimLulusan || $v->lembar_diterima_at) {
+            return;
+        }
+        $v->forceFill(['lembar_diterima_at' => now(), 'lembar_diterima_oleh' => $this->petugas()->id])->save();
+        $this->lulusan->catat('Lembar verifikasi cetak diterima jurusan', $this->pelaku(), ['kode' => $v->kode_verifikasi]);
+        $this->segarkan('Lembar cetak dicatat sudah diterima. Silakan setujui atau kembalikan.');
+    }
+
     public function setujui(): void
     {
+        $this->resetErrorBag();
         $l = $this->lulusan;
         if ($l->tahap !== TahapIjazah::DikirimLulusan) {
             $this->addError('catatanKeputusan', 'Hanya lembar yang sudah dikirim lulusan yang bisa disetujui.');
+
+            return;
+        }
+        if (! $l->verifikasiTerakhir?->lembar_diterima_at) {
+            $this->addError('catatanKeputusan', 'Lembar verifikasi cetak belum diterima. Minta lulusan mencetak dan menyerahkannya, lalu tandai "sudah diterima".');
 
             return;
         }

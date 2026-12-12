@@ -14,7 +14,7 @@ class VerifikasiLulusan extends Model
 
     protected $casts = [
         'nama_ok' => 'boolean', 'nim_ok' => 'boolean', 'ttl_ok' => 'boolean',
-        'koreksi' => 'array', 'pernyataan_at' => 'datetime',
+        'koreksi' => 'array', 'pernyataan_at' => 'datetime', 'lembar_diterima_at' => 'datetime',
     ];
 
     public const KOMPONEN = [
@@ -22,6 +22,11 @@ class VerifikasiLulusan extends Model
         'nim' => 'NIM',
         'ttl' => 'Tempat dan tanggal lahir',
     ];
+
+    public function penerimaLembar(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'lembar_diterima_oleh');
+    }
 
     public function lulusan(): BelongsTo
     {
