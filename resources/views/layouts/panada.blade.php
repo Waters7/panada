@@ -53,8 +53,7 @@
                 <a href="{{ route('buku.rak') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Buku Alumni</a>
                 <form method="POST" action="{{ route('lulusan.keluar') }}">@csrf<button class="btn-outline btn-sm ml-2">Keluar</button></form>
             @else
-                <a href="{{ route('login') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Masuk Petugas</a>
-                <a href="{{ route('lulusan.masuk') }}" class="btn-primary ml-2">Masuk Lulusan</a>
+                <a href="{{ route('lulusan.masuk') }}" class="btn-primary ml-2">Masuk</a>
             @endif
             <button type="button" class="ml-1 w-11 h-11 rounded-xl border border-line flex items-center justify-center" aria-label="Ganti tema terang/gelap"
                 x-on:click="const g = document.documentElement.classList.toggle('dark'); localStorage.setItem('panada-tema', g ? 'gelap' : 'terang')">
@@ -82,8 +81,7 @@
             <div x-on:click="if ($event.target.closest('a')) buka = false">@include('partials.menu-lulusan', ['gaya' => 'daftar'])</div>
             <form method="POST" action="{{ route('lulusan.keluar') }}" class="border-t border-line mt-3">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
         @else
-            <a href="{{ route('lulusan.masuk') }}" class="block py-3 border-b border-line">Masuk Lulusan</a>
-            <a href="{{ route('login') }}" class="block py-3 border-b border-line">Masuk Petugas</a>
+            <a href="{{ route('lulusan.masuk') }}" class="block py-3 border-b border-line font-semibold">Masuk</a>
         @endif
         <button type="button" class="block w-full text-left py-3" x-on:click="const g = document.documentElement.classList.toggle('dark'); localStorage.setItem('panada-tema', g ? 'gelap' : 'terang')">Ganti tema terang/gelap</button>
     </div>
