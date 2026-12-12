@@ -85,6 +85,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         // Sumpah profesi (SPEC Modul 4, kerangka).
         Route::livewire('/sumpah', Admin\Sumpah::class)->name('sumpah');
         Route::get('/sumpah/{acara}/dokumen/{jenis}', [SumpahController::class, 'dokumen'])->name('sumpah.dokumen');
+        Route::get('/sumpah/{acara}/naskah.pdf', [SumpahController::class, 'naskah'])->middleware('throttle:20,1')->name('sumpah.naskah');
         Route::get('/sumpah/hadir/{peserta}', [SumpahController::class, 'hadir'])->middleware('signed')->name('sumpah.hadir');
 
         // Perbaikan ijazah (SPEC Modul 7).

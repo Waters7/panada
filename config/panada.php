@@ -6,6 +6,9 @@ return [
     'kota' => 'Manado',
 
     // Petugas wajib mengaktifkan 2FA sebelum memakai menu admin (CLAUDE.md: wajib 2FA).
+    // Folder berisi BOOKOS.TTF & BOOKOSB.TTF (Bookman Old Style) untuk naskah sumpah; tanpa itu dipakai DejaVu Serif.
+    'font_naskah_dir' => env('PANADA_FONT_NASKAH', storage_path('app/private/fonts')),
+
     'wajib_2fa' => (bool) env('PANADA_WAJIB_2FA', false),
 
     'draft' => [

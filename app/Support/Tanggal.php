@@ -22,6 +22,32 @@ final class Tanggal
         return $d->format('j').' '.ucfirst(self::BULAN[(int) $d->format('n') - 1]).' '.$d->format('Y');
     }
 
+    public const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    /** 2026 → "dua ribu dua puluh enam" (0–999.999). */
+    public static function terbilang(int $n): string
+    {
+        $satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+        $t = match (true) {
+            $n < 12 => $satuan[$n],
+            $n < 20 => self::terbilang($n - 10).' belas',
+            $n < 100 => self::terbilang(intdiv($n, 10)).' puluh '.self::terbilang($n % 10),
+            $n < 200 => 'seratus '.self::terbilang($n - 100),
+            $n < 1000 => self::terbilang(intdiv($n, 100)).' ratus '.self::terbilang($n % 100),
+            $n < 2000 => 'seribu '.self::terbilang($n - 1000),
+            default => self::terbilang(intdiv($n, 1000)).' ribu '.self::terbilang($n % 1000),
+        };
+
+        return trim(preg_replace('/\s+/', ' ', $t));
+    }
+
+    /** "hari Senin, tanggal tujuh bulan Desember tahun dua ribu dua puluh enam" (naskah sumpah). */
+    public static function kalimat(\DateTimeInterface $d): string
+    {
+        return 'hari '.self::HARI[(int) $d->format('w')].', tanggal '.self::terbilang((int) $d->format('j'))
+            .' bulan '.ucfirst(self::BULAN[(int) $d->format('n') - 1]).' tahun '.self::terbilang((int) $d->format('Y'));
+    }
+
     /** Angka serial Excel (sistem 1900) → tanggal. 38669 → 2005-11-13. */
     public static function dariSerialExcel(int|string $serial): ?CarbonImmutable
     {

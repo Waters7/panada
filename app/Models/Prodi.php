@@ -14,6 +14,11 @@ class Prodi extends Model
 
     protected $casts = ['wajib_sumpah' => 'boolean'];
 
+    public function organisasiProfesi(): BelongsTo
+    {
+        return $this->belongsTo(OrganisasiProfesi::class);
+    }
+
     public function jurusan(): BelongsTo
     {
         return $this->belongsTo(Jurusan::class);

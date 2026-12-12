@@ -17,7 +17,6 @@ use PhpOffice\PhpWord\TemplateProcessor;
 class SumpahService
 {
     public const DOKUMEN = [
-        'naskah' => 'Naskah sumpah (per agama)',
         'berita_acara' => 'Berita acara',
         'sertifikat' => 'Sertifikat / piagam sumpah (per peserta)',
     ];

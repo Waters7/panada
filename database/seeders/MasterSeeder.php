@@ -102,5 +102,7 @@ class MasterSeeder extends Seeder
                 'jurusan_id' => $j[$jur], 'nama_gelar' => $cocok[0]['nama'], 'mulai' => $ada?->nip === $nip ? $ada->mulai : $mulai,
             ]);
         }
+
+        $this->call(OrganisasiProfesiSeeder::class);
     }
 }

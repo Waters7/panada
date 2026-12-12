@@ -73,6 +73,12 @@
                 <div><label class="lbl" for="pRekap">Label rekap tracer</label><input id="pRekap" wire:model="prodiForm.label_rekap_tracer" class="field"></div>
                 <div><label class="lbl" for="pKues">Label prodi di kuesioner tracer</label><input id="pKues" wire:model="prodiForm.label_tracer_kuesioner" class="field"></div>
                 <label class="flex items-center gap-2 min-h-[44px]"><input type="checkbox" wire:model="prodiForm.wajib_sumpah" class="w-5 h-5 accent-teal">Wajib sumpah profesi</label>
+                <div><label class="lbl" for="pOp">Organisasi profesi (saksi sumpah)</label>
+                    <select id="pOp" wire:model="prodiForm.organisasi_profesi_id" class="field"><option value="">—</option>
+                        @foreach (\App\Models\OrganisasiProfesi::orderBy('singkatan')->get() as $o)<option value="{{ $o->id }}">{{ $o->singkatan }} · {{ $o->nama }}</option>@endforeach
+                    </select></div>
+                <div><label class="lbl" for="pJudul">Judul naskah sumpah</label><input id="pJudul" wire:model="prodiForm.sumpah_judul" class="field" placeholder="mis. TENAGA VOKASI FARMASI"></div>
+                <div class="sm:col-span-2"><label class="lbl" for="pProfesi">Nama profesi di naskah ("… sumpah Profesi ___")</label><input id="pProfesi" wire:model="prodiForm.sumpah_profesi" class="field" placeholder="mis. Tenaga Vokasi Farmasi"></div>
                 <div class="sm:col-span-2 flex gap-2.5"><button class="btn-primary btn-sm">Simpan</button><button type="button" wire:click="$set('prodiId', null)" class="btn-outline btn-sm">Batal</button></div>
             </form>
         @endif

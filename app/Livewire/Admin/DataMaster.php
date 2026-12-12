@@ -109,7 +109,7 @@ class DataMaster extends KomponenPetugas
     public function ubahProdi(int $id): void
     {
         $this->prodiId = $id;
-        $this->prodiForm = Prodi::findOrFail($id)->only(['kode_prodi', 'nama_singkat', 'nama_resmi', 'gelar', 'label_rekap_tracer', 'label_tracer_kuesioner', 'wajib_sumpah']);
+        $this->prodiForm = Prodi::findOrFail($id)->only(['kode_prodi', 'nama_singkat', 'nama_resmi', 'gelar', 'label_rekap_tracer', 'label_tracer_kuesioner', 'wajib_sumpah', 'organisasi_profesi_id', 'sumpah_judul', 'sumpah_profesi']);
     }
 
     public function simpanProdi(): void
@@ -124,6 +124,9 @@ class DataMaster extends KomponenPetugas
             'prodiForm.label_rekap_tracer' => 'nullable|string|max:20',
             'prodiForm.label_tracer_kuesioner' => 'nullable|string|max:120',
             'prodiForm.wajib_sumpah' => 'boolean',
+            'prodiForm.organisasi_profesi_id' => 'nullable|exists:organisasi_profesi,id',
+            'prodiForm.sumpah_judul' => 'nullable|string|max:120',
+            'prodiForm.sumpah_profesi' => 'nullable|string|max:120',
         ], ['prodiForm.kode_prodi.digits' => 'Kode prodi 5 digit.'])['prodiForm'];
         $p->update(array_map(fn ($v) => $v === '' ? null : $v, $data));
         $this->prodiId = null;
