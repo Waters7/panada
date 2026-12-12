@@ -83,7 +83,10 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         Route::get('/tanda-terima/{tandaTerima}/berkas/{jenis}', [TandaTerimaController::class, 'berkas'])->name('tanda-terima.berkas');
 
         // Sumpah profesi (SPEC Modul 4, kerangka).
-        Route::livewire('/sumpah', Admin\Sumpah::class)->name('sumpah');
+        Route::livewire('/sumpah', Admin\SumpahAlumni::class)->name('sumpah');
+        Route::livewire('/sumpah/pengaturan', Admin\SumpahPengaturan::class)->name('sumpah.pengaturan');
+        Route::livewire('/sumpah/acara', Admin\Sumpah::class)->name('sumpah.acara');
+        Route::get('/sumpah/gelombang/{gelombang}/naskah.pdf', [SumpahController::class, 'naskahGelombang'])->middleware('throttle:20,1')->name('sumpah.naskah.gelombang');
         Route::get('/sumpah/{acara}/dokumen/{jenis}', [SumpahController::class, 'dokumen'])->name('sumpah.dokumen');
         Route::get('/sumpah/{acara}/naskah.pdf', [SumpahController::class, 'naskah'])->middleware('throttle:20,1')->name('sumpah.naskah');
         Route::get('/sumpah/hadir/{peserta}', [SumpahController::class, 'hadir'])->middleware('signed')->name('sumpah.hadir');

@@ -1,9 +1,10 @@
 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
     <div>
         <p class="text-[14px] font-semibold text-teal-ink">Admin Direktorat · Bagian Akademik</p>
-        <h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Sumpah profesi</h1>
-        <p class="text-body mt-1 max-w-[760px]">Peserta diambil otomatis dari prodi peserta dan dikelompokkan per agama. Naskah sumpah/janji dicetak langsung sesuai format resmi (8,5 × 13 inci), satu halaman per peserta.</p>
+        <h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Acara & kehadiran sumpah</h1>
+        <p class="text-body mt-1 max-w-[760px]">Acara pengambilan sumpah: peserta per agama, daftar hadir, kartu QR kehadiran. Rohaniwan yang diisi di sini menimpa Pengaturan format untuk acara ini.</p>
     </div>
+    <x-tab-sumpah aktif="admin.sumpah.acara" />
 
     @if (session('pesan')) <p class="ok" role="status">{{ session('pesan') }}</p> @endif
 
@@ -68,26 +69,6 @@
                 </fieldset>
                 <button class="btn-primary">Simpan & ambil peserta</button>
             </form>
-
-            <section class="card p-5 space-y-3">
-                <h2 class="font-head font-extrabold text-[18px]">Saksi organisasi profesi</h2>
-                <p class="text-[14px] text-muted">Nama wakil dan tanda tangannya tampil di garis saksi kiri naskah, untuk semua acara. Profesi tiap prodi diatur di Data Master.</p>
-                @foreach ($organisasi as $o)
-                    <div class="rounded-xl border border-line p-3 space-y-2" wire:key="op{{ $o->id }}">
-                        <p class="font-semibold">{{ $o->singkatan }} <span class="font-normal text-[13px] text-muted">· {{ $o->nama }}</span>
-                            @if ($o->ttd_path)<span class="pill bg-teal-soft text-teal-ink">tanda tangan ada</span>@else<span class="pill bg-warn-bg text-warn-ink">tanpa tanda tangan</span>@endif</p>
-                        <label for="wo{{ $o->id }}" class="sr-only">Nama wakil {{ $o->singkatan }}</label>
-                        <input id="wo{{ $o->id }}" wire:model="wakilOp.{{ $o->id }}" class="field min-h-[44px]" placeholder="Nama wakil (ketua/perwakilan)">
-                        <div class="flex flex-wrap gap-2 items-center">
-                            <label for="to{{ $o->id }}" class="sr-only">Tanda tangan {{ $o->singkatan }}</label>
-                            <input id="to{{ $o->id }}" type="file" accept="image/png,image/jpeg" wire:model="ttdOp.{{ $o->id }}" class="text-[13px] flex-1 min-w-0">
-                            <button type="button" wire:click="simpanOp({{ $o->id }})" class="btn-outline btn-sm">Simpan</button>
-                            @if ($o->ttd_path)<button type="button" wire:click="hapusTtdOp({{ $o->id }})" wire:confirm="Hapus tanda tangan {{ $o->singkatan }}?" class="text-[13px] underline text-muted min-h-[44px]">Hapus TTD</button>@endif
-                        </div>
-                        @error("ttdOp.{$o->id}") <p class="err">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
-            </section>
 
             <section class="card p-5 space-y-3">
                 <h2 class="font-head font-extrabold text-[18px]">Templat dokumen</h2>

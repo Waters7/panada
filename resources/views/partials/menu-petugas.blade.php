@@ -8,7 +8,7 @@
         <p class="px-3 pb-1 text-[12px] font-bold uppercase tracking-wider text-muted ciut:sr-only">{{ $g['judul'] }}</p>
         <ul class="space-y-0.5">
             @foreach ($g['item'] as $m)
-                @php($aktif = request()->routeIs($m['rute'].'*') || ($m['rute'] === 'admin.verifikasi' && request()->routeIs('admin.lulusan')))
+                @php($aktif = (request()->routeIs($m['rute'].'*') && ! ($m['rute'] === 'admin.sumpah' && request()->routeIs('admin.sumpah.pengaturan'))) || ($m['rute'] === 'admin.verifikasi' && request()->routeIs('admin.lulusan')))
                 <li>
                     <a href="{{ route($m['rute']) }}" title="{{ $m['label'] }}" @if ($aktif) aria-current="page" @endif
                        class="group relative flex items-center gap-3 min-h-[44px] px-3 rounded-xl font-head font-semibold text-[15px] ciut:justify-center ciut:px-0

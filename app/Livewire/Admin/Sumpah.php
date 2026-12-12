@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 
 /** Sumpah profesi (kerangka): acara, peserta per agama, templat dokumen, kehadiran. */
 #[Layout('layouts::panada', ['petugas' => true])]
-#[Title('Sumpah Profesi')]
+#[Title('Acara Sumpah Profesi')]
 class Sumpah extends KomponenPetugas
 {
     use WithFileUploads;

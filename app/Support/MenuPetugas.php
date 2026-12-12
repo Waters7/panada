@@ -57,7 +57,8 @@ class MenuPetugas
             ],
             'Alumni' => [
                 [['super_admin', 'admin_direktorat', 'admin_tracer'], 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
-                [$SD, 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah berita acara sertifikat'],
+                [$SD, 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
+                [$SD, 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],
                 [null, 'buku.rak', 'Buku Alumni', 'buku', 'wisuda angkatan foto'],
             ],
             'Data' => [

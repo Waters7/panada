@@ -16,6 +16,8 @@ class GelombangYudisium extends Model
         'tanggal_sk' => 'date', 'tanggal_lulus' => 'date', 'tanggal_ijazah' => 'date',
         'tanggal_wisuda' => 'date', 'batas_verifikasi' => 'date', 'draft_dibuka' => 'boolean',
         'tahap_sumprof' => TahapSumprof::class,
+        'tanggal_sumpah' => 'date',
+        'nomor_sumpah' => 'array',
     ];
 
     /** Draft boleh dibuka lulusan: admin sudah membuka dan tanggal ijazah sudah ditetapkan. */

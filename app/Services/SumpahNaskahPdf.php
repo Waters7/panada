@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\GelombangYudisium;
+use App\Models\Lulusan;
 use App\Models\Penandatangan;
+use App\Models\Pengaturan;
 use App\Models\SumpahAcara;
 use App\Models\SumpahPeserta;
 use App\Support\Tanggal;
@@ -48,19 +51,79 @@ class SumpahNaskahPdf
         return $a === 'Protestan' ? 'Kristen' : ($a ?: null);
     }
 
-    /** Alasan peserta belum bisa dicetak, atau null bila siap. */
-    public static function kendala(SumpahPeserta $p, SumpahAcara $a): ?string
+    /**
+     * Isian naskah dari Pengaturan format sumprof (rohaniwan, tanda tangan direktur & rohaniwan).
+     *
+     * @return array{tanggal: \DateTimeInterface, nomor: array, rohaniwan: array, ttd_rohaniwan: array, ttd_direktur: ?string, pejabat: ?string, judul: string}
+     */
+    public static function pengaturan(): array
     {
-        $l = $p->lulusan;
+        $p = Pengaturan::semua();
+        $nama = $ttd = [];
+        foreach (array_keys(self::IKRAR) as $ag) {
+            $nama[$ag] = $p["sumprof_rohaniwan_{$ag}"] ?? null;
+            $ttd[$ag] = $p["sumprof_ttd_rohaniwan_{$ag}"] ?? null;
+        }
+
+        return ['tanggal' => now(), 'nomor' => [], 'rohaniwan' => array_filter($nama), 'ttd_rohaniwan' => array_filter($ttd),
+            'ttd_direktur' => $p['sumprof_ttd_direktur'] ?? null, 'pejabat' => null, 'judul' => 'Naskah Sumpah/Janji Profesi'];
+    }
+
+    /** Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor per OP dari gelombang. */
+    public static function konteksGelombang(GelombangYudisium $g): array
+    {
+        return ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
+            'judul' => "Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::pengaturan();
+    }
+
+    /** Acara lama: rohaniwan acara (bila diisi) menimpa pengaturan. */
+    public static function konteksAcara(SumpahAcara $a): array
+    {
+        $k = self::pengaturan();
+
+        return ['tanggal' => $a->waktu, 'nomor' => $a->nomor_naskah ?? [], 'pejabat' => $a->pejabat, 'judul' => "Naskah Sumpah/Janji Profesi - {$a->nama}",
+            'rohaniwan' => array_merge($k['rohaniwan'], array_filter($a->rohaniawan ?? [])),
+            'ttd_rohaniwan' => array_merge($k['ttd_rohaniwan'], array_filter($a->rohaniawan_ttd ?? []))] + $k;
+    }
+
+    /** Alasan lulusan belum bisa dicetak, atau null bila siap. */
+    public static function kendalaLulusan(Lulusan $l, array $k): ?string
+    {
         $agama = self::agama($l->agama);
 
         return match (true) {
             ! $agama => 'agama belum diisi',
             ! isset(self::IKRAR[$agama]) => "naskah agama {$agama} belum tersedia",
             ! $l->prodi->organisasi_profesi_id || ! $l->prodi->sumpah_profesi => 'profesi/organisasi profesi prodi belum diatur di Data Master',
-            ! ($a->rohaniawan[$agama] ?? null) => "rohaniwan {$agama} belum diisi",
+            ! ($k['rohaniwan'][$agama] ?? null) => "rohaniwan {$agama} belum diisi di Pengaturan format",
             default => null,
         };
+    }
+
+    public static function kendala(SumpahPeserta $p, SumpahAcara $a): ?string
+    {
+        return self::kendalaLulusan($p->lulusan, self::konteksAcara($a));
+    }
+
+    /** @return Collection<int, Lulusan> lulusan gelombang yang prodinya bersumpah profesi (punya organisasi profesi), urut prodi, agama, nama */
+    public function lulusanGelombang(GelombangYudisium $g, ?int $prodiId = null, ?string $agama = null, ?int $lulusanId = null): Collection
+    {
+        return Lulusan::with('prodi.organisasiProfesi')->where('gelombang_id', $g->id)
+            ->whereHas('prodi', fn ($q) => $q->whereNotNull('organisasi_profesi_id'))
+            ->when($prodiId, fn ($q) => $q->where('prodi_id', $prodiId))
+            ->when($lulusanId, fn ($q) => $q->whereKey($lulusanId))
+            ->get()
+            ->when($agama, fn ($c) => $c->filter(fn ($l) => self::agama($l->agama) === $agama))
+            ->sortBy([
+                fn ($x, $y) => $x->prodi->urutan <=> $y->prodi->urutan,
+                fn ($x, $y) => strcmp((string) self::agama($x->agama), (string) self::agama($y->agama)),
+                fn ($x, $y) => strcmp($x->nama, $y->nama),
+            ])->values();
+    }
+
+    public function buatGelombang(GelombangYudisium $g, ?int $prodiId = null, ?string $agama = null, ?int $lulusanId = null): string
+    {
+        return $this->cetak($this->lulusanGelombang($g, $prodiId, $agama, $lulusanId), self::konteksGelombang($g));
     }
 
     /** @return Collection<int, SumpahPeserta> peserta urut prodi, agama, nama */
@@ -79,14 +142,20 @@ class SumpahNaskahPdf
 
     public function buat(SumpahAcara $a, ?int $prodiId = null, ?string $agama = null, ?int $pesertaId = null): string
     {
-        $siap = $this->peserta($a, $prodiId, $agama, $pesertaId)->filter(fn ($p) => self::kendala($p, $a) === null);
-        abort_if($siap->isEmpty(), 422, 'Tidak ada peserta yang naskahnya siap dicetak. Periksa agama, profesi prodi, dan rohaniwan.');
+        return $this->cetak($this->peserta($a, $prodiId, $agama, $pesertaId)->pluck('lulusan'), self::konteksAcara($a));
+    }
+
+    /** @param Collection<int, Lulusan> $lulusan */
+    private function cetak(Collection $lulusan, array $k): string
+    {
+        $siap = $lulusan->filter(fn ($l) => self::kendalaLulusan($l, $k) === null);
+        abort_if($siap->isEmpty(), 422, 'Tidak ada lulusan yang naskahnya siap dicetak. Periksa agama, profesi prodi, dan rohaniwan di Pengaturan format.');
 
         $m = $this->mpdf();
-        $m->SetTitle("Naskah Sumpah/Janji Profesi - {$a->nama}");
-        $direktur = Penandatangan::aktif('direktur', null, $a->waktu);
-        foreach ($siap as $p) {
-            $this->halaman($m, $a, $p, $direktur);
+        $m->SetTitle($k['judul']);
+        $direktur = Penandatangan::aktif('direktur', null, $k['tanggal']);
+        foreach ($siap as $l) {
+            $this->halaman($m, $k, $l, $direktur);
         }
 
         return $m->Output('', 'S');
@@ -114,9 +183,8 @@ class SumpahNaskahPdf
         return new Mpdf($cfg);
     }
 
-    private function halaman(Mpdf $m, SumpahAcara $a, SumpahPeserta $p, ?Penandatangan $direktur): void
+    private function halaman(Mpdf $m, array $k, Lulusan $l, ?Penandatangan $direktur): void
     {
-        $l = $p->lulusan;
         $agama = self::agama($l->agama);
         [$jenis, $pembuka, $penutup] = self::IKRAR[$agama];
         $Jenis = ucfirst($jenis);
@@ -133,7 +201,7 @@ class SumpahNaskahPdf
         // Judul & nomor
         $this->baris($m, 'NASKAH '.strtoupper($jenis), 0, 775, 612, 14, true);
         $this->baris($m, $e($l->prodi->sumpah_judul ?: strtoupper($l->prodi->sumpah_profesi)), 0, 756, 612, 14, true);
-        $nomor = trim((string) ($a->nomor_naskah[$op->singkatan] ?? ''));
+        $nomor = trim((string) ($k['nomor'][$op->singkatan] ?? ''));
         $this->baris($m, 'Nomor:'.($nomor !== '' ? ' '.$e($nomor) : ''), 0, 738, 612, 10.3);
 
         // Isi (menyusut otomatis bila nama profesi/OP panjang, agar tidak menabrak blok tanda tangan)
@@ -141,7 +209,7 @@ class SumpahNaskahPdf
             .'<td style="vertical-align: top; padding: 0 0 2pt 0;">'.$t.'</td></tr>')->implode('');
         $isi = '<div style="font-family: '.$this->huruf.'; font-size: 10.8pt; line-height: 14.4pt; color: #000;">'
             .'<p style="margin: 0; text-align: justify;">Dengan memanjatkan syukur ke hadirat Tuhan Yang Maha Esa, atas segala Rahmat dan Karunia-Nya, pada '
-            .Tanggal::kalimat($a->waktu).", saya mengucapkan {$jenis} Profesi ".$e($l->prodi->sumpah_profesi)
+            .Tanggal::kalimat($k['tanggal']).", saya mengucapkan {$jenis} Profesi ".$e($l->prodi->sumpah_profesi)
             .' yang dipandu oleh Direktur Politeknik Kesehatan Kemenkes Manado dan disaksikan oleh perwakilan '.$e($op->nama).' ('.$e($op->singkatan).')'
             ." Provinsi Sulawesi Utara bersama Rohaniwan Agama {$agama}, dengan pernyataan sebagai berikut:</p>"
             ."<p style=\"margin: 7pt 0 0 0;\">“{$pembuka}”</p>"
@@ -153,13 +221,13 @@ class SumpahNaskahPdf
         $m->WriteFixedPosHTML($isi, 64 * self::PT, $atas * self::PT, 484 * self::PT, (self::TINGGI - 342 - $atas) * self::PT, 'auto');
 
         // Blok tanda tangan
-        $this->baris($m, 'Manado, '.Tanggal::indo($a->waktu), 0, 327, 612, 10.1);
+        $this->baris($m, 'Manado, '.Tanggal::indo($k['tanggal']), 0, 327, 612, 10.1);
         $this->baris($m, "Pengambil {$Jenis} Profesi", 80, 302, 194, 10.1, true);
         $this->baris($m, 'Direktur Poltekkes Kemenkes Manado', 80, 288, 194, 10.1);
         $this->baris($m, 'Yang '.($jenis === 'sumpah' ? 'bersumpah' : 'berjanji'), 338, 302, 194, 10.1, true);
         $this->garis($m, 80, 274, 229);
         $this->garis($m, 338, 532, 229);
-        $this->baris($m, $e($direktur?->nama_gelar ?? $a->pejabat), 80, 214, 194, 10.3, true);
+        $this->baris($m, $e($direktur?->nama_gelar ?? $k['pejabat']), 80, 214, 194, 10.3, true);
         if ($direktur?->nip) {
             $this->baris($m, 'NIP. '.preg_replace('/\D/', '', $direktur->nip), 80, 199, 194, 10.1);
         }
@@ -172,11 +240,12 @@ class SumpahNaskahPdf
         $this->garis($m, 86, 268, 104);
         $this->garis($m, 344, 526, 104);
         $this->ttd($m, $op->ttd_path, 177);
-        $this->ttd($m, $a->rohaniawan_ttd[$agama] ?? null, 435);
+        $this->ttd($m, $k['ttd_rohaniwan'][$agama] ?? null, 435);
+        $this->ttd($m, $k['ttd_direktur'], 177, 232);   // tanda tangan direktur di atas garis namanya (khusus naskah sumprof)
         if ($op->wakil_nama) {
             $this->baris($m, $e($op->wakil_nama), 80, 89, 194, 10.1, true);
         }
-        $this->baris($m, $e($a->rohaniawan[$agama]), 338, 89, 194, 10.1, true);
+        $this->baris($m, $e($k['rohaniwan'][$agama]), 338, 89, 194, 10.1, true);
     }
 
     /** Satu baris teks rata tengah pada kotak [x, x+w], garis dasar di $dasar (pt dari bawah); menyusut bila terlalu panjang. */
@@ -202,7 +271,7 @@ class SumpahNaskahPdf
     }
 
     /** Tanda tangan (PNG transparan) di atas garis saksi: alas y=96, tinggi ≤52 pt, lebar ≤150 pt, tengah di $tengah. */
-    private function ttd(Mpdf $m, ?string $path, float $tengah): void
+    private function ttd(Mpdf $m, ?string $path, float $tengah, float $alas = 96): void
     {
         if (! $path || ! Storage::disk('local')->exists($path)) {
             return;
@@ -214,6 +283,6 @@ class SumpahNaskahPdf
         }
         $lebar = min(150, 52 * $w / $h);
         $tinggi = $lebar * $h / $w;
-        $this->gambar($m, $berkas, $tengah - $lebar / 2, 96, $lebar, $tinggi);
+        $this->gambar($m, $berkas, $tengah - $lebar / 2, $alas, $lebar, $tinggi);
     }
 }
