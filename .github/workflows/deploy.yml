@@ -1,0 +1,62 @@
+name: deploy
+
+# Deploy otomatis ke server setelah workflow "tests" di main berhasil,
+# atau manual: GitHub → Actions → deploy → Run workflow.
+# Secrets yang dibutuhkan (dibuat oleh deploy/setup-server.sh): DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEY.
+# Opsional: DEPLOY_PORT (bawaan 22), DEPLOY_PATH (bawaan /var/www/panada).
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-produksi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: produksi
+      url: https://panada.poltekkes-manado.ac.id
+
+    steps:
+      - name: Periksa secrets
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ]; then
+            echo "::warning::Secrets DEPLOY_HOST/DEPLOY_KEY belum diisi — deploy dilewati. Lihat deploy/README.md."
+            echo "LEWATI=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Deploy lewat SSH
+        if: env.LEWATI != '1'
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          APP: ${{ secrets.DEPLOY_PATH || '/var/www/panada' }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/deploy -p "$PORT" -o BatchMode=yes "$USER@$HOST" "bash '$APP/deploy/deploy.sh'"
+
+      - name: Cek situs hidup
+        if: env.LEWATI != '1'
+        run: |
+          for i in 1 2 3 4 5; do
+            kode=$(curl -s -o /dev/null -w '%{http_code}' https://panada.poltekkes-manado.ac.id/ || true)
+            echo "Percobaan $i: HTTP $kode"; [ "$kode" = 200 ] && exit 0; sleep 6
+          done
+          echo "::warning::Situs belum menjawab 200 (HTTPS mungkin belum aktif). Cek server."

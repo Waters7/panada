@@ -27,7 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
             ? route('lulusan.masuk')
             : route('login'));
 
-        $middleware->redirectUsersTo(fn () => route('admin.dasbor'));
+        // Sudah masuk lalu membuka halaman masuk: lulusan ke draft, petugas ke dasbor.
+        $middleware->redirectUsersTo(fn () => auth('lulusan')->check() && ! auth('web')->check()
+            ? route('lulusan.draft')
+            : route('admin.dasbor'));
 
         $middleware->web(append: [HeaderKeamanan::class]);
 

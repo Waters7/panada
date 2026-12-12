@@ -26,13 +26,22 @@ class AuthController extends Controller
 
     public function masuk(Request $request): RedirectResponse
     {
+        // Formulir memakai tiga isian (tanggal, bulan, tahun) agar tidak tertukar format bulan/hari browser.
+        if (! $request->filled('tanggal_lahir') && $request->filled(['lahir_tgl', 'lahir_bln', 'lahir_thn'])) {
+            [$t, $b, $y] = [(int) $request->input('lahir_tgl'), (int) $request->input('lahir_bln'), (int) $request->input('lahir_thn')];
+            if (! checkdate($b, $t, $y)) {
+                throw ValidationException::withMessages(['tanggal_lahir' => 'Tanggal lahir tidak ada di kalender. Periksa tanggal dan bulan.']);
+            }
+            $request->merge(['tanggal_lahir' => sprintf('%04d-%02d-%02d', $y, $b, $t)]);
+        }
+
         $data = $request->validate([
             'nim' => ['required', 'string', 'max:20'],
             'tanggal_lahir' => ['required', 'date_format:Y-m-d'],
         ], [
             'nim.required' => 'NIM wajib diisi.',
             'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
-            'tanggal_lahir.date_format' => 'Pilih tanggal lahir dari pemilih tanggal.',
+            'tanggal_lahir.date_format' => 'Isi tanggal, bulan, dan tahun lahir.',
         ]);
 
         $nim = Normalisasi::nim($data['nim']);

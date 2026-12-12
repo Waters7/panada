@@ -10,6 +10,7 @@ use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
 
@@ -153,4 +154,47 @@ it('menampilkan menu samping lulusan dengan progres dan pintasan', function () {
     $l->forceFill(['tahap' => TahapIjazah::DisetujuiJurusan])->save();
     $this->get(route('lulusan.draft'))->assertSee('Ringkasan ijazah')->assertSee('Riwayat proses')->assertSee('data-bagian="tracer"', false);
     $this->get(route('cek-status', ['nim' => '711430122901']))->assertDontSee('Menu lulusan');
+});
+
+it('masuk lulusan dengan isian tanggal, bulan, tahun terpisah', function () {
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();   // lahir 22 Juli 2002 (fiktif)
+
+    $this->get(route('lulusan.masuk'))->assertOk()->assertSee('name="lahir_bln"', false)->assertSee('Juli');
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'lahir_tgl' => '31', 'lahir_bln' => '2', 'lahir_thn' => '2002'])
+        ->assertSessionHasErrors(['tanggal_lahir' => 'Tanggal lahir tidak ada di kalender. Periksa tanggal dan bulan.']);
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'lahir_tgl' => '7', 'lahir_bln' => '22', 'lahir_thn' => '2002'])
+        ->assertSessionHasErrors('tanggal_lahir');                // bulan/hari tertukar ditolak
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'lahir_tgl' => '22', 'lahir_bln' => '7', 'lahir_thn' => '2002'])
+        ->assertRedirect(route('lulusan.draft'));
+    $this->assertAuthenticatedAs($l, 'lulusan');
+});
+
+it('admin jurusan mengoreksi nama, NIM, dan tanggal lahir; pengubah tercatat', function () {
+    imporContoh();
+    $l = Lulusan::with('prodi.jurusan')->where('nim', '711430122002')->first();
+    $admin = petugas('admin_jurusan', $l->prodi->jurusan->nama);
+    $this->actingAs($admin, 'web');
+
+    Livewire\Livewire::test(LulusanDetail::class, ['lulusan' => $l])
+        ->set('ubahData', true)
+        ->set('data.nim', '711490125001')->call('simpanData')->assertHasErrors(['data.nim' => 'unique'])
+        ->set('data.nama', 'Christy Anggelia Lasut Koreksi')->set('data.nim', '7114 3012 2099')->set('data.tanggal_lahir', '2002-07-23')
+        ->call('simpanData')->assertHasNoErrors();
+
+    $l->refresh();
+    expect($l->nama)->toBe('Christy Anggelia Lasut Koreksi')->and($l->nim)->toBe('711430122099')->and($l->tanggal_lahir)->toBe('2002-07-23');
+
+    $r = $l->riwayat()->where('kejadian', 'Data dikoreksi')->latest('id')->first();
+    expect($r->oleh_nama)->toBe($admin->name)->and($r->oleh_tipe)->toBe('user')
+        ->and($r->data['nim'])->toEqualCanonicalizing(['lama' => '711430122002', 'baru' => '711430122099'])
+        ->and($r->data['nama']['lama'])->toBe('Christy Anggelia Lasut');
+
+    $log = Activity::where('description', 'Koreksi data lulusan')->latest('id')->first();
+    expect($log->causer_id)->toBe($admin->id)->and($log->properties['perubahan'])->toHaveKeys(['nama', 'nim', 'tanggal_lahir']);
+});
+
+it('mengarahkan lulusan yang sudah masuk dari halaman masuk ke draft', function () {
+    imporContoh();
+    $this->actingAs(Lulusan::first(), 'lulusan')->get(route('lulusan.masuk'))->assertRedirect(route('lulusan.draft'));
 });

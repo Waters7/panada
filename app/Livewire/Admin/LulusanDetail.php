@@ -54,7 +54,7 @@ class LulusanDetail extends KomponenPetugas
     {
         $l = $this->lulusan;
         $this->data = [
-            'nama' => $l->nama, 'tempat_lahir' => $l->tempat_lahir, 'tanggal_lahir' => $l->tanggal_lahir,
+            'nama' => $l->nama, 'nim' => $l->nim, 'tempat_lahir' => $l->tempat_lahir, 'tanggal_lahir' => $l->tanggal_lahir,
             'nik' => '', 'jk' => $l->jk, 'agama' => $l->agama,
         ];
     }
@@ -204,18 +204,21 @@ class LulusanDetail extends KomponenPetugas
     public function simpanData(): void
     {
         abort_if($this->lulusan->tahap->minimal(TahapIjazah::Tercetak) && ! $this->petugas()->akademik(), 403, 'Ijazah sudah tercetak; koreksi lewat bagian akademik.');
+        $this->data['nim'] = Normalisasi::nim((string) ($this->data['nim'] ?? ''));
         $this->validate([
             'data.nama' => 'required|string|max:150',
+            'data.nim' => ['required', 'regex:/^\d{8,15}$/', Rule::unique('lulusan', 'nim')->ignore($this->lulusan->id)],
             'data.tempat_lahir' => 'required|string|max:100',
             'data.tanggal_lahir' => 'required|date_format:Y-m-d|before:today',
             'data.nik' => 'nullable|digits:16',
             'data.jk' => 'nullable|in:L,P',
             'data.agama' => 'nullable|in:Islam,Kristen,Katolik,Hindu,Buddha,Konghucu',
-        ], ['data.nik.digits' => 'NIK harus 16 digit.', 'data.tanggal_lahir.date_format' => 'Pilih tanggal lahir dari pemilih tanggal.']);
+        ], ['data.nim.regex' => 'NIM harus 8–15 digit angka.', 'data.nim.unique' => 'NIM ini sudah dipakai lulusan lain.', 'data.nik.digits' => 'NIK harus 16 digit.', 'data.tanggal_lahir.date_format' => 'Pilih tanggal lahir dari pemilih tanggal.']);
 
         $l = $this->lulusan;
         $baru = [
             'nama' => trim(preg_replace('/\s+/', ' ', $this->data['nama'])),
+            'nim' => $this->data['nim'],
             'tempat_lahir' => trim($this->data['tempat_lahir']),
             'tanggal_lahir' => $this->data['tanggal_lahir'],
             'jk' => $this->data['jk'] ?: null,
@@ -238,6 +241,10 @@ class LulusanDetail extends KomponenPetugas
         }
         $l->fill($baru)->save();
         $l->catat('Data dikoreksi', $this->pelaku(), $lama);
+        // Catatan audit terpisah (spatie activitylog) dengan peran pengubah.
+        activity()->causedBy($this->petugas())->performedOn($l)
+            ->withProperties(['perubahan' => array_diff_key($lama, ['nik' => 1]), 'peran' => $this->petugas()->namaPeran()])
+            ->log('Koreksi data lulusan');
         $this->ubahData = false;
         $this->isiDataForm();
         $this->segarkan('Data lulusan dikoreksi; nilai lama tersimpan di riwayat.');

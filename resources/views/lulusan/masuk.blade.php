@@ -14,17 +14,39 @@
                     <input id="nim" name="nim" value="{{ old('nim') }}" class="field" inputmode="numeric" autocomplete="username" required
                         @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
                 </div>
-                <div>
-                    <label for="tanggal_lahir" class="lbl">Tanggal lahir</label>
-                    <input id="tanggal_lahir" name="tanggal_lahir" type="date" value="{{ old('tanggal_lahir') }}" class="field" required max="{{ now()->toDateString() }}">
-                    <p class="text-[14px] text-muted mt-1">Sesuai KTP.</p>
+                @php
+                    $lama = old('tanggal_lahir') ? explode('-', old('tanggal_lahir')) : [null, null, null];
+                    $bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                @endphp
+                <fieldset>
+                    <legend class="lbl">Tanggal lahir <span class="font-normal text-muted">(sesuai KTP)</span></legend>
+                    <div class="grid grid-cols-[1fr_1.7fr_1.3fr] gap-2">
+                        <div>
+                            <label for="lahir_tgl" class="text-[13px] text-muted">Tanggal</label>
+                            <select id="lahir_tgl" name="lahir_tgl" class="field px-2" required>
+                                <option value="">—</option>
+                                @for ($i = 1; $i <= 31; $i++)<option value="{{ $i }}" @selected((int) old('lahir_tgl', $lama[2] ?? 0) === $i)>{{ $i }}</option>@endfor
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lahir_bln" class="text-[13px] text-muted">Bulan</label>
+                            <select id="lahir_bln" name="lahir_bln" class="field px-2" required>
+                                <option value="">—</option>
+                                @foreach ($bulan as $i => $nb)<option value="{{ $i + 1 }}" @selected((int) old('lahir_bln', $lama[1] ?? 0) === $i + 1)>{{ $nb }}</option>@endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lahir_thn" class="text-[13px] text-muted">Tahun</label>
+                            <input id="lahir_thn" name="lahir_thn" value="{{ old('lahir_thn', $lama[0]) }}" class="field px-3" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="2002" required autocomplete="bday-year">
+                        </div>
+                    </div>
                     @error('tanggal_lahir') <p class="err mt-2">{{ $message }}</p> @enderror
-                </div>
+                </fieldset>
                 @error('nim') <p id="nim-err" class="err" role="alert">{{ $message }}</p> @enderror
                 <button class="btn-primary w-full min-h-[54px] text-[17px]">Masuk</button>
                 <p class="text-[14px] text-warn-ink bg-warn-bg rounded-xl px-4 py-3">5 kali salah dalam 15 menit akan mengunci sementara. Lupa data? Hubungi admin jurusan.</p>
                 @if (app()->environment('local'))
-                    <p class="text-[13px] text-muted">Uji coba lokal (data fiktif): NIM 711430122002, tanggal lahir 22 Juli 2002.</p>
+                    <p class="text-[13px] text-muted">Uji coba lokal (data fiktif): NIM 711430122002, tanggal lahir 22 Juli 2002 (pilih 22 · Juli · 2002).</p>
                 @endif
             </form>
         </div>

@@ -130,7 +130,8 @@ class DraftRenderer
         }
         $dir = rtrim((string) config('panada.huruf.dir'), '/\\');
         foreach ((array) config("panada.huruf.{$gaya}") as $berkas) {
-            foreach ([$dir.'/'.$berkas, storage_path('fonts/'.$berkas)] as $p) {
+            // Cadangan di Linux/CI: DejaVu bawaan mPDF & sistem (posisi tetap sama, bentuk huruf berbeda).
+            foreach ([$dir.'/'.$berkas, storage_path('fonts/'.$berkas), base_path('vendor/mpdf/mpdf/ttfonts/'.$berkas), '/usr/share/fonts/truetype/dejavu/'.$berkas] as $p) {
                 if (is_file($p)) {
                     return $cache[$gaya] = $p;
                 }

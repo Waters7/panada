@@ -105,7 +105,9 @@
                     </dl>
                 @else
                     <form wire:submit="simpanData" class="grid sm:grid-cols-2 gap-3">
+                        <p class="sm:col-span-2 text-[14px] text-muted">Cocokkan dengan KTP/lembar verifikasi. Setiap perubahan tercatat di riwayat: nilai lama → baru, siapa, dan kapan.</p>
                         <div class="sm:col-span-2"><label class="lbl" for="dNama">Nama lengkap (sesuai KTP)</label><input id="dNama" wire:model="data.nama" class="field">@error('data.nama')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                        <div class="sm:col-span-2"><label class="lbl" for="dNim">NIM</label><input id="dNim" wire:model="data.nim" inputmode="numeric" class="field">@error('data.nim')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                         <div><label class="lbl" for="dTempat">Tempat lahir</label><input id="dTempat" wire:model="data.tempat_lahir" class="field">@error('data.tempat_lahir')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                         <div><label class="lbl" for="dTgl">Tanggal lahir</label><input id="dTgl" type="date" wire:model="data.tanggal_lahir" class="field">@error('data.tanggal_lahir')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                         <div><label class="lbl" for="dNik">NIK baru (kosongkan bila tidak diubah)</label><input id="dNik" wire:model="data.nik" inputmode="numeric" class="field" autocomplete="off">@error('data.nik')<p class="err mt-1">{{ $message }}</p>@enderror</div>
