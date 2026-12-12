@@ -72,6 +72,9 @@ class FortifyServiceProvider extends ServiceProvider
 
             return $u && Hash::check((string) $request->input('password'), $u->password) ? $u : null;
         });
+        // Konfirmasi kata sandi: cocokkan langsung ke pengguna yang sedang masuk
+        // (bawaan Fortify mencari lewat kolom 'login' yang tidak ada → galat 500).
+        Fortify::confirmPasswordsUsing(fn (User $u, ?string $password) => Hash::check((string) $password, $u->password));
         Fortify::verifyEmailView(fn () => view('pages::auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('pages::auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));

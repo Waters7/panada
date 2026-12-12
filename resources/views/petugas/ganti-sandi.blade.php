@@ -9,7 +9,7 @@
         <div>
             <label for="gsBaru" class="lbl">Kata sandi baru</label>
             <input id="gsBaru" name="password" type="password" class="field" autocomplete="new-password" required>
-            <p class="text-[14px] text-muted mt-1">{{ app()->isProduction() ? 'Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol (mis. !@#?).' : 'Minimal 8 karakter.' }} Jangan memakai NIP atau tanggal lahir.</p>
+            <p class="text-[14px] text-muted mt-1">Minimal 8 karakter, kombinasi huruf dan angka. Jangan memakai NIP atau tanggal lahir.</p>
             @error('password') <p class="err mt-2">{{ $message }}</p> @enderror
         </div>
         <div>

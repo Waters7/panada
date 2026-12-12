@@ -28,12 +28,12 @@ case "${1:-web}" in
     ;;
   queue)
     tunggu_db
-    jalankan "php artisan optimize"
+    jalankan "php artisan config:cache && php artisan route:cache && php artisan event:cache"
     exec su -s /bin/bash www-data -c "php artisan queue:work --sleep=3 --tries=3 --max-time=3600"
     ;;
   scheduler)
     tunggu_db
-    jalankan "php artisan optimize"
+    jalankan "php artisan config:cache && php artisan route:cache && php artisan event:cache"
     exec su -s /bin/bash www-data -c "php artisan schedule:work"
     ;;
   *)

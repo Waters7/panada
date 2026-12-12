@@ -7,6 +7,7 @@ use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Database\Seeders\PetugasSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
@@ -117,4 +118,21 @@ it('pesan aturan kata sandi tampil dalam bahasa Indonesia', function () {
     app()->setLocale('id');
     $v = Validator::make(['password' => 'abcdefgh'], ['password' => [Password::min(8)->mixedCase()]]);
     expect($v->errors()->first('password'))->toBe('Kata sandi harus mengandung huruf besar dan huruf kecil.');
+});
+
+it('petugas mengonfirmasi kata sandi lalu mengganti kata sandinya sendiri', function () {
+    $u = petugas('admin_jurusan', 'Gizi');
+    $u->update(['password' => Hash::make('Lama12345'), 'wajib_ganti_sandi' => false]);
+    $this->actingAs($u, 'web');
+
+    // Halaman keamanan meminta konfirmasi kata sandi dulu (dulu galat 500: kolom "login").
+    $this->get(route('security.edit'))->assertRedirect(route('password.confirm'));
+    $this->post(route('password.confirm.store'), ['password' => 'salah'])->assertSessionHasErrors();
+    $this->post(route('password.confirm.store'), ['password' => 'Lama12345'])->assertSessionHasNoErrors();
+    $this->get(route('security.edit'))->assertOk()->assertSee('Ganti kata sandi');
+
+    Livewire::test('pages::settings.security')
+        ->set('current_password', 'Lama12345')->set('password', 'Baru2026x')->set('password_confirmation', 'Baru2026x')
+        ->call('updatePassword')->assertHasNoErrors();
+    expect(Hash::check('Baru2026x', $u->fresh()->password))->toBeTrue();
 });
