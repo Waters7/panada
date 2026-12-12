@@ -125,46 +125,52 @@
     {{-- ================= BELUM MENGISI ================= --}}
     @if ($tab === 'belum')
         <section class="card p-5 space-y-4">
-            <div class="flex flex-wrap items-end gap-3">
-                <div class="flex-[1_1_240px]">
-                    <h2 class="font-head font-extrabold text-[18px]">Belum mengisi · {{ $belum->count() }} lulusan</h2>
-                    <p class="text-[14px] text-muted">Kontak dari verifikasi draft (lebih baru) atau dari akun tracer.</p>
-                </div>
+            <div>
+                <h2 class="font-head font-extrabold text-[18px]">Belum mengisi · {{ $belum->count() }} lulusan</h2>
+                <p class="text-[14px] text-muted">Kontak dari verifikasi draft (lebih baru) atau dari akun tracer. Tombol WA membuka WhatsApp ke nomor lulusan dengan pesan ajakan terisi. Klik judul kolom untuk mengurutkan.</p>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+                <div><label for="trCari" class="lbl text-[13px]">Cari nama atau NIM</label><input id="trCari" wire:model.live.debounce.300ms="cari" class="field min-h-[44px]"></div>
                 <div>
-                    <label for="trProdi" class="lbl text-[13px]">Prodi</label>
-                    <select id="trProdi" wire:model.live="prodiId" class="field min-h-[44px] w-auto pr-8">
+                    <label for="trProdi" class="lbl text-[13px]">Program studi</label>
+                    <select id="trProdi" wire:model.live="prodiId" class="field min-h-[44px]">
                         <option value="">Semua</option>
                         @foreach ($semuaProdi as $p) <option value="{{ $p->id }}">{{ $p->nama_singkat }}</option> @endforeach
                     </select>
                 </div>
-                <button type="button" wire:click="kirimMassal('email')" wire:confirm="Antrekan email pengingat ke {{ $belum->where('email_valid', true)->count() }} lulusan?" class="btn-primary min-h-[44px]">Kirim email massal</button>
-                <button type="button" wire:click="kirimMassal('wa')" @if (! $gateway) disabled title="Gateway WA belum diatur" @endif wire:confirm="Kirim WA lewat gateway ke {{ $belum->where('wa_valid', true)->count() }} lulusan (jeda {{ config('panada.wa.jeda_detik') }} detik per pesan)?" class="btn-outline min-h-[44px]">Kirim WA massal</button>
+                <div>
+                    <label for="trKontak" class="lbl text-[13px]">Kontak</label>
+                    <select id="trKontak" wire:model.live="kontak" class="field min-h-[44px]">
+                        <option value="">Semua</option><option value="wa">Ada nomor HP</option><option value="email">Ada email</option><option value="tanpa">Tanpa kontak</option>
+                    </select>
+                </div>
             </div>
-            @unless ($gateway)
-                <p class="text-[14px] text-muted">WA massal butuh gateway (isi PANADA_WA_GATEWAY dan PANADA_WA_TOKEN). Tanpa itu, kirim satu per satu lewat tombol WA yang membuka wa.me dengan pesan terisi.</p>
-            @endunless
+            @if ($kirimMassal)
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" wire:click="kirimMassal('email')" wire:confirm="Antrekan email pengingat ke {{ $belum->where('email_valid', true)->count() }} lulusan?" class="btn-primary min-h-[44px]">Kirim email massal</button>
+                    <button type="button" wire:click="kirimMassal('wa')" @if (! $gateway) disabled title="Gateway WA belum diatur" @endif wire:confirm="Kirim WA lewat gateway ke {{ $belum->where('wa_valid', true)->count() }} lulusan (jeda {{ config('panada.wa.jeda_detik') }} detik per pesan)?" class="btn-outline min-h-[44px]">Kirim WA massal</button>
+                </div>
+            @endif
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[820px] text-[14px]">
-                    <thead class="text-left text-muted border-b border-line">
-                        <tr><th class="py-2 pr-3">Lulusan</th><th class="py-2 pr-3">Email</th><th class="py-2 pr-3">WA</th><th class="py-2 pr-3">Status tracer</th><th class="py-2 pr-3">Terakhir diingatkan</th><th class="py-2"></th></tr>
-                    </thead>
+                <table class="tbl min-w-[900px]">
+                    <thead><tr><th class="w-12">No</th><th>Nama</th><th>Program studi</th><th>Email</th><th>No. handphone</th><th class="no-sort">WhatsApp</th></tr></thead>
                     <tbody>
                         @forelse ($belum as $x)
                             @php $l = $x['lulusan']; @endphp
-                            <tr wire:key="b{{ $l->id }}" class="border-b border-line align-top">
-                                <td class="py-2 pr-3"><span class="font-semibold">{{ $l->nama }}</span><br><span class="text-muted">{{ $l->nim }} · {{ $l->prodi->nama_singkat }}</span></td>
-                                <td class="py-2 pr-3 break-all">{{ $x['email'] ?: '–' }}@if ($x['email'] && ! $x['email_valid'])<br><span class="pill bg-cream text-warn-ink">perlu diperbarui</span>@endif</td>
-                                <td class="py-2 pr-3">{{ $x['wa'] ?: '–' }}@if ($x['wa'] && ! $x['wa_valid'])<br><span class="pill bg-cream text-warn-ink">perlu diperbarui</span>@endif</td>
-                                <td class="py-2 pr-3">{{ $x['status'] }}</td>
-                                <td class="py-2 pr-3">{{ $x['diingatkan'] ? \App\Support\Tanggal::indo(\Carbon\Carbon::parse($x['diingatkan'])) : '–' }}</td>
-                                <td class="py-2">
+                            <tr wire:key="b{{ $l->id }}">
+                                <td>{{ $loop->iteration }}</td>
+                                <td><span class="font-semibold">{{ $l->nama }}</span><br><span class="text-[13px] text-muted">{{ $l->nim }}</span></td>
+                                <td>{{ $l->prodi->nama_singkat }}</td>
+                                <td class="whitespace-nowrap">@if ($x['email'])<a href="mailto:{{ $x['email'] }}" class="hover:underline">{{ $x['email'] }}</a>@else – @endif @if ($x['email'] && ! $x['email_valid'])<br><span class="pill bg-cream text-warn-ink">perlu diperbarui</span>@endif</td>
+                                <td class="whitespace-nowrap">{{ $x['wa'] ?: '–' }}@if ($x['wa'] && ! $x['wa_valid'])<br><span class="pill bg-cream text-warn-ink">perlu diperbarui</span>@endif</td>
+                                <td>
                                     @if ($x['tautan'])
-                                        <a href="{{ $x['tautan'] }}" target="_blank" rel="noopener" wire:click="catatWa({{ $l->id }})" class="btn-outline btn-sm">WA</a>
-                                    @endif
+                                        <a href="{{ $x['tautan'] }}" target="_blank" rel="noopener" wire:click="catatWa({{ $l->id }})" class="btn-primary btn-sm" aria-label="Hubungi {{ $l->nama }} lewat WhatsApp">WA</a>
+                                    @else <span class="text-muted">–</span> @endif
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="py-4 text-muted">Semua lulusan di daftar ini sudah mengisi.</td></tr>
+                            <tr><td colspan="6" class="text-muted">Tidak ada lulusan pada pilihan ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

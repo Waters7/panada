@@ -27,7 +27,7 @@
                         </div>
                     </div>
                     <p class="mt-3 font-head font-bold text-[15px]">{{ $b['label'] }}</p>
-                    @if ($b['yudisium'])<p class="text-[13px] text-white/70">Yudisium {{ $b['yudisium'] }}</p>@endif
+                    @if ($b['wisuda'])<p class="text-[13px] text-white/70">{{ $b['wisuda'] }}</p>@endif
                     <p class="text-[13px] text-white/70">
                         @if (! $b['jumlah']) Data belum diimpor
                         @elseif ($b['buku'] && ! $b['buku']->terbit) {{ $b['jumlah'] }} alumni · belum terbit

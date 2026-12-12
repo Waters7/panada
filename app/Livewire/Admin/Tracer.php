@@ -37,6 +37,13 @@ class Tracer extends KomponenPetugas
     #[Url(as: 'prodi')]
     public ?int $prodiId = null;
 
+    #[Url]
+    public string $cari = '';
+
+    /** '' semua | wa | email | tanpa (tanpa kontak) */
+    #[Url]
+    public string $kontak = '';
+
     public $berkas;
 
     public string $cakupan = '';
@@ -122,7 +129,7 @@ class Tracer extends KomponenPetugas
 
     public function kirimMassal(string $kanal, PengingatTracer $p, RekapTracer $rekap): void
     {
-        abort_unless(in_array($kanal, ['wa', 'email'], true), 404);
+        abort_unless(config('panada.tracer.kirim_massal') && in_array($kanal, ['wa', 'email'], true), 404);
         if ($kanal === 'wa' && ! config('panada.wa.gateway')) {
             session()->flash('pesan', 'Gateway WA belum diatur (PANADA_WA_GATEWAY). Pakai tombol WA per lulusan.');
 
@@ -157,6 +164,15 @@ class Tracer extends KomponenPetugas
         if ($this->tab === 'belum') {
             $data['belum'] = $rekap->belumMengisi($this->tahun, $impor, $this->prodiId)
                 ->map(fn ($x) => $x + ['tautan' => $x['wa_valid'] ? $p->tautanWa($x['lulusan'], $x['wa']) : null]);
+            $kata = mb_strtolower(trim($this->cari));
+            $data['belum'] = $data['belum']->filter(fn ($x) => ($kata === '' || str_contains(mb_strtolower($x['lulusan']->nama), $kata) || str_contains($x['lulusan']->nim, $kata))
+                && match ($this->kontak) {
+                    'wa' => (bool) $x['wa'],
+                    'email' => (bool) $x['email'],
+                    'tanpa' => ! $x['wa'] && ! $x['email'],
+                    default => true,
+                })->values();
+            $data['kirimMassal'] = (bool) config('panada.tracer.kirim_massal');
             $data['semuaProdi'] = Prodi::orderBy('urutan')->get();
             $data['gateway'] = (bool) config('panada.wa.gateway');
         }

@@ -8,8 +8,8 @@
 
     @if (session('pesan')) <p class="ok" role="status">{{ session('pesan') }}</p> @endif
 
-    <div class="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-5 items-start">
-        <div class="space-y-5">
+    {{-- Daftar acara di kiri, isian acara lebar di kanan; peserta selebar halaman di bawahnya. --}}
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-5 items-start">
             <section class="card p-5 space-y-2">
                 <div class="flex items-center gap-3">
                     <h2 class="font-head font-extrabold text-[18px] flex-1">Acara</h2>
@@ -28,16 +28,18 @@
 
             <form wire:submit="simpan" class="card p-5 space-y-3">
                 <h2 class="font-head font-extrabold text-[18px]">{{ $acaraId ? 'Ubah acara' : 'Acara baru' }}</h2>
-                <div><label for="sNama" class="lbl">Nama acara</label><input id="sNama" wire:model="form.nama" class="field">@error('form.nama') <p class="err mt-1">{{ $message }}</p> @enderror</div>
-                <div class="grid sm:grid-cols-2 gap-3">
+                <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    <div class="xl:col-span-2"><label for="sNama" class="lbl">Nama acara</label><input id="sNama" wire:model="form.nama" class="field">@error('form.nama') <p class="err mt-1">{{ $message }}</p> @enderror</div>
                     <div><label for="sWaktu" class="lbl">Tanggal & jam</label><input id="sWaktu" type="datetime-local" wire:model="form.waktu" class="field">@error('form.waktu') <p class="err mt-1">{{ $message }}</p> @enderror</div>
                     <div><label for="sTahun" class="lbl">Tahun lulus peserta</label><input id="sTahun" type="number" wire:model="form.tahun_lulus" class="field">@error('form.tahun_lulus') <p class="err mt-1">{{ $message }}</p> @enderror</div>
                 </div>
-                <div><label for="sTempat" class="lbl">Tempat</label><input id="sTempat" wire:model="form.tempat" class="field">@error('form.tempat') <p class="err mt-1">{{ $message }}</p> @enderror</div>
-                <div><label for="sPejabat" class="lbl">Pejabat pengambil sumpah</label><input id="sPejabat" wire:model="form.pejabat" class="field" placeholder="mis. Direktur Poltekkes Kemenkes Manado">@error('form.pejabat') <p class="err mt-1">{{ $message }}</p> @enderror</div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div><label for="sTempat" class="lbl">Tempat</label><input id="sTempat" wire:model="form.tempat" class="field">@error('form.tempat') <p class="err mt-1">{{ $message }}</p> @enderror</div>
+                    <div><label for="sPejabat" class="lbl">Pejabat pengambil sumpah</label><input id="sPejabat" wire:model="form.pejabat" class="field" placeholder="mis. Direktur Poltekkes Kemenkes Manado">@error('form.pejabat') <p class="err mt-1">{{ $message }}</p> @enderror</div>
+                </div>
                 <fieldset>
                     <legend class="lbl">Prodi peserta</legend>
-                    <div class="grid sm:grid-cols-2 gap-2">
+                    <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
                         @foreach ($semuaProdi as $p)
                             <label class="opt"><input type="checkbox" value="{{ $p->id }}" wire:model="form.prodi_ids" class="w-5 h-5 accent-teal"> {{ $p->nama_singkat }}@if ($p->wajib_sumpah) <span class="pill bg-teal-soft text-teal-ink">wajib sumpah</span>@endif</label>
                         @endforeach
@@ -46,7 +48,7 @@
                 </fieldset>
                 <fieldset>
                     <legend class="lbl">Rohaniwan per agama (nama & tanda tangan di naskah)</legend>
-                    <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                         @foreach (\App\Services\SumpahService::AGAMA as $ag)
                             <div class="space-y-1" wire:key="ro{{ $ag }}">
                                 <label for="r{{ $ag }}" class="text-[13px] font-semibold">{{ $ag }}</label>
@@ -61,7 +63,7 @@
                 <fieldset>
                     <legend class="lbl">Nomor naskah per organisasi profesi</legend>
                     <p class="text-[13px] text-muted mb-2">Satu nomor untuk setiap organisasi profesi. Boleh dikosongkan.</p>
-                    <div class="grid sm:grid-cols-2 gap-2">
+                    <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
                         @foreach ($organisasi as $o)
                             <div wire:key="no{{ $o->id }}"><label for="no{{ $o->id }}" class="text-[13px] font-semibold">{{ $o->singkatan }}</label><input id="no{{ $o->id }}" wire:model="form.nomor_naskah.{{ $o->singkatan }}" class="field min-h-[44px]" placeholder="mis. PP.07.02/F.XXX/…/2026"></div>
                         @endforeach
@@ -70,22 +72,8 @@
                 <button class="btn-primary">Simpan & ambil peserta</button>
             </form>
 
-            <section class="card p-5 space-y-3">
-                <h2 class="font-head font-extrabold text-[18px]">Templat dokumen</h2>
-                <p class="text-[14px] text-muted">Makro: ${ACARA}, ${TANGGAL}, ${WAKTU}, ${TEMPAT}, ${PEJABAT}, ${AGAMA}, ${ROHANIAWAN}, ${JUMLAH}; per peserta ${NAMA}, ${NIM}, ${PRODI}. Sertifikat: bungkus satu halaman dengan ${PESERTA} … ${/PESERTA} agar diulang untuk setiap peserta.</p>
-                @foreach ($dokumen as $k => $d)
-                    <div class="rounded-xl border border-line p-3 space-y-2" wire:key="t{{ $k }}">
-                        <p class="font-semibold">{{ $d['label'] }} <span class="pill {{ $d['ada'] ? 'bg-teal-soft text-teal-ink' : 'bg-warn-bg text-warn-ink' }}">{{ $d['ada'] ? 'ada' : 'belum ada' }}</span></p>
-                        <div class="flex flex-wrap gap-2 items-center">
-                            <label for="tp{{ $k }}" class="sr-only">Unggah templat {{ $d['label'] }}</label>
-                            <input id="tp{{ $k }}" type="file" accept=".docx" wire:model="templat.{{ $k }}" class="text-[14px] flex-1 min-w-0">
-                            <button type="button" wire:click="unggahTemplat('{{ $k }}')" class="btn-outline btn-sm">Unggah</button>
-                        </div>
-                        @error("templat.$k") <p class="err">{{ $message }}</p> @enderror
-                    </div>
-                @endforeach
-            </section>
-        </div>
+            {{-- Templat dokumen (berita acara/sertifikat .docx) disembunyikan: format sumpah profesi tetap seperti sekarang. --}}
+    </div>
 
         <section class="card p-5 space-y-4">
             @if ($acara)
@@ -130,5 +118,4 @@
                 <p class="text-muted">Pilih acara atau buat acara baru untuk melihat peserta.</p>
             @endif
         </section>
-    </div>
 </div>

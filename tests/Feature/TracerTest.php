@@ -133,9 +133,18 @@ it('menandai kontak tidak valid dan mengantrekan pengingat email', function () {
     $l->update(['email' => 'nadya@example.com', 'no_wa' => '6281234567890']);
 
     Mail::fake();
-    Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)
+    // Tombol massal disembunyikan dulu; tabel tetap menampilkan email, nomor HP, dan tombol wa.me, dengan saringan.
+    $t = Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)
         ->set('tab', 'belum')
         ->assertSee('https://wa.me/6281234567890', false)
+        ->assertSee('nadya@example.com')->assertDontSee('Kirim email massal')
+        ->set('kontak', 'tanpa')->assertDontSee('nadya@example.com')
+        ->set('kontak', 'wa')->set('cari', 'nadya')->assertSee('6281234567890');
+    $t->call('kirimMassal', 'email')->assertNotFound();
+
+    config(['panada.tracer.kirim_massal' => true]);
+    Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)
+        ->set('tab', 'belum')->assertSee('Kirim email massal')
         ->call('kirimMassal', 'email');
 
     expect(Pengingat::where('lulusan_id', $l->id)->where('kanal', 'email')->value('status'))->toBe('terkirim');

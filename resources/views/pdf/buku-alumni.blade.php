@@ -70,11 +70,11 @@
                 </tr>
             @endforeach
         </table>
-        <p style="margin-top: 8mm; font-size: 9.5pt;">Setiap program studi diurutkan menurut nama, A sampai Z. Tanggal yudisium mengikuti SK Direktur.</p>
+        <p style="margin-top: 8mm; font-size: 9.5pt;">Setiap program studi diurutkan menurut predikat kelulusan (Pujian, lalu Sangat Memuaskan, lalu lainnya), kemudian nama A sampai Z. Alumni dikelompokkan menurut gelombang wisuda.</p>
     @elseif ($h['jenis'] === 'alumni')
         <table width="100%" class="kepala"><tr>
             <td class="serif" style="font-size: 17pt; font-weight: bold; color: #0D3F6E;">{{ $h['prodi'] }}</td>
-            <td align="right" style="font-size: 9pt; color: #55687A;">{{ $h['gelombang'] }}<br><b style="color: #0D3F6E;">{{ $h['wisuda'] }}</b><br>Jurusan {{ $h['jurusan'] }}</td>
+            <td align="right" style="font-size: 9pt; color: #55687A;">@if ($h['gelombang']){{ $h['gelombang'] }}<br>@endif<b style="color: #0D3F6E;">{{ $h['wisuda'] }}</b><br>Jurusan {{ $h['jurusan'] }}</td>
         </tr></table>
         @foreach ($h['alumni'] as $a)
             <table class="kartu" cellpadding="0" cellspacing="0"><tr>
@@ -91,7 +91,7 @@
                         <tr><td class="l">NIM</td><td>{{ $a['nim'] }}</td></tr>
                         <tr><td class="l">Prodi</td><td>{{ $a['prodi'] }}</td></tr>
                         <tr><td class="l">Lahir</td><td>{{ $a['lahir'] }}</td></tr>
-                        <tr><td class="l">Yudisium</td><td>{{ $a['yudisium'] }}</td></tr>
+                        <tr><td class="l">Predikat</td><td>{{ $a['predikat'] }}</td></tr>
                         <tr><td class="l">Judul KTI</td><td><i>{{ $a['judul'] ?: '–' }}</i></td></tr>
                     </table>
                 </td>

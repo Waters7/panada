@@ -30,7 +30,7 @@ class BukuAlumniController extends Controller
     {
         abort_unless($this->buku->bolehDibaca($tahun), 404);
         $urut = array_key_exists($request->query('urut'), BukuAlumniService::URUTAN) ? $request->query('urut') : 'nama';
-        $jumlahGel = $this->buku->gelombangTahun($tahun)->count();
+        $jumlahGel = $this->buku->wisudaTahun($tahun)->count();
         if ($gel === null && $jumlahGel > 1) {
             return redirect()->route('buku.rak');      // tiap gelombang punya buku sendiri
         }
@@ -49,7 +49,7 @@ class BukuAlumniController extends Controller
     public function pdf(Request $request, int $tahun, BukuAlumniPdf $pdf, ?int $gel = null): Response
     {
         abort_unless($this->buku->bolehDibaca($tahun), 404);
-        abort_if($gel !== null && ($gel < 1 || $gel > $this->buku->gelombangTahun($tahun)->count()), 404);
+        abort_if($gel !== null && ($gel < 1 || $gel > $this->buku->wisudaTahun($tahun)->count()), 404);
         $urut = array_key_exists($request->query('urut'), BukuAlumniService::URUTAN) ? $request->query('urut') : 'nama';
         $nama = 'buku-alumni-'.$tahun.($gel ? "-gelombang-{$gel}" : '');
 

@@ -62,11 +62,11 @@ it('menyusun buku 2 alumni per halaman, urut prodi lalu nama A–Z, dengan dafta
         ->and($alumni->every(fn ($h) => count($h['alumni']) >= 1 && count($h['alumni']) <= BukuAlumniService::PER_HALAMAN))->toBeTrue()
         ->and($alumni->sum(fn ($h) => count($h['alumni'])))->toBe(Lulusan::count());
 
-    // Urutan: prodi (urutan master), lalu nama A–Z.
+    // Urutan: prodi (urutan master), predikat (Pujian → Sangat Memuaskan → lainnya), lalu nama A–Z.
     $urutan = Prodi::pluck('urutan', 'nama_singkat');
-    $daftar = $alumni->flatMap(fn ($h) => array_map(fn ($a) => [$urutan[$a['prodi']], Str::lower(Str::ascii($a['nama']))], $h['alumni']))->values()->all();
+    $daftar = $alumni->flatMap(fn ($h) => array_map(fn ($a) => [$urutan[$a['prodi']], BukuAlumniService::peringkatPredikat($a['predikat']), Str::lower(Str::ascii($a['nama']))], $h['alumni']))->values()->all();
     $terurut = $daftar;
-    usort($terurut, fn ($x, $y) => [$x[0], $x[1]] <=> [$y[0], $y[1]]);
+    usort($terurut, fn ($x, $y) => $x <=> $y);
     expect($daftar)->toBe($terurut);
 
     // Halaman di daftar isi menunjuk halaman pertama prodi itu; halaman penuh kecuali terakhir per prodi.
@@ -223,4 +223,41 @@ it('mengatur format sumprof lalu mencetak naskah per gelombang dari menu alumni'
     $this->get(route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id]))->assertOk();
     $this->get(route('admin.sumpah.pengaturan'))->assertOk()->assertSee('Pengaturan format sumprof');
     $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.sumpah.naskah.gelombang', $g))->assertForbidden();
+});
+
+it('menampilkan predikat dan mendahulukan Pujian, lalu Sangat Memuaskan, di setiap prodi', function () {
+    $prodiId = Lulusan::groupBy('prodi_id')->havingRaw('count(*) >= 3')->value('prodi_id');
+    $isi = Lulusan::where('prodi_id', $prodiId)->orderByDesc('nama')->take(3)->get();
+    $isi[0]->forceFill(['predikat' => 'Memuaskan'])->save();
+    $isi[1]->forceFill(['predikat' => 'Sangat Memuaskan'])->save();
+    $isi[2]->forceFill(['predikat' => 'Pujian'])->save();
+    Lulusan::where('prodi_id', $prodiId)->whereNotIn('id', $isi->pluck('id'))->update(['predikat' => 'Memuaskan']);
+
+    $b = app(BukuAlumniService::class)->susun(2026, untukCetak: true);
+    $kartu = collect($b['halaman'])->where('jenis', 'alumni')->where('prodi_id', $prodiId)->flatMap(fn ($h) => $h['alumni'])->values();
+
+    expect($kartu[0]['nim'])->toBe($isi[2]->nim)->and($kartu[0]['predikat'])->toBe('Pujian')
+        ->and($kartu[1]['nim'])->toBe($isi[1]->nim)->and($kartu[1]['predikat'])->toBe('Sangat Memuaskan');
+});
+
+it('menggabungkan yudisium berbeda yang diwisuda bersama dalam satu buku, dan menulis tanggal wisuda', function () {
+    $gAsal = $this->l->gelombang;
+    $gAsal->update(['tanggal_wisuda' => '2026-10-02']);
+    $gMei = GelombangYudisium::create([
+        'nama' => 'Yudisium Mei', 'tahun_akademik' => '2025/2026', 'nomor_sk' => 'SK-UJI-MEI',
+        'tanggal_lulus' => '2026-05-25', 'tanggal_wisuda' => '2026-10-02',
+    ]);
+    $susulan = Lulusan::where('id', '!=', $this->l->id)->first();
+    $susulan->update(['gelombang_id' => $gMei->id]);
+
+    expect(app(BukuAlumniService::class)->wisudaTahun(2026))->toHaveCount(1);
+    $b = app(BukuAlumniService::class)->susun(2026, untukCetak: true);
+    $alumni = collect($b['halaman'])->where('jenis', 'alumni');
+    expect($alumni->flatMap(fn ($h) => array_column($h['alumni'], 'nim')))->toContain($susulan->nim, $this->l->nim)
+        ->and($alumni->first()['wisuda'])->toBe('Wisuda 2 Oktober 2026')
+        ->and($b['gelombang'])->toBe('Wisuda 2 Oktober 2026');
+
+    $this->actingAs($this->l, 'lulusan')->get(route('buku.rak'))->assertOk()
+        ->assertSee('Wisuda 2 Oktober 2026')->assertDontSee('Gelombang 2');
+    $this->get(route('buku.baca', 2026))->assertOk();
 });
