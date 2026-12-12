@@ -84,6 +84,7 @@
                     @foreach ($komponen as $k => [$label, $nilai])
                         <div><dt class="text-muted text-[14px]">{{ $label }}</dt><dd class="font-semibold">{{ $v->{$k.'_ok'} ? 'Sesuai' : 'Tidak sesuai → '.($v->koreksi[$k]['benar'] ?? '') }}</dd></div>
                     @endforeach
+                    @if ($l->judul_tugas_akhir)<div class="sm:col-span-2"><dt class="text-muted text-[14px]">Judul tugas akhir</dt><dd class="font-semibold">{{ $l->judul_tugas_akhir }}</dd></div>@endif
                     @if ($v->nik_status)<div><dt class="text-muted text-[14px]">NIK</dt><dd class="font-semibold">{{ $v->labelNik() }}</dd></div>@endif
                     <div><dt class="text-muted text-[14px]">Dikirim</dt><dd class="font-semibold">{{ Tanggal::indo($v->created_at) }} {{ $v->created_at->format('H.i') }}</dd></div>
                 </dl>
@@ -241,6 +242,13 @@
                 </div>
                 <p class="text-[14px] text-body border-t border-line pt-3"><strong>Tracer study:</strong> NIK, nama, NIM, email, dan nomor WhatsApp dipakai untuk mencocokkan jawaban tracer study dengan data Anda. Saat mengisi tracer study, tulis data yang <strong>sama persis</strong> dengan di sini.</p>
             </fieldset>
+
+            <div class="card p-4 sm:p-5 space-y-2">
+                <label for="judul_tugas_akhir" class="lbl">Judul tugas akhir (KTI / skripsi / laporan tugas akhir)</label>
+                <textarea id="judul_tugas_akhir" name="judul_tugas_akhir" rows="3" maxlength="500" class="field py-3">{{ old('judul_tugas_akhir', $l->judul_tugas_akhir) }}</textarea>
+                <p class="text-[14px] text-muted">Tulis lengkap sesuai lembar pengesahan. Judul ini dimuat di buku alumni.</p>
+                @error('judul_tugas_akhir') <p class="err">{{ $message }}</p> @enderror
+            </div>
 
             <label class="card p-4 sm:p-5 flex gap-3 items-start text-[15px] leading-relaxed">
                 <input name="pernyataan" type="checkbox" value="1" class="w-6 h-6 mt-0.5 accent-teal shrink-0" @checked(old('pernyataan'))>

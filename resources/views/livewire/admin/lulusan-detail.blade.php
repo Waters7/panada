@@ -116,6 +116,7 @@
                         <div><dt class="text-muted text-[13px]">IPK · Predikat</dt><dd>{{ $l->ipk ?? '—' }} · {{ $l->predikat ?? '—' }}</dd></div>
                         <div><dt class="text-muted text-[13px]">Tanggal lulus</dt><dd>{{ Tanggal::indo($l->gelombang->tanggal_lulus) }}</dd></div>
                         <div><dt class="text-muted text-[13px]">Sisa tampilan draft</dt><dd>{{ $sisaKuota }} dari {{ $l->kuota_draft }}</dd></div>
+                        <div class="sm:col-span-2"><dt class="text-muted text-[13px]">Judul tugas akhir (buku alumni)</dt><dd>{{ $l->judul_tugas_akhir ?: 'Belum diisi lulusan' }}</dd></div>
                     </dl>
                 @else
                     <form wire:submit="simpanData" class="grid sm:grid-cols-2 gap-3">
@@ -128,6 +129,7 @@
                         <div class="grid grid-cols-2 gap-3">
                             <div><label class="lbl" for="dJk">JK</label><select id="dJk" wire:model="data.jk" class="field"><option value="">—</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
                             <div><label class="lbl" for="dAg">Agama</label><select id="dAg" wire:model="data.agama" class="field"><option value="">—</option>@foreach (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'] as $a)<option>{{ $a }}</option>@endforeach</select></div>
+                            <div class="sm:col-span-2"><label class="lbl" for="dJudul">Judul tugas akhir</label><textarea id="dJudul" wire:model="data.judul_tugas_akhir" rows="2" maxlength="500" class="field py-3"></textarea>@error('data.judul_tugas_akhir') <p class="err">{{ $message }}</p> @enderror</div>
                         </div>
                         <div class="sm:col-span-2 flex gap-2.5"><button class="btn-primary btn-sm">Simpan koreksi</button><button type="button" wire:click="$set('ubahData', false)" class="btn-outline btn-sm">Batal</button></div>
                     </form>

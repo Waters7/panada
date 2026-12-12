@@ -9,6 +9,7 @@ use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Lulusan;
 use App\Models\Penandatangan;
+use App\Services\BukuAlumniService;
 use App\Services\YudisiumImporter;
 use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
@@ -113,10 +114,13 @@ it('menjalankan alur lulusan: masuk, buka draft, kirim verifikasi', function () 
         'nama_ok' => '1', 'nim_ok' => '1', 'ttl_ok' => '0', 'ttl_benar' => 'Langowan, 23 Juli 2002',
         'bukti_ttl' => UploadedFile::fake()->image('ktp.jpg', 400, 300),
         'ttd_nama' => $png, 'ttd_nim' => $png, 'ttd_ttl' => $png, 'nik_ok' => '1',
+        'judul_tugas_akhir' => 'Hubungan Pola Tidur dengan Prestasi Belajar Mahasiswa Fiktif',
     ])->assertSessionHasNoErrors()->assertRedirect(route('lulusan.draft'));
 
     $l->refresh();
-    expect($l->tahap)->toBe(TahapIjazah::DikirimLulusan);
+    expect($l->tahap)->toBe(TahapIjazah::DikirimLulusan)
+        ->and($l->judul_tugas_akhir)->toBe('Hubungan Pola Tidur dengan Prestasi Belajar Mahasiswa Fiktif')
+        ->and(app(BukuAlumniService::class)->kartu($l)['judul'])->toBe($l->judul_tugas_akhir);
     expect($l->verifikasiTerakhir->kode_verifikasi)->toStartWith('PND-');
 
     $this->get(route('lulusan.lembar'))->assertOk()->assertHeader('content-type', 'application/pdf');
@@ -268,6 +272,7 @@ function kirimVerifikasi(array $ubah = [])
         'foto' => UploadedFile::fake()->image('foto.jpg', 600, 800),
         'nama_ok' => '1', 'nim_ok' => '1', 'ttl_ok' => '1',
         'ttd_nama' => $png, 'ttd_nim' => $png, 'ttd_ttl' => $png,
+        'judul_tugas_akhir' => 'Gambaran Pengetahuan Remaja tentang Gizi Seimbang (Data Fiktif)',
     ], $ubah));
 }
 

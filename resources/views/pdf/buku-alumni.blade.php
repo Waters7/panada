@@ -93,6 +93,7 @@
                         <tr><td class="l">Lahir</td><td>{{ $a['lahir'] }}</td></tr>
                         <tr><td class="l">Yudisium</td><td>{{ $a['yudisium'] }}</td></tr>
                         <tr><td class="l">Wisuda</td><td>{{ $a['wisuda'] }}</td></tr>
+                        @if ($a['judul'])<tr><td class="l">Tugas akhir</td><td><i>{{ $a['judul'] }}</i></td></tr>@endif
                     </table>
                 </td>
             </tr></table>

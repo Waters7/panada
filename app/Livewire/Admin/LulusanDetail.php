@@ -55,7 +55,7 @@ class LulusanDetail extends KomponenPetugas
         $l = $this->lulusan;
         $this->data = [
             'nama' => $l->nama, 'nim' => $l->nim, 'tempat_lahir' => $l->tempat_lahir, 'tanggal_lahir' => $l->tanggal_lahir,
-            'nik' => '', 'jk' => $l->jk, 'agama' => $l->agama,
+            'nik' => '', 'jk' => $l->jk, 'agama' => $l->agama, 'judul_tugas_akhir' => (string) $l->judul_tugas_akhir,
         ];
     }
 
@@ -234,6 +234,7 @@ class LulusanDetail extends KomponenPetugas
             'data.nik' => 'nullable|digits:16',
             'data.jk' => 'nullable|in:L,P',
             'data.agama' => 'nullable|in:Islam,Kristen,Katolik,Hindu,Buddha,Konghucu',
+            'data.judul_tugas_akhir' => 'nullable|string|max:500',
         ], ['data.nim.regex' => 'NIM harus 8–15 digit angka.', 'data.nim.unique' => 'NIM ini sudah dipakai lulusan lain.', 'data.nik.digits' => 'NIK harus 16 digit.', 'data.tanggal_lahir.date_format' => 'Pilih tanggal lahir dari pemilih tanggal.']);
 
         $l = $this->lulusan;
@@ -244,6 +245,7 @@ class LulusanDetail extends KomponenPetugas
             'tanggal_lahir' => $this->data['tanggal_lahir'],
             'jk' => $this->data['jk'] ?: null,
             'agama' => $this->data['agama'] ?: null,
+            'judul_tugas_akhir' => trim(preg_replace('/\s+/', ' ', (string) ($this->data['judul_tugas_akhir'] ?? ''))) ?: null,
         ];
         $lama = [];
         foreach ($baru as $k => $v) {

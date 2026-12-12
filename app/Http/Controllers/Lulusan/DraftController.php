@@ -147,6 +147,7 @@ class DraftController extends Controller
         $f = config('panada.foto');
         $aturan = [
             'pernyataan' => ['accepted'],
+            'judul_tugas_akhir' => ['required', 'string', 'min:10', 'max:500'],
             'email' => ['required', 'email:rfc', 'max:120', 'confirmed'],
             'no_wa' => ['required', 'string', function ($a, $v, $gagal) {
                 if (! Normalisasi::wa($v)) {
@@ -157,6 +158,9 @@ class DraftController extends Controller
         ];
         $pesan = [
             'pernyataan.accepted' => 'Centang pernyataan sebelum mengirim.',
+            'judul_tugas_akhir.required' => 'Judul tugas akhir wajib diisi (untuk buku alumni).',
+            'judul_tugas_akhir.min' => 'Judul tugas akhir terlalu pendek; tulis lengkap sesuai lembar pengesahan.',
+            'judul_tugas_akhir.max' => 'Judul tugas akhir maksimal 500 karakter.',
             'email.required' => 'Email aktif wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.confirmed' => 'Ulangi email harus sama.',

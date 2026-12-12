@@ -158,6 +158,7 @@ class BukuAlumniService
             'lahir' => trim(($l->tempat_lahir ?: '').($tgl ? ', '.$tgl : ''), ', ') ?: '–',
             'yudisium' => Tanggal::indo($l->gelombang->tanggal_lulus),
             'wisuda' => $l->gelombang->tanggal_wisuda ? Tanggal::indo($l->gelombang->tanggal_wisuda) : 'belum dijadwalkan',
+            'judul' => $l->judul_tugas_akhir,
             'inisial' => self::inisial($l->nama),
             'foto' => $foto ? ($untukCetak ? storage_path('app/private/'.$l->foto_path) : route('buku.foto', $l)) : null,
         ];

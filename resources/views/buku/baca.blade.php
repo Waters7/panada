@@ -153,7 +153,7 @@
                         ${a.foto ? `<img src="${a.foto}" alt="Pas foto ${esc(a.nama)}" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-[1.2cqw]">`
                                  : `<div class="bsiluet aspect-[3/4] rounded-[1.2cqw] flex items-center justify-center font-serif font-semibold text-[8cqw] text-navy" aria-hidden="true">${esc(a.inisial)}</div>`}
                         <div class="text-[2.7cqw] leading-[1.45] bteks"><p class="m-0 mb-[1.2cqw] font-serif font-bold text-[4.2cqw] leading-tight text-navy">${esc(a.nama)}</p>
-                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Yudisium</b> ${esc(a.yudisium)}<br><b class="text-navy">Wisuda</b> ${esc(a.wisuda)}</div></div>`).join('')}
+                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Yudisium</b> ${esc(a.yudisium)}<br><b class="text-navy">Wisuda</b> ${esc(a.wisuda)}${a.judul ? `<br><b class="text-navy">Tugas akhir</b> <i>${esc(a.judul)}</i>` : ''}</div></div>`).join('')}
                     </div>${this.kaki(no)}</div>`;
             },
         };

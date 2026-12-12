@@ -75,6 +75,7 @@ class VerifikasiDraftService
                 'email' => strtolower(trim($data['email'])),
                 'no_wa' => Normalisasi::wa($data['no_wa']),
                 'foto_path' => $fotoPath,
+                'judul_tugas_akhir' => trim(preg_replace('/\s+/', ' ', $data['judul_tugas_akhir'])),
             ])->save();
 
             $oleh = $l->pelaku();
