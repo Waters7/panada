@@ -26,6 +26,7 @@ jobs:
           cp .env.docker.example .env
           sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|; s|^DB_PASSWORD=.*|DB_PASSWORD=ci-rahasia|; s|^DB_ROOT_PASSWORD=.*|DB_ROOT_PASSWORD=ci-root|; s|^DOMAIN=.*|DOMAIN=:80|; s|^SESSION_SECURE_COOKIE=.*|SESSION_SECURE_COOKIE=false|" .env
           docker compose up -d --build db app
+          docker compose ps
           for i in $(seq 1 60); do
             kode=$(docker compose exec -T app curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/masuk-lulusan || true)
             echo "Percobaan $i: HTTP $kode"; [ "$kode" = 200 ] && break; sleep 3

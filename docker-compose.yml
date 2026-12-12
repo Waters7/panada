@@ -17,6 +17,9 @@ services:
   app:
     <<: *app
     command: web
+    # Hanya dari server itu sendiri; Nginx host (atau Caddy) meneruskan domain ke sini.
+    ports:
+      - "${APP_PORT:-127.0.0.1:8080}:80"
 
   queue:
     <<: *app
@@ -45,8 +48,10 @@ services:
       timeout: 5s
       retries: 30
 
+  # Opsional untuk server kosong tanpa Nginx: `docker compose --profile caddy up -d`
   caddy:
     image: caddy:2
+    profiles: [caddy]
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}

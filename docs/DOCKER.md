@@ -1,11 +1,15 @@
 # Menjalankan PANADA dengan Docker
 
-Satu perintah menyalakan semuanya: **app** (Nginx + PHP 8.4-FPM), **queue** (2 pekerja antrean: notifikasi email/WA), **scheduler** (jadwal + cadangan harian 01.30), **db** (MySQL 8.4) dan **caddy** (HTTPS otomatis Let's Encrypt).
+Satu perintah menyalakan semuanya: **app** (Nginx + PHP 8.4-FPM), **queue** (2 pekerja antrean: notifikasi email/WA), **scheduler** (jadwal + cadangan harian 01.30) dan **db** (MySQL 8.4).
+
+Server produksi: **103.181.182.168** (Ubuntu, sudah ada Nginx). Nginx host memegang port 80/443 + HTTPS (certbot) dan meneruskan domain ke kontainer di `127.0.0.1:8080`.
 
 ```
-Internet ──443──► caddy ──► app (nginx+php-fpm) ──► db (MySQL)
-                              queue ×2, scheduler ──┘      volume: db, storage
+Internet ──443──► Nginx host (certbot) ──► 127.0.0.1:8080 app (nginx+php-fpm) ──► db (MySQL)
+                                                  queue ×2, scheduler ──┘     volume: db, storage
 ```
+
+Server kosong tanpa Nginx? Pakai Caddy bawaan (HTTPS otomatis): hapus baris `APP_PORT` di `.env`, lalu `docker compose --profile caddy up -d`.
 
 Data yang harus dijaga ada di dua volume: `panada_db` (basis data) dan `panada_storage` (berkas unggahan, huruf ijazah, cadangan, log). Image bisa dibangun ulang kapan saja tanpa kehilangan data.
 
@@ -30,9 +34,17 @@ sed -i "s|^APP_KEY=.*|APP_KEY=$(docker compose run --rm --no-deps app php -r 'ec
 # Nyalakan (migrasi otomatis saat app mulai)
 docker compose up -d
 docker compose exec app php artisan db:seed --force     # data master + peran (pertama kali saja)
+curl -I http://127.0.0.1:8080/masuk-lulusan             # harus HTTP 200
+
+# Nginx host → kontainer, lalu HTTPS
+DOMAIN=panada.poltekkes-manado.ac.id
+sed "s/__DOMAIN__/$DOMAIN/g" deploy/nginx-docker-proxy.conf | sudo tee /etc/nginx/sites-available/panada
+sudo ln -sf /etc/nginx/sites-available/panada /etc/nginx/sites-enabled/panada
+sudo nginx -t && sudo systemctl reload nginx
+sudo apt-get install -y certbot python3-certbot-nginx && sudo certbot --nginx -d $DOMAIN
 ```
 
-Buka `https://panada.poltekkes-manado.ac.id` — sertifikat HTTPS dibuat otomatis oleh Caddy dalam 1–2 menit.
+Buka `https://panada.poltekkes-manado.ac.id`.
 
 ## 2. Berkas yang disalin manual
 
