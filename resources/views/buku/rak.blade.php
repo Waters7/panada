@@ -11,9 +11,19 @@
                 @else
                     <div class="text-left opacity-50 cursor-not-allowed" aria-disabled="true">
                 @endif
-                    <div class="relative aspect-[3/4] rounded-r-xl rounded-l-sm {{ $ada ? 'bg-teal group-hover:-translate-y-2 group-hover:-rotate-1' : 'bg-navy' }} shadow-[6px_8px_0_rgba(0,0,0,.25)] border-l-[10px] border-navy-deep p-4 flex flex-col justify-between transition">
-                        <img src="{{ asset('img/panada-ikon.svg') }}" alt="" class="w-14 h-14 rounded-xl bg-cream">
-                        <div><p class="font-serif font-bold text-[30px] leading-none">{{ $b['tahun'] }}</p><p class="font-head font-bold text-[13px] mt-1">Buku Alumni</p></div>
+                    {{-- Sampul sama dengan halaman pertama buku (latar putih, logo Kemenkes Poltekkes Manado) --}}
+                    <div class="@container relative aspect-[3/4] rounded-r-xl rounded-l-sm bpage-sampul {{ $ada ? 'group-hover:-translate-y-2 group-hover:-rotate-1' : '' }} shadow-[6px_8px_0_rgba(0,0,0,.25)] border-l-[10px] border-navy-deep transition overflow-hidden">
+                        <div class="absolute inset-0 flex flex-col items-center text-center px-[8cqw] pt-[14cqw] pb-[6cqw]">
+                            <img src="{{ asset('img/kemenkes-poltekkes.png') }}" alt="Kemenkes Poltekkes Manado" class="w-[80cqw] h-auto">
+                            <div class="h-[0.8cqw] w-[24cqw] bg-teal mt-[10cqw]"></div>
+                            <p class="mt-[6cqw] font-serif font-bold text-[12cqw] leading-none text-navy">Buku Alumni</p>
+                            @if ($b['tahunAkademik'])<p class="mt-[3.5cqw] font-head font-semibold text-[4.4cqw] text-navy">Tahun Akademik {{ $b['tahunAkademik'] }}</p>@endif
+                            <p class="mt-[2.5cqw] font-serif font-bold text-[8cqw] leading-none text-teal">{{ $b['tahun'] }}</p>
+                            <div class="mt-auto w-full flex items-end justify-between gap-[4cqw]">
+                                <div class="text-left"><p class="text-[3cqw] text-muted leading-none">powered by</p><img src="{{ asset('img/panada.svg') }}" alt="PANADA" class="h-[8cqw] w-auto mt-[1cqw]"></div>
+                                <img src="{{ asset('img/slogan-bbb.png') }}" alt="Bergerak, Inovatif, Berdampak" class="h-[11cqw] w-auto">
+                            </div>
+                        </div>
                     </div>
                     <p class="mt-3 font-head font-bold text-[15px]">Lulusan {{ $b['tahun'] }}</p>
                     <p class="text-[13px] text-white/70">

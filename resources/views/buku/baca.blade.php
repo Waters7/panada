@@ -19,9 +19,9 @@
         <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Penanda program studi">
             @foreach ($daftar_isi as $d)
                 <button type="button" x-on:click="ke({{ $d['halaman'] - 1 }})"
-                    :class="prodiAktif === @js($d['prodi']) ? 'bg-lime text-navy' : 'bg-white/10'"
-                    :aria-current="prodiAktif === @js($d['prodi']) ? 'true' : 'false'"
-                    class="shrink-0 min-h-[40px] px-3.5 rounded-full border border-white/25 text-[13px] font-head font-bold whitespace-nowrap">{{ $d['prodi'] }}</button>
+                    :class="prodiAktif === @js($d['kunci']) ? 'bg-lime text-navy' : 'bg-white/10'"
+                    :aria-current="prodiAktif === @js($d['kunci']) ? 'true' : 'false'"
+                    class="shrink-0 min-h-[40px] px-3.5 rounded-full border border-white/25 text-[13px] font-head font-bold whitespace-nowrap"><span class="opacity-70">Gel. {{ $d['gel_no'] }} ·</span> {{ $d['prodi'] }}</button>
             @endforeach
         </nav>
 
@@ -88,7 +88,7 @@
                 const n = this.hal.length;
                 return this.hp || this.idx + 1 >= n ? `Halaman ${this.idx + 1} dari ${n}` : `Halaman ${this.idx + 1}–${this.idx + 2} dari ${n}`;
             },
-            get prodiAktif() { return this.tampil.map((i) => this.hal[i].prodi).find(Boolean) ?? null; },
+            get prodiAktif() { return this.tampil.map((i) => this.hal[i].kunci).find(Boolean) ?? null; },
             rapikan() { if (!this.hp && this.idx % 2 === 0) this.idx = Math.max(1, this.idx - 1); },
             cariHal(f) { return this.hal.findIndex((h) => h.alumni && h.alumni.some(f)); },
             async ke(to) {
@@ -139,13 +139,13 @@
                 if (h.jenis === 'sambutan') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Sambutan Direktur')}
                     <div class="text-[2.6cqw] leading-relaxed bteks whitespace-pre-line text-justify">${esc(sambutan)}</div>${this.kaki(no)}</div>`;
                 if (h.jenis === 'daftar_isi') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Daftar Isi')}
-                    ${h.isi.map((t) => `<button type="button" data-ke="${t.halaman - 1}" class="flex w-full items-baseline gap-[1.5cqw] py-[1.6cqw] text-left font-head font-semibold text-[3.2cqw] text-navy cursor-pointer">
+                    ${h.isi.map((t, k) => `${k === 0 || h.isi[k - 1].gelombang !== t.gelombang ? `<p class="mt-[3cqw] mb-[0.5cqw] text-[2.4cqw] font-head font-bold uppercase tracking-wide text-teal">${esc(t.gelombang)}</p>` : ''}<button type="button" data-ke="${t.halaman - 1}" class="flex w-full items-baseline gap-[1.5cqw] py-[1.6cqw] text-left font-head font-semibold text-[3.2cqw] text-navy cursor-pointer">
                         <span>${esc(t.prodi)}</span><span class="flex-1 border-b-[0.3cqw] border-dotted border-muted"></span><span>${t.halaman}</span></button>`).join('')}
                     <p class="mt-[5cqw] text-[2.6cqw] leading-normal bteks">Setiap program studi diurutkan menurut nama, A sampai Z. Tanggal yudisium mengikuti SK Direktur.</p>${this.kaki(no)}</div>`;
                 if (h.jenis === 'penutup') return `<div class="absolute inset-0 flex items-center justify-center"><img src="${ikon}" alt="" class="w-[30cqw] opacity-50"></div>`;
                 return `<div class="absolute inset-0 pt-[7cqw] px-[8cqw] pb-[10cqw] flex flex-col">
                     <div class="flex justify-between items-baseline gap-[2cqw] border-b-[0.6cqw] border-teal-bright pb-[1.5cqw]">
-                        <span class="font-serif font-bold text-[4.6cqw]">${esc(h.prodi)}</span><span class="text-[2.4cqw] bredup">Jurusan ${esc(h.jurusan)}</span></div>
+                        <span class="font-serif font-bold text-[4.6cqw]">${esc(h.prodi)}</span><span class="text-[2.4cqw] bredup text-right">${esc(h.gelombang)}<br>Jurusan ${esc(h.jurusan)}</span></div>
                     <div class="flex-1 grid grid-rows-3 gap-[2.5cqw] mt-[3cqw]">
                     ${h.alumni.map((a) => `<div class="bkartu grid grid-cols-[23cqw_1fr] gap-[4cqw] items-center p-[2.5cqw] rounded-[2cqw] ${this.cocok(a) || a.id === saya ? 'outline-[0.6cqw] outline-solid outline-lime' : ''}">
                         ${a.foto ? `<img src="${a.foto}" alt="Pas foto ${esc(a.nama)}" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-[1.2cqw]">`

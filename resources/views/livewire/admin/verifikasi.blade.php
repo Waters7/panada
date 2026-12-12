@@ -34,31 +34,45 @@
         </div>
     </div>
 
-    <div class="space-y-2.5">
-        @forelse ($daftar as $l)
-            <a href="{{ route('admin.lulusan', $l) }}" wire:navigate @class(['card p-4 flex flex-wrap items-center gap-3 hover:border-teal', 'border-warn-line bg-warn-bg' => $l->masalah_terbuka])>
-                <div class="flex-[1_1_240px]">
-                    <p class="font-head font-bold">{{ $l->nama }}</p>
-                    <p class="text-[14px] text-muted">{{ $l->nim }} · {{ $l->prodi->nama_singkat }}</p>
-                </div>
-                <span class="pill bg-cream text-ink">{{ $l->tahap->label() }}</span>
-                @if ($l->tahap === \App\Enums\TahapIjazah::DikirimLulusan && $l->verifikasiTerakhir)
-                    @if ($l->verifikasiTerakhir->lembar_diterima_at)
-                        <span class="pill bg-teal-soft text-teal-ink">Lembar cetak diterima</span>
-                    @else
-                        <span class="pill bg-warn-bg text-warn-ink">Lembar cetak belum diserahkan</span>
-                    @endif
-                @endif
-                @if ($l->verifikasiTerakhir && ! $l->verifikasiTerakhir->semuaSesuai())
-                    <span class="pill bg-warn-bg text-warn-ink">Ada koreksi</span>
-                @endif
-                @if ($l->masalah_terbuka)
-                    <span class="pill bg-warn-bg text-warn-ink border border-warn-line">Bermasalah</span>
-                @endif
-            </a>
-        @empty
-            <p class="card p-5 text-muted">Tidak ada lulusan di daftar ini.</p>
-        @endforelse
+    <div class="card overflow-x-auto">
+        <table class="tbl min-w-[820px]">
+            <thead>
+                <tr><th class="w-12">No</th><th>Nama</th><th>NIM</th><th>Tempat, tanggal lahir</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+            @forelse ($daftar as $l)
+                <tr wire:key="v{{ $l->id }}" @class(['bg-warn-bg' => $l->masalah_terbuka])>
+                    <td class="text-muted">{{ $daftar->firstItem() + $loop->index }}</td>
+                    <td><span class="font-semibold">{{ $l->nama }}</span><div class="text-[13px] text-muted">{{ $l->prodi->nama_singkat }}</div></td>
+                    <td class="whitespace-nowrap">{{ $l->nim }}</td>
+                    <td>{{ trim(($l->tempat_lahir ?: '').($l->tanggal_lahir ? ', '.\App\Support\Tanggal::indo(\Carbon\Carbon::parse($l->tanggal_lahir)) : ''), ', ') ?: '—' }}</td>
+                    <td>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="pill bg-cream text-ink whitespace-nowrap">{{ $l->tahap->label() }}</span>
+                            @if ($l->tahap === \App\Enums\TahapIjazah::DikirimLulusan && $l->verifikasiTerakhir)
+                                @if ($l->verifikasiTerakhir->lembar_diterima_at)
+                                    <span class="pill bg-teal-soft text-teal-ink">Lembar cetak diterima</span>
+                                @else
+                                    <span class="pill bg-warn-bg text-warn-ink">Lembar cetak belum diserahkan</span>
+                                @endif
+                            @endif
+                            @if ($l->verifikasiTerakhir && ! $l->verifikasiTerakhir->semuaSesuai())
+                                <span class="pill bg-warn-bg text-warn-ink">Ada koreksi</span>
+                            @endif
+                            @if ($l->masalah_terbuka)
+                                <span class="pill bg-warn-bg text-warn-ink border border-warn-line">Bermasalah</span>
+                            @endif
+                        </div>
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <a href="{{ route('admin.lulusan', $l) }}" wire:navigate class="{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'btn-primary' : 'btn-outline' }} btn-sm">{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'Verifikasi' : 'Detail' }}</a>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="text-muted">Tidak ada lulusan di daftar ini.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
     </div>
     {{ $daftar->links() }}
 </div>

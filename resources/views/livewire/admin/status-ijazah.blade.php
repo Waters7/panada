@@ -64,37 +64,55 @@
         @endif
     @endif
 
-    <div class="space-y-2.5">
-        @forelse ($daftar as $l)
-            @php $kurang = $alasan[$l->id] ?? []; $merah = $l->masalah_terbuka || ($kurang && $l->tahap->value < TahapIjazah::Tercetak->value && $l->tahap->minimal(TahapIjazah::DisetujuiJurusan)); @endphp
-            <div wire:key="l{{ $l->id }}" @class(['card p-4 flex flex-wrap items-center gap-3', 'border-warn-line bg-warn-bg' => $merah])>
-                @if ($akademik)
-                    <input type="checkbox" wire:model.live="pilih.{{ $l->id }}" class="w-5 h-5 accent-teal" aria-label="Pilih {{ $l->nama }}">
-                @endif
-                <div class="flex-[1_1_240px]">
-                    <a href="{{ route('admin.lulusan', $l) }}" class="font-head font-bold underline-offset-2 hover:underline">{{ $l->nama }}</a>
-                    <p class="text-[14px] text-muted">{{ $l->nim }} · {{ $l->prodi->nama_singkat }} · PIN {{ $l->pin_hash ? 'terisi' : 'kosong' }}</p>
-                    @if ($kurang && ! $l->tahap->minimal(TahapIjazah::Tercetak))
-                        <p class="text-[14px] text-warn-ink">{{ implode(' · ', $kurang) }}</p>
+    <div class="card overflow-x-auto">
+        <table class="tbl min-w-[860px]">
+            <thead>
+                <tr>
+                    @if ($akademik)<th class="w-10"><span class="sr-only">Pilih</span></th>@endif
+                    <th class="w-12">No</th>
+                    <th>Nama</th>
+                    <th>NIM</th>
+                    <th>Tempat, tanggal lahir</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse ($daftar as $l)
+                @php $kurang = $alasan[$l->id] ?? []; $merah = $l->masalah_terbuka || ($kurang && $l->tahap->value < TahapIjazah::Tercetak->value && $l->tahap->minimal(TahapIjazah::DisetujuiJurusan)); @endphp
+                <tr wire:key="l{{ $l->id }}" @class(['bg-warn-bg' => $merah])>
+                    @if ($akademik)
+                        <td><input type="checkbox" wire:model.live="pilih.{{ $l->id }}" class="w-5 h-5 accent-teal" aria-label="Pilih {{ $l->nama }}"></td>
                     @endif
-                </div>
-                <div class="text-[14px] text-right">
-                    <span class="pill bg-cream">{{ $l->tahap->label() }}</span>
-                    @if ($akademik && in_array($l->tahap, [TahapIjazah::SiapDiambil, TahapIjazah::Diterima], true) && ! $l->masalah_terbuka)
-                        <a href="{{ route('admin.tanda-terima', ['nim' => $l->nim]) }}" class="btn-outline btn-sm ms-1">Tanda terima</a>
-                    @endif
-                    <p class="text-muted mt-1">
-                        @if ($c = $l->cetak->first())
-                            Tercetak {{ Tanggal::indo($c->dicetak_at) }} oleh {{ $c->user->name }}
-                        @else
-                            Belum cetak
+                    <td class="text-muted">{{ $daftar->firstItem() + $loop->index }}</td>
+                    <td>
+                        <span class="font-semibold">{{ $l->nama }}</span>
+                        <div class="text-[13px] text-muted">{{ $l->prodi->nama_singkat }}</div>
+                    </td>
+                    <td class="whitespace-nowrap">{{ $l->nim }}</td>
+                    <td>{{ trim(($l->tempat_lahir ?: '').($l->tanggal_lahir ? ', '.Tanggal::indo(\Carbon\Carbon::parse($l->tanggal_lahir)) : ''), ', ') ?: '—' }}</td>
+                    <td>
+                        <span class="pill bg-cream whitespace-nowrap">{{ $l->tahap->label() }}</span>
+                        @if ($kurang && ! $l->tahap->minimal(TahapIjazah::Tercetak))
+                            <div class="text-[13px] text-warn-ink mt-1">{{ implode(' · ', $kurang) }}</div>
+                        @elseif ($c = $l->cetak->first())
+                            <div class="text-[13px] text-muted mt-1">Tercetak {{ Tanggal::indo($c->dicetak_at) }}</div>
                         @endif
-                    </p>
-                </div>
-            </div>
-        @empty
-            <p class="card p-5 text-muted">Tidak ada lulusan untuk filter ini.</p>
-        @endforelse
+                    </td>
+                    <td class="whitespace-nowrap">
+                        <div class="flex flex-col items-start gap-1.5">
+                            <a href="{{ route('admin.lulusan', $l) }}" class="btn-outline btn-sm">Detail</a>
+                            @if ($akademik && in_array($l->tahap, [TahapIjazah::SiapDiambil, TahapIjazah::Diterima], true) && ! $l->masalah_terbuka)
+                                <a href="{{ route('admin.tanda-terima', ['nim' => $l->nim]) }}" class="btn-primary btn-sm">Tanda terima</a>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="{{ $akademik ? 7 : 6 }}" class="text-muted">Tidak ada lulusan untuk filter ini.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
     </div>
     {{ $daftar->links() }}
 </div>

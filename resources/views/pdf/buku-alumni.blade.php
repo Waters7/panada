@@ -51,8 +51,12 @@
         <p class="serif" style="font-size: 24pt; font-weight: bold; color: #0D3F6E; margin: 6mm 0 2mm;">Daftar Isi</p>
         <div style="height: 0.6mm; background: #0AA899; margin-bottom: 6mm;"></div>
         <table width="100%" style="font-size: 12pt; color: #0D3F6E;">
-            @php $jur = null; @endphp
+            @php $jur = null; $gel = null; @endphp
             @foreach ($h['isi'] as $d)
+                @if ($d['gelombang'] !== $gel)
+                    @php $gel = $d['gelombang']; $jur = null; @endphp
+                    <tr><td colspan="2" style="padding: 6mm 0 0; font-size: 11pt; font-weight: bold; color: #0AA899;">{{ $gel }}</td></tr>
+                @endif
                 @if ($d['jurusan'] !== $jur)
                     @php $jur = $d['jurusan']; @endphp
                     <tr><td colspan="2" style="padding: 4mm 0 1mm; font-size: 9pt; color: #55687A; text-transform: uppercase;">Jurusan {{ $jur }}</td></tr>
@@ -67,7 +71,7 @@
     @elseif ($h['jenis'] === 'alumni')
         <table width="100%" class="kepala"><tr>
             <td class="serif" style="font-size: 17pt; font-weight: bold; color: #0D3F6E;">{{ $h['prodi'] }}</td>
-            <td align="right" style="font-size: 9pt; color: #55687A;">Jurusan {{ $h['jurusan'] }}</td>
+            <td align="right" style="font-size: 9pt; color: #55687A;">{{ $h['gelombang'] }}<br>Jurusan {{ $h['jurusan'] }}</td>
         </tr></table>
         @foreach ($h['alumni'] as $a)
             <table class="kartu" cellpadding="0" cellspacing="0"><tr>

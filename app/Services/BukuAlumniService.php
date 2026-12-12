@@ -29,7 +29,9 @@ class BukuAlumniService
         $tahun = collect(GelombangYudisium::selectRaw('distinct YEAR(tanggal_lulus) as t')->pluck('t'))
             ->merge($buku->keys())->map(fn ($t) => (int) $t)->unique()->sortDesc()->values();
 
-        return $tahun->map(fn ($t) => ['tahun' => $t, 'jumlah' => (int) ($jumlah[$t] ?? 0), 'buku' => $buku[$t] ?? null]);
+        return $tahun->map(fn ($t) => ['tahun' => $t, 'jumlah' => (int) ($jumlah[$t] ?? 0), 'buku' => $buku[$t] ?? null,
+            'tahunAkademik' => GelombangYudisium::whereYear('tanggal_lulus', $t)->orderBy('tanggal_lulus')
+                ->pluck('tahun_akademik')->filter()->unique()->implode(' & ')]);
     }
 
     public function judul(int $tahun): string
@@ -49,7 +51,8 @@ class BukuAlumniService
         return Lulusan::with('prodi.jurusan', 'gelombang')
             ->whereHas('gelombang', fn ($q) => $q->whereYear('tanggal_lulus', $tahun))
             ->get()
-            ->sortBy([fn ($a, $b) => $a->prodi->urutan <=> $b->prodi->urutan ?: strcmp($a->prodi->nama_singkat, $b->prodi->nama_singkat),
+            ->sortBy([fn ($a, $b) => $a->gelombang->tanggal_lulus <=> $b->gelombang->tanggal_lulus,
+                fn ($a, $b) => $a->prodi->urutan <=> $b->prodi->urutan ?: strcmp($a->prodi->nama_singkat, $b->prodi->nama_singkat),
                 fn ($a, $b) => strcmp($kunci($a), $kunci($b))])
             ->values();
     }
@@ -72,17 +75,26 @@ class BukuAlumniService
         $halaman[] = ['jenis' => 'daftar_isi'];
         $daftar = [];
 
-        foreach ($alumni->groupBy('prodi_id') as $kelompok) {
-            $p = $kelompok->first()->prodi;
-            $daftar[] = ['prodi' => $p->nama_singkat, 'jurusan' => $p->jurusan->nama, 'halaman' => count($halaman) + 1, 'jumlah' => $kelompok->count()];
-            foreach ($kelompok->chunk(self::PER_HALAMAN) as $isi) {
-                $halaman[] = [
-                    'jenis' => 'alumni',
-                    'prodi' => $p->nama_singkat,
-                    'prodi_id' => $p->id,
-                    'jurusan' => $p->jurusan->nama,
-                    'alumni' => $isi->values()->map(fn (Lulusan $l) => $this->kartu($l, $untukCetak))->all(),
-                ];
+        // Dipisah per gelombang (urut tanggal yudisium), lalu per prodi.
+        $noGel = 0;
+        foreach ($alumni->groupBy('gelombang_id') as $perGel) {
+            $g = $perGel->first()->gelombang;
+            $labelGel = 'Gelombang '.(++$noGel).' · Yudisium '.Tanggal::indo($g->tanggal_lulus);
+            foreach ($perGel->groupBy('prodi_id') as $kelompok) {
+                $p = $kelompok->first()->prodi;
+                $kunci = $g->id.'-'.$p->id;
+                $daftar[] = ['prodi' => $p->nama_singkat, 'jurusan' => $p->jurusan->nama, 'gelombang' => $labelGel, 'gel_no' => $noGel, 'kunci' => $kunci, 'halaman' => count($halaman) + 1, 'jumlah' => $kelompok->count()];
+                foreach ($kelompok->chunk(self::PER_HALAMAN) as $isi) {
+                    $halaman[] = [
+                        'jenis' => 'alumni',
+                        'gelombang' => $labelGel,
+                        'kunci' => $kunci,
+                        'prodi' => $p->nama_singkat,
+                        'prodi_id' => $p->id,
+                        'jurusan' => $p->jurusan->nama,
+                        'alumni' => $isi->values()->map(fn (Lulusan $l) => $this->kartu($l, $untukCetak))->all(),
+                    ];
+                }
             }
         }
         $halaman[$iDaftar]['isi'] = $daftar;
