@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BerkasController;
 use App\Http\Controllers\Admin\CariCepatController;
+use App\Http\Controllers\Admin\CetakDraftController;
 use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\SumpahController;
 use App\Http\Controllers\Admin\TandaTerimaController;
@@ -75,6 +76,8 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         Route::post('/cetak/lulusan/{lulusan}', [BerkasController::class, 'cetakSatuan'])->name('cetak.satuan');
         Route::post('/cetak/prodi', [BerkasController::class, 'cetakProdi'])->name('cetak.prodi');
         Route::get('/cetak/halaman-uji.pdf', [BerkasController::class, 'halamanUji'])->name('cetak.uji');
+        Route::livewire('/cetak-draft', Admin\CetakDraft::class)->name('cetak-draft');
+        Route::post('/cetak-draft/draft.pdf', CetakDraftController::class)->middleware('throttle:10,1')->name('cetak-draft.pdf');
 
         // Tanda terima → tahap Diterima (aturan 5 & 7).
         Route::get('/tanda-terima', [TandaTerimaController::class, 'form'])->name('tanda-terima');

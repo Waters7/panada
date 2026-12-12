@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TahapIjazah;
+use App\Livewire\Admin\CetakDraft;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Models\Prodi;
@@ -9,8 +10,10 @@ use App\Services\IjazahMerge;
 use App\Services\TracerHtmlReader;
 use App\Services\TracerMatcher;
 use Database\Seeders\MasterSeeder;
+use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(RefreshDatabase::class);
@@ -88,4 +91,25 @@ it('membaca ekspor tracer HTML dan mencocokkan NIM', function () {
     $hasil = app(TracerMatcher::class)->cocokkan(['NIM' => '711430122901.0']);
     expect($hasil['lulusan']?->id)->toBe($l->id);
     expect($hasil['cara'])->toBe('nim_bersih');
+});
+
+it('mencetak draft massal berwatermark oleh petugas tanpa mengurangi kuota lulusan', function () {
+    $this->seed(PeranSeeder::class);
+    $a = lulusanContoh();
+    $b = lulusanContoh(['nim' => '711430199002', 'nama' => 'Contoh Lulusan Dua', 'nik' => '7171000000000002', 'tahap' => TahapIjazah::DikirimLulusan]);
+    $akademik = petugas('admin_direktorat');
+
+    Livewire\Livewire::actingAs($akademik)->test(CetakDraft::class)
+        ->assertSee('Contoh Lulusan Dua')->assertSee('711430199001')
+        ->set('status', 'belum')->assertSee('711430199001')->assertDontSee('711430199002')
+        ->set('status', 'dikirim')->assertSee('711430199002')->assertDontSee('711430199001');
+
+    $this->actingAs($akademik)->post(route('admin.cetak-draft.pdf'), ['ids' => [$a->id, $b->id]])
+        ->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect(app(DraftQuota::class)->sisa($a->fresh()))->toBe(2)
+        ->and(Activity::where('description', 'Cetak draft ijazah (petugas)')->first()->properties['jumlah'])->toBe(2);
+
+    $this->post(route('admin.cetak-draft.pdf'), ['ids' => []])->assertSessionHasErrors('ids');
+    $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.cetak-draft'))->assertForbidden();
+    $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->post(route('admin.cetak-draft.pdf'), ['ids' => [$a->id]])->assertForbidden();
 });
