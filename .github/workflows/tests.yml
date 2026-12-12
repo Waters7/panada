@@ -62,4 +62,20 @@ jobs:
           DB_HOST: 127.0.0.1
           DB_USERNAME: root
           DB_PASSWORD: ''
-        run: ./vendor/bin/pest
+        run: ./vendor/bin/pest --log-junit junit.xml
+
+      - name: Ringkas tes yang gagal
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, os
+          if not os.path.exists('junit.xml'):
+              print('::error::junit.xml tidak ada (Pest gagal sebelum tes berjalan)'); raise SystemExit
+          n = 0
+          for tc in ET.parse('junit.xml').iter('testcase'):
+              for f in list(tc.findall('failure')) + list(tc.findall('error')):
+                  pesan = ' '.join((f.get('message') or f.text or '').split())[:600]
+                  print(f"::error title={tc.get('name','')[:120]}::{pesan}")
+                  n += 1
+          print(f'{n} tes gagal')
+          PY
