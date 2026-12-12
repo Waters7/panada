@@ -7,6 +7,8 @@ use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Database\Seeders\PetugasSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -109,4 +111,10 @@ it('membuka dan menyimpan profil akun NIP tanpa email', function () {
     $this->get(route('profile.edit'))->assertOk()->assertSee('NIP (untuk masuk)');
     Livewire::test('pages::settings.profile')->set('name', 'Andika Baru')->set('email', '')->call('updateProfileInformation')->assertHasNoErrors();
     expect($u->fresh()->name)->toBe('Andika Baru')->and($u->fresh()->email)->toBeNull();
+});
+
+it('pesan aturan kata sandi tampil dalam bahasa Indonesia', function () {
+    app()->setLocale('id');
+    $v = Validator::make(['password' => 'abcdefgh'], ['password' => [Password::min(8)->mixedCase()]]);
+    expect($v->errors()->first('password'))->toBe('Kata sandi harus mengandung huruf besar dan huruf kecil.');
 });
