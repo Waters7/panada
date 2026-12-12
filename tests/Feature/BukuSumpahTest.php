@@ -114,3 +114,22 @@ it('menyiapkan acara sumpah dengan peserta prodi wajib sumpah per agama', functi
 
     $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.sumpah'))->assertForbidden();
 });
+
+it('membuat satu buku per gelombang bila setahun ada dua gelombang', function () {
+    $g1 = GelombangYudisium::create([
+        'nama' => 'Tahap I', 'tahun_akademik' => '2025/2026', 'nomor_sk' => 'SK-UJI-1',
+        'tanggal_lulus' => '2026-09-15', 'tanggal_ijazah' => '2026-10-02', 'tanggal_wisuda' => '2026-10-02',
+    ]);
+    $pindah = Lulusan::where('nim', '!=', $this->l->nim)->first();
+    $pindah->update(['gelombang_id' => $g1->id]);
+    $tetap = Lulusan::whereNotIn('id', [$this->l->id, $pindah->id])->first();
+
+    $this->actingAs($this->l, 'lulusan')->get(route('buku.rak'))->assertOk()
+        ->assertSee('Lulusan 2026 · Gelombang 1')->assertSee('Lulusan 2026 · Gelombang 2');
+    $this->get(route('buku.baca', 2026))->assertRedirect(route('buku.rak'));
+    $this->get(route('buku.baca', [2026, 1]))->assertOk()->assertSee($pindah->nama)->assertDontSee($tetap->nama);
+    $this->get(route('buku.baca', [2026, 2]))->assertOk()->assertSee($tetap->nama)->assertDontSee($pindah->nama);
+    $this->get(route('buku.baca', [2026, 3]))->assertNotFound();
+    expect(app(BukuAlumniService::class)->urlBuku($this->l->fresh()))->toBe(route('buku.baca', [2026, 2]));
+    $this->get(route('buku.pdf.gelombang', [2026, 1]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+});

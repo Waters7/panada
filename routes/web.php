@@ -38,8 +38,10 @@ Route::middleware('auth:lulusan')->prefix('lulusan')->name('lulusan.')->group(fu
 // ---------------- Buku alumni (lulusan atau petugas yang sudah masuk) ----------------
 Route::middleware(['auth:web,lulusan', 'wajibGantiSandi', 'wajib2fa'])->prefix('buku-alumni')->name('buku.')->group(function () {
     Route::get('/', [BukuAlumniController::class, 'rak'])->name('rak');
-    Route::get('/{tahun}', [BukuAlumniController::class, 'baca'])->whereNumber('tahun')->name('baca');
+    // {gel} = gelombang ke-n pada tahun itu (urut tanggal yudisium); satu buku per gelombang.
+    Route::get('/{tahun}/{gel?}', [BukuAlumniController::class, 'baca'])->whereNumber(['tahun', 'gel'])->name('baca');
     Route::get('/{tahun}/cetak.pdf', [BukuAlumniController::class, 'pdf'])->whereNumber('tahun')->middleware('throttle:6,1')->name('pdf');
+    Route::get('/{tahun}/{gel}/cetak.pdf', [BukuAlumniController::class, 'pdf'])->whereNumber(['tahun', 'gel'])->middleware('throttle:6,1')->name('pdf.gelombang');
     Route::get('/foto/{lulusan}', [BukuAlumniController::class, 'foto'])->name('foto');
     Route::post('/{tahun}/pengaturan', [BukuAlumniController::class, 'simpan'])->whereNumber('tahun')->name('simpan');
 });

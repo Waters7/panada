@@ -29,9 +29,35 @@ class BukuAlumniService
         $tahun = collect(GelombangYudisium::selectRaw('distinct YEAR(tanggal_lulus) as t')->pluck('t'))
             ->merge($buku->keys())->map(fn ($t) => (int) $t)->unique()->sortDesc()->values();
 
-        return $tahun->map(fn ($t) => ['tahun' => $t, 'jumlah' => (int) ($jumlah[$t] ?? 0), 'buku' => $buku[$t] ?? null,
-            'tahunAkademik' => GelombangYudisium::whereYear('tanggal_lulus', $t)->orderBy('tanggal_lulus')
-                ->pluck('tahun_akademik')->filter()->unique()->implode(' & ')]);
+        $perGel = Lulusan::selectRaw('gelombang_id, count(*) as n')->groupBy('gelombang_id')->pluck('n', 'gelombang_id');
+
+        // Satu buku per gelombang bila tahun itu punya lebih dari satu gelombang.
+        return $tahun->flatMap(function ($t) use ($jumlah, $buku, $perGel) {
+            $gels = $this->gelombangTahun($t);
+            if ($gels->count() <= 1) {
+                return [['tahun' => $t, 'gel' => null, 'label' => "Lulusan {$t}", 'jumlah' => (int) ($jumlah[$t] ?? 0), 'buku' => $buku[$t] ?? null,
+                    'tahunAkademik' => $gels->first()?->tahun_akademik, 'yudisium' => null]];
+            }
+
+            return $gels->values()->map(fn ($g, $i) => ['tahun' => $t, 'gel' => $i + 1, 'label' => "Lulusan {$t} · Gelombang ".($i + 1),
+                'jumlah' => (int) ($perGel[$g->id] ?? 0), 'buku' => $buku[$t] ?? null, 'tahunAkademik' => $g->tahun_akademik,
+                'yudisium' => Tanggal::indo($g->tanggal_lulus)])->all();
+        });
+    }
+
+    /** Tautan ke buku gelombang lulusan ini. */
+    public function urlBuku(Lulusan $l): string
+    {
+        $tahun = (int) $l->gelombang->tanggal_lulus->format('Y');
+        $gels = $this->gelombangTahun($tahun)->pluck('id')->values();
+
+        return route('buku.baca', $gels->count() > 1 ? [$tahun, $gels->search($l->gelombang_id) + 1] : [$tahun]);
+    }
+
+    /** Gelombang yudisium pada tahun itu, urut tanggal (gelombang ke-1, ke-2, …). @return Collection<int, GelombangYudisium> */
+    public function gelombangTahun(int $tahun): Collection
+    {
+        return GelombangYudisium::whereYear('tanggal_lulus', $tahun)->orderBy('tanggal_lulus')->orderBy('id')->get();
     }
 
     public function judul(int $tahun): string
@@ -40,7 +66,7 @@ class BukuAlumniService
     }
 
     /** Alumni angkatan itu, urut prodi lalu kunci urutan. @return Collection<int, Lulusan> */
-    public function alumni(int $tahun, string $urut = 'nama'): Collection
+    public function alumni(int $tahun, string $urut = 'nama', ?int $gelombangId = null): Collection
     {
         $kunci = match ($urut) {
             'nim' => fn (Lulusan $l) => $l->nim,
@@ -50,6 +76,7 @@ class BukuAlumniService
 
         return Lulusan::with('prodi.jurusan', 'gelombang')
             ->whereHas('gelombang', fn ($q) => $q->whereYear('tanggal_lulus', $tahun))
+            ->when($gelombangId, fn ($q) => $q->where('gelombang_id', $gelombangId))
             ->get()
             ->sortBy([fn ($a, $b) => $a->gelombang->tanggal_lulus <=> $b->gelombang->tanggal_lulus,
                 fn ($a, $b) => $a->prodi->urutan <=> $b->prodi->urutan ?: strcmp($a->prodi->nama_singkat, $b->prodi->nama_singkat),
@@ -62,10 +89,12 @@ class BukuAlumniService
      *
      * @return array{judul: string, tahun: int, sambutan: ?string, halaman: list<array>, daftar_isi: list<array{prodi: string, jurusan: string, halaman: int, jumlah: int}>, jumlah: int}
      */
-    public function susun(int $tahun, string $urut = 'nama', bool $untukCetak = false): array
+    public function susun(int $tahun, string $urut = 'nama', bool $untukCetak = false, ?int $gel = null): array
     {
         $buku = BukuAlumni::where('tahun_lulus', $tahun)->first();
-        $alumni = $this->alumni($tahun, $urut);
+        $semuaGel = $this->gelombangTahun($tahun);
+        $gelDipilih = $gel ? $semuaGel->values()->get($gel - 1) : null;
+        $alumni = $this->alumni($tahun, $urut, $gelDipilih?->id);
 
         $halaman = [['jenis' => 'sampul']];
         if ($buku?->sambutan) {
@@ -76,10 +105,11 @@ class BukuAlumniService
         $daftar = [];
 
         // Dipisah per gelombang (urut tanggal yudisium), lalu per prodi.
-        $noGel = 0;
+        $nomorGel = $semuaGel->values()->mapWithKeys(fn ($g, $i) => [$g->id => $i + 1]);
         foreach ($alumni->groupBy('gelombang_id') as $perGel) {
             $g = $perGel->first()->gelombang;
-            $labelGel = 'Gelombang '.(++$noGel).' · Yudisium '.Tanggal::indo($g->tanggal_lulus);
+            $noGel = $nomorGel[$g->id] ?? 1;
+            $labelGel = ($semuaGel->count() > 1 ? "Gelombang {$noGel} · " : '').'Yudisium '.Tanggal::indo($g->tanggal_lulus);
             foreach ($perGel->groupBy('prodi_id') as $kelompok) {
                 $p = $kelompok->first()->prodi;
                 $kunci = $g->id.'-'.$p->id;
@@ -103,10 +133,10 @@ class BukuAlumniService
         }
 
         return [
-            'judul' => $buku?->judul ?: "Buku Alumni Lulusan {$tahun}",
+            'judul' => ($buku?->judul ?: "Buku Alumni Lulusan {$tahun}").($gelDipilih ? " · Gelombang {$gel}" : ''),
             'tahun' => $tahun,
-            'tahunAkademik' => GelombangYudisium::whereYear('tanggal_lulus', $tahun)->orderBy('tanggal_lulus')
-                ->pluck('tahun_akademik')->filter()->unique()->implode(' & '),
+            'gelombang' => $gelDipilih ? "Gelombang {$gel} · Yudisium ".Tanggal::indo($gelDipilih->tanggal_lulus) : null,
+            'tahunAkademik' => ($gelDipilih ? collect([$gelDipilih]) : $semuaGel)->pluck('tahun_akademik')->filter()->unique()->implode(' & '),
             'sambutan' => $buku?->sambutan,
             'halaman' => $halaman,
             'daftar_isi' => $daftar,

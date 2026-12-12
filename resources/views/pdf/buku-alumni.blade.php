@@ -32,6 +32,9 @@
         <p style="font-size: 15pt; color: #2E4A63; margin: 8mm 0 0;">Tahun Akademik {{ $tahunAkademik }}</p>
     @endif
     <p class="serif" style="font-size: 30pt; font-weight: bold; color: #0AA899; margin: 4mm 0 0;">{{ $tahun }}</p>
+    @if ($gelombang)
+        <p style="font-size: 13pt; font-weight: bold; color: #0D3F6E; margin: 4mm 0 0;">{{ $gelombang }}</p>
+    @endif
 </div>
 <div style="position: absolute; left: 18mm; right: 18mm; bottom: 16mm;">
     <table width="100%" cellpadding="0" cellspacing="0">

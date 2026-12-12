@@ -26,28 +26,36 @@ class BukuAlumniController extends Controller
         ]);
     }
 
-    public function baca(Request $request, int $tahun): View
+    public function baca(Request $request, int $tahun, ?int $gel = null): View|RedirectResponse
     {
         abort_unless($this->buku->bolehDibaca($tahun), 404);
         $urut = array_key_exists($request->query('urut'), BukuAlumniService::URUTAN) ? $request->query('urut') : 'nama';
-        $data = $this->buku->susun($tahun, $urut);
+        $jumlahGel = $this->buku->gelombangTahun($tahun)->count();
+        if ($gel === null && $jumlahGel > 1) {
+            return redirect()->route('buku.rak');      // tiap gelombang punya buku sendiri
+        }
+        abort_if($gel !== null && ($gel < 1 || $gel > $jumlahGel), 404);
+        $data = $this->buku->susun($tahun, $urut, gel: $gel);
         abort_if($data['jumlah'] === 0, 404, 'Belum ada lulusan untuk angkatan ini.');
 
         return view('buku.baca', $data + [
             'urut' => $urut,
+            'gel' => $gel,
             'saya' => auth('lulusan')->id(),
             'tanpaFoto' => $this->pengelola() ? $this->buku->tanpaFoto($tahun) : collect(),
         ]);
     }
 
-    public function pdf(Request $request, int $tahun, BukuAlumniPdf $pdf): Response
+    public function pdf(Request $request, int $tahun, BukuAlumniPdf $pdf, ?int $gel = null): Response
     {
         abort_unless($this->buku->bolehDibaca($tahun), 404);
+        abort_if($gel !== null && ($gel < 1 || $gel > $this->buku->gelombangTahun($tahun)->count()), 404);
         $urut = array_key_exists($request->query('urut'), BukuAlumniService::URUTAN) ? $request->query('urut') : 'nama';
+        $nama = 'buku-alumni-'.$tahun.($gel ? "-gelombang-{$gel}" : '');
 
-        return response($pdf->buat($tahun, $urut), 200, [
+        return response($pdf->buat($tahun, $urut, $gel), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => "inline; filename=\"buku-alumni-{$tahun}.pdf\"",
+            'Content-Disposition' => "inline; filename=\"{$nama}.pdf\"",
         ]);
     }
 

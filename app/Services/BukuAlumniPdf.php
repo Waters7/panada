@@ -9,13 +9,13 @@ class BukuAlumniPdf
 {
     public function __construct(private BukuAlumniService $buku) {}
 
-    public function buat(int $tahun, string $urut = 'nama'): string
+    public function buat(int $tahun, string $urut = 'nama', ?int $gel = null): string
     {
         $tmp = storage_path('app/mpdf');
         if (! is_dir($tmp)) {
             mkdir($tmp, 0775, true);
         }
-        $data = $this->buku->susun($tahun, $urut, untukCetak: true);
+        $data = $this->buku->susun($tahun, $urut, untukCetak: true, gel: $gel);
 
         $mpdf = new Mpdf([
             'format' => 'A4',

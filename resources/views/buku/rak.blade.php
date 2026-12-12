@@ -7,7 +7,7 @@
             @forelse ($rak as $b)
                 @php $ada = $b['jumlah'] > 0 && (! $b['buku'] || $b['buku']->terbit || $pengelola || auth('web')->check()); @endphp
                 @if ($ada)
-                    <a href="{{ route('buku.baca', $b['tahun']) }}" class="group text-left no-underline text-white">
+                    <a href="{{ route('buku.baca', array_filter([$b['tahun'], $b['gel']])) }}" class="group text-left no-underline text-white">
                 @else
                     <div class="text-left opacity-50 cursor-not-allowed" aria-disabled="true">
                 @endif
@@ -19,13 +19,15 @@
                             <p class="mt-[6cqw] font-serif font-bold text-[12cqw] leading-none text-navy">Buku Alumni</p>
                             @if ($b['tahunAkademik'])<p class="mt-[3.5cqw] font-head font-semibold text-[4.4cqw] text-navy">Tahun Akademik {{ $b['tahunAkademik'] }}</p>@endif
                             <p class="mt-[2.5cqw] font-serif font-bold text-[8cqw] leading-none text-teal">{{ $b['tahun'] }}</p>
+                            @if ($b['gel'])<p class="mt-[2.5cqw] font-head font-bold text-[4.6cqw] text-navy">Gelombang {{ $b['gel'] }}</p>@endif
                             <div class="mt-auto w-full flex items-end justify-between gap-[4cqw]">
                                 <div class="text-left"><p class="text-[3cqw] text-muted leading-none">powered by</p><img src="{{ asset('img/panada.svg') }}" alt="PANADA" class="h-[8cqw] w-auto mt-[1cqw]"></div>
                                 <img src="{{ asset('img/slogan-bbb.png') }}" alt="Bergerak, Inovatif, Berdampak" class="h-[11cqw] w-auto">
                             </div>
                         </div>
                     </div>
-                    <p class="mt-3 font-head font-bold text-[15px]">Lulusan {{ $b['tahun'] }}</p>
+                    <p class="mt-3 font-head font-bold text-[15px]">{{ $b['label'] }}</p>
+                    @if ($b['yudisium'])<p class="text-[13px] text-white/70">Yudisium {{ $b['yudisium'] }}</p>@endif
                     <p class="text-[13px] text-white/70">
                         @if (! $b['jumlah']) Data belum diimpor
                         @elseif ($b['buku'] && ! $b['buku']->terbit) {{ $b['jumlah'] }} alumni · belum terbit
@@ -44,7 +46,7 @@
 @if ($pengelola)
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 space-y-4">
         <h2 class="font-head font-extrabold text-[20px]">Pengaturan buku (Bagian Akademik)</h2>
-        @foreach ($rak->where('jumlah', '>', 0) as $b)
+        @foreach ($rak->where('jumlah', '>', 0)->unique('tahun') as $b)
             <form method="POST" action="{{ route('buku.simpan', $b['tahun']) }}" class="card p-5 space-y-3">
                 @csrf
                 <h3 class="font-head font-bold">Lulusan {{ $b['tahun'] }}</h3>

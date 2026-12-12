@@ -12,7 +12,7 @@
                     <option value="{{ $k }}" class="text-ink" @selected($urut === $k)>{{ $label }}</option>
                 @endforeach
             </select>
-            <a href="{{ route('buku.pdf', [$tahun, 'urut' => $urut]) }}" target="_blank" class="btn-lime btn-sm">Cetak buku</a>
+            <a href="{{ ($gel ? route('buku.pdf.gelombang', [$tahun, $gel, 'urut' => $urut]) : route('buku.pdf', [$tahun, 'urut' => $urut])) }}" target="_blank" class="btn-lime btn-sm">Cetak buku</a>
         </div>
         <p x-show="cari && !ketemu" x-cloak class="text-[14px] text-lime" role="status">Nama atau NIM tidak ditemukan di buku ini.</p>
 
@@ -21,7 +21,7 @@
                 <button type="button" x-on:click="ke({{ $d['halaman'] - 1 }})"
                     :class="prodiAktif === @js($d['kunci']) ? 'bg-lime text-navy' : 'bg-white/10'"
                     :aria-current="prodiAktif === @js($d['kunci']) ? 'true' : 'false'"
-                    class="shrink-0 min-h-[40px] px-3.5 rounded-full border border-white/25 text-[13px] font-head font-bold whitespace-nowrap"><span class="opacity-70">Gel. {{ $d['gel_no'] }} ·</span> {{ $d['prodi'] }}</button>
+                    class="shrink-0 min-h-[40px] px-3.5 rounded-full border border-white/25 text-[13px] font-head font-bold whitespace-nowrap">{{ $d['prodi'] }}</button>
             @endforeach
         </nav>
 
@@ -70,6 +70,7 @@
         const logoPanada = @js(asset('img/panada.svg'));
         const logoBib = @js(asset('img/slogan-bbb.png'));
         const tahunAkademik = @js($tahunAkademik);
+        const gelombang = @js($gelombang);
         const ikon = @js(asset('img/panada-ikon.svg'));
         const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         const mq = matchMedia('(max-width: 767px)');
@@ -133,6 +134,7 @@
                     <p class="m-0 mt-[7cqw] font-serif font-bold text-[11cqw] leading-none text-navy">Buku Alumni</p>
                     ${tahunAkademik ? `<p class="m-0 mt-[4cqw] font-head font-semibold text-[4cqw] bteks">Tahun Akademik ${esc(tahunAkademik)}</p>` : ''}
                     <p class="m-0 mt-[2.5cqw] font-serif font-bold text-[7cqw] leading-none text-teal">${esc(@js((string) $tahun))}</p>
+                    ${gelombang ? `<p class="m-0 mt-[3cqw] font-head font-bold text-[3.6cqw] text-navy">${esc(gelombang)}</p>` : ''}
                     <div class="mt-auto w-full flex items-end justify-between gap-[4cqw]">
                         <div class="text-left"><p class="m-0 text-[2.2cqw] bredup">powered by</p><img src="${logoPanada}" alt="PANADA" class="h-[7cqw] w-auto mt-[0.8cqw]"></div>
                         <img src="${logoBib}" alt="Bergerak, Inovatif, Berdampak" class="h-[10cqw] w-auto"></div></div>`;

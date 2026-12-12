@@ -135,7 +135,7 @@
                 <label class="flex gap-3 items-center min-h-[44px]"><input type="checkbox" name="tampilkan_tgl_lahir" value="1" class="w-5 h-5 accent-teal" @checked($l->tampilkan_tgl_lahir) onchange="this.form.submit()"> Tampilkan tanggal lahir saya di buku alumni</label>
                 <noscript><button class="btn-outline btn-sm">Simpan</button></noscript>
             </form>
-            <a href="{{ route('buku.baca', $l->gelombang->tanggal_lulus->format('Y')) }}" class="btn-primary">Lihat Buku Alumni</a>
+            <a href="{{ app(\App\Services\BukuAlumniService::class)->urlBuku($l) }}" class="btn-primary">Lihat Buku Alumni</a>
         </div>
 
         <div id="riwayat" class="card p-6 scroll-mt-20">
