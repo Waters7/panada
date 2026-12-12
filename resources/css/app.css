@@ -141,3 +141,26 @@
   .bredup { color: #55687A; }
   .bgaris { background: var(--color-teal-bright); }
 }
+
+/* Animasi "Tiga langkah verifikasi draft" (beranda): sorotan berpindah 1 → 2 → 3 dalam 9 detik. */
+@layer components {
+  .lk-kartu { animation: lk-sorot 9s infinite; border: 1.5px solid transparent; }
+  .lk-kartu:nth-child(2), .lk-kartu:nth-child(2) * { animation-delay: 3s; }
+  .lk-kartu:nth-child(3), .lk-kartu:nth-child(3) * { animation-delay: 6s; }
+  .lk-ilus { color: var(--color-teal); }
+  .lk-ketik { transform-box: fill-box; transform-origin: left; animation: lk-ketik 9s infinite; }
+  .lk-ketik-2 { animation-name: lk-ketik-2; }
+  .lk-pop { transform-box: fill-box; transform-origin: center; animation: lk-pop 9s infinite; }
+  .lk-ttd { stroke-dasharray: 120; animation: lk-ttd 9s infinite; }
+  .lk-kertas { animation: lk-kertas 9s infinite; }
+  .lk-kirim { animation: lk-kirim 9s infinite; }
+  .lk-maju { transform-origin: left; animation: lk-maju 9s linear infinite; }
+}
+@keyframes lk-sorot { 0%, 33% { border-color: var(--color-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 25%, transparent); } 36%, 100% { border-color: transparent; box-shadow: none; } }
+@keyframes lk-ketik { 0% { transform: scaleX(0); } 10%, 100% { transform: scaleX(1); } }
+@keyframes lk-ketik-2 { 0%, 10% { transform: scaleX(0); } 20%, 100% { transform: scaleX(1); } }
+@keyframes lk-pop { 0%, 22% { transform: scale(0); opacity: 0; } 26% { transform: scale(1.25); opacity: 1; } 29%, 100% { transform: scale(1); opacity: 1; } }
+@keyframes lk-ttd { 0%, 8% { stroke-dashoffset: 120; } 22%, 100% { stroke-dashoffset: 0; } }
+@keyframes lk-kertas { 0%, 4% { transform: translateY(-26px); opacity: 0; } 14%, 100% { transform: translateY(0); opacity: 1; } }
+@keyframes lk-kirim { 0%, 16% { transform: translateX(0); } 28%, 100% { transform: translateX(44px); } }
+@keyframes lk-maju { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }

@@ -45,11 +45,40 @@
     </section>
 
     <section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
-        <h2 class="h2 mb-6">Tiga langkah verifikasi draft</h2>
+        <h2 class="h2 mb-3">Tiga langkah verifikasi draft</h2>
+        <div class="h-1.5 rounded-full bg-line overflow-hidden mb-6" aria-hidden="true"><div class="lk-maju h-full bg-teal"></div></div>
         <div class="grid md:grid-cols-3 gap-4">
-            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">1</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Masuk dengan NIM dan tanggal lahir</h3><p class="text-body">Siapkan KTP dan ijazah terakhir. Draft hanya bisa ditampilkan 2 kali dan selalu berwatermark NIM-mu.</p></div>
-            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">2</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Periksa dan tanda tangani</h3><p class="text-body">Cocokkan nama, NIM, serta tempat dan tanggal lahir. Tanda tangan di tiap data, centang pernyataan, isi email dan WhatsApp, unggah pas foto.</p></div>
-            <div class="card p-6"><div class="font-serif font-bold text-[44px] leading-none text-teal">3</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Cetak lembar, serahkan ke jurusan</h3><p class="text-body">Lembar verifikasi ber-QR diserahkan ke admin jurusan. Pantau tahap ijazahmu di halaman ini.</p></div>
+            <div class="card p-6 lk-kartu"><svg class="lk-ilus w-full h-[92px] mb-3" viewBox="0 0 200 92" fill="none" aria-hidden="true">
+                <rect x="62" y="4" width="76" height="84" rx="10" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="72" y="20" width="56" height="14" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+                <rect class="lk-ketik" x="76" y="25" width="40" height="4" rx="2" fill="currentColor"/>
+                <rect x="72" y="42" width="56" height="14" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+                <rect class="lk-ketik lk-ketik-2" x="76" y="47" width="32" height="4" rx="2" fill="currentColor"/>
+                <rect x="72" y="64" width="56" height="12" rx="4" fill="currentColor" opacity=".85"/>
+                <g class="lk-pop"><circle cx="150" cy="22" r="12" fill="var(--color-lime)"/><path d="M144 22l4 4 8-8" stroke="var(--color-navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+            </svg><div class="font-serif font-bold text-[44px] leading-none text-teal">1</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Masuk dengan NIM dan tanggal lahir</h3><p class="text-body">Siapkan KTP dan ijazah terakhir. Draft hanya bisa ditampilkan 2 kali dan selalu berwatermark NIM-mu.</p></div>
+            <div class="card p-6 lk-kartu"><svg class="lk-ilus w-full h-[92px] mb-3" viewBox="0 0 200 92" fill="none" aria-hidden="true">
+                <rect x="50" y="4" width="100" height="84" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="60" y="16" width="60" height="4" rx="2" fill="currentColor" opacity=".55"/>
+                <rect x="60" y="28" width="70" height="4" rx="2" fill="currentColor" opacity=".55"/>
+                <rect x="60" y="40" width="52" height="4" rx="2" fill="currentColor" opacity=".55"/>
+                <g class="lk-pop"><circle cx="138" cy="30" r="8" fill="var(--color-lime)"/><path d="M134 30l3 3 5-5" stroke="var(--color-navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+                <path class="lk-ttd" d="M62 72c8-14 14-14 12 0s10-12 16-4 8 6 14-2 10 2 18-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M60 80h80" stroke="currentColor" stroke-width="1.5" opacity=".4"/>
+            </svg><div class="font-serif font-bold text-[44px] leading-none text-teal">2</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Periksa dan tanda tangani</h3><p class="text-body">Cocokkan nama, NIM, serta tempat dan tanggal lahir. Tanda tangan di tiap data, centang pernyataan, isi email dan WhatsApp, unggah pas foto.</p></div>
+            <div class="card p-6 lk-kartu"><svg class="lk-ilus w-full h-[92px] mb-3" viewBox="0 0 200 92" fill="none" aria-hidden="true">
+                <rect x="20" y="30" width="70" height="34" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M30 30V18h50v12" stroke="currentColor" stroke-width="2.5"/>
+                <g class="lk-kirim"><g class="lk-kertas">
+                    <rect x="36" y="44" width="38" height="44" rx="3" fill="var(--color-card)" stroke="currentColor" stroke-width="2"/>
+                    <rect x="42" y="50" width="12" height="12" fill="currentColor"/><rect x="45" y="53" width="6" height="6" fill="var(--color-card)"/>
+                    <rect x="58" y="52" width="10" height="3" rx="1.5" fill="currentColor" opacity=".55"/><rect x="58" y="58" width="8" height="3" rx="1.5" fill="currentColor" opacity=".55"/>
+                    <rect x="42" y="68" width="26" height="3" rx="1.5" fill="currentColor" opacity=".55"/>
+                </g></g>
+                <path d="M132 40l26-16 26 16v44h-52z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="150" y="62" width="16" height="22" stroke="currentColor" stroke-width="2"/>
+                <g class="lk-pop"><circle cx="184" cy="20" r="10" fill="var(--color-lime)"/><path d="M179 20l3.5 3.5 6.5-6.5" stroke="var(--color-navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+            </svg><div class="font-serif font-bold text-[44px] leading-none text-teal">3</div><h3 class="mt-3 mb-2 font-head font-bold text-[20px]">Cetak lembar, serahkan ke jurusan</h3><p class="text-body">Lembar verifikasi ber-QR diserahkan ke admin jurusan. Pantau tahap ijazahmu di halaman ini.</p></div>
         </div>
     </section>
 
