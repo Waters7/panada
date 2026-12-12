@@ -22,7 +22,7 @@
 
             <div aria-live="polite">
                 @if ($dicari && ! $tahapSaatIni)
-                    <p class="err">NIM {{ $nim }} tidak ditemukan. Periksa kembali, atau hubungi admin jurusan bila namamu ada di SK yudisium.</p>
+                    <p class="err">NIM {{ $nim }} tidak ditemukan. Periksa kembali, atau <a href="{{ route('bantuan', ['masalah' => 'nim']) }}" class="underline">minta bantuan</a> bila namamu ada di SK yudisium.</p>
                 @elseif ($tahapSaatIni)
                     <p class="text-[15px] text-body mb-4">NIM <strong>{{ $nim }}</strong> · tahap saat ini: <strong>{{ $tahapSaatIni->label() }}</strong></p>
                     @if ($tertahan)

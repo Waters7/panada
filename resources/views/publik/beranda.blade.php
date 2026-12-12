@@ -12,6 +12,7 @@
                     </a>
                     <a href="{{ route('cek-status') }}" class="btn-outline min-h-[56px]">Cek Status Ijazah</a>
                 </div>
+                <p class="mt-4 text-[15px] text-body">Tidak bisa masuk atau ada kendala lain? <a href="{{ route('bantuan') }}" class="underline font-bold text-teal-ink">Minta bantuan di sini</a>.</p>
                 @if ($gelombang)
                     <div class="mt-7 inline-flex flex-wrap items-center gap-3 card px-4 py-3">
                         <span class="pill bg-lime text-navy">{{ $gelombang->nama }}</span>

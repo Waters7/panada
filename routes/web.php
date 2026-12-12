@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\SumpahController;
 use App\Http\Controllers\Admin\TandaTerimaController;
 use App\Http\Controllers\Admin\TandaTerimaMassalController;
+use App\Http\Controllers\BantuanController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BukuAlumniController;
 use App\Http\Controllers\GantiSandiController;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Route;
 // ---------------- Publik ----------------
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/cek-status', [BerandaController::class, 'cekStatus'])->middleware('throttle:cek-status')->name('cek-status');
+Route::get('/bantuan', [BantuanController::class, 'form'])->name('bantuan');
+Route::post('/bantuan', [BantuanController::class, 'kirim'])->middleware('throttle:5,10')->name('bantuan.kirim');
 
 // ---------------- Lulusan (guard "lulusan") ----------------
 Route::middleware('guest:lulusan')->group(function () {
@@ -65,6 +68,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
 
     Route::middleware('role:super_admin|admin_direktorat|admin_jurusan')->group(function () {
         Route::livewire('/verifikasi', Admin\Verifikasi::class)->name('verifikasi');
+        Route::livewire('/bantuan', Admin\Bantuan::class)->name('bantuan');
         Route::livewire('/lulusan/{lulusan}', Admin\LulusanDetail::class)->name('lulusan');
         Route::livewire('/impor', Admin\Impor::class)->name('impor');
         Route::get('/impor/template-calon.xlsx', [BerkasController::class, 'templateImpor'])->name('impor.template');

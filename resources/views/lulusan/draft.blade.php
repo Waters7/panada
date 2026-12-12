@@ -321,7 +321,7 @@
     @else
         <div class="card p-6 border-warn-line bg-warn-bg text-warn-ink space-y-3">
             <h2 class="font-head font-bold text-[20px]">Kesempatan melihat draft sudah habis</h2>
-            <p>Draft sudah ditampilkan {{ $dipakai }} kali. Hubungi admin jurusan untuk pengajuan reset; reset hanya disetujui bagian akademik.</p>
+            <p>Draft sudah ditampilkan {{ $dipakai }} kali. Ajukan reset lewat <a href="{{ route('bantuan', ['masalah' => 'kuota']) }}" class="underline font-semibold">halaman Bantuan</a> atau ke admin jurusan; reset hanya disetujui bagian akademik.</p>
         </div>
     @endif
 </section>

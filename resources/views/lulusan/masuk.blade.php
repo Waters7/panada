@@ -44,7 +44,7 @@
                 </fieldset>
                 @error('nim') <p id="nim-err" class="err" role="alert">{{ $message }}</p> @enderror
                 <button class="btn-primary w-full min-h-[54px] text-[17px]">Masuk</button>
-                <p class="text-[14px] text-warn-ink bg-warn-bg rounded-xl px-4 py-3">5 kali salah dalam 15 menit akan mengunci sementara. Lupa data? Hubungi admin jurusan.</p>
+                <p class="text-[14px] text-warn-ink bg-warn-bg rounded-xl px-4 py-3">5 kali salah dalam 15 menit akan mengunci sementara. Tidak bisa masuk? <a href="{{ route('bantuan', ['masalah' => 'login']) }}" class="underline font-bold">Minta bantuan</a>.</p>
                 @if (app()->environment('local'))
                     <p class="text-[13px] text-muted">Uji coba lokal (data fiktif): NIM 711430122002, tanggal lahir 22 Juli 2002 (pilih 22 · Juli · 2002).</p>
                 @endif

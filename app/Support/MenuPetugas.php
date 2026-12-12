@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\TahapIjazah;
 use App\Models\Lulusan;
 use App\Models\PerbaikanIjazah;
+use App\Models\PermintaanBantuan;
 use App\Models\TracerJawaban;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -31,6 +32,7 @@ class MenuPetugas
         'akun' => 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
         'cetak' => 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
         'sandi' => 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
+        'bantuan' => 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
         'notifikasi' => 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
     ];
 
@@ -51,6 +53,7 @@ class MenuPetugas
                 [$SDJP, 'admin.dasbor', 'Dasbor', 'dasbor', 'ringkasan grafik rekap'],
             ],
             'Ijazah' => [
+                [$SDJ, 'admin.bantuan', 'Permintaan Bantuan', 'bantuan', 'tolong tiket keluhan login tidak bisa masuk'],
                 [$SDJ, 'admin.verifikasi', 'Verifikasi Draft', 'verifikasi', 'setujui kembalikan draft jurusan'],
                 [$SDJP, 'admin.status', $u->akademik() ? 'Status Ijazah' : 'Status Cetak', 'status', 'cetak tahap ttd'],
                 [$SD, 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
@@ -97,6 +100,7 @@ class MenuPetugas
         return Cache::remember("menu-lencana:{$u->id}", 60, function () use ($u) {
             $n = [];
             if ($u->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan'])) {
+                $n['admin.bantuan'] = PermintaanBantuan::untuk($u)->where('status', 'baru')->count();
                 $n['admin.verifikasi'] = $u->batasiLulusan(Lulusan::query())->where('tahap', TahapIjazah::DikirimLulusan->value)->count();
             }
             if ($u->hasAnyRole(['super_admin', 'admin_direktorat'])) {

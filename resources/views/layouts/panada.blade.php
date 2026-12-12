@@ -21,14 +21,7 @@
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script>
-        (() => {
-            const t = localStorage.getItem('panada-tema');
-            const gelap = t ? t === 'gelap' : matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.classList.toggle('dark', gelap);
-            document.documentElement.classList.toggle('sb-ciut', localStorage.getItem('panada-sb') === 'ciut');
-        })();
-    </script>
+    @include('partials.tema')
     @livewireStyles
 </head>
 <body class="min-h-screen flex flex-col">
@@ -45,6 +38,7 @@
         <nav class="hidden lg:flex ml-auto items-center gap-1 font-head font-semibold text-[15px]" aria-label="Menu utama">
             <a href="{{ route('beranda') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Beranda</a>
             <a href="{{ route('cek-status') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Cek Status</a>
+            <a href="{{ route('bantuan') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Bantuan</a>
             @if ($staf)
                 <a href="{{ route('admin.dasbor') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Ruang Petugas</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-outline btn-sm ml-2">Keluar</button></form>
@@ -56,7 +50,7 @@
                 <a href="{{ route('lulusan.masuk') }}" class="btn-primary ml-2">Masuk</a>
             @endif
             <button type="button" class="ml-1 w-11 h-11 rounded-xl border border-line flex items-center justify-center" aria-label="Ganti tema terang/gelap"
-                x-on:click="const g = document.documentElement.classList.toggle('dark'); localStorage.setItem('panada-tema', g ? 'gelap' : 'terang')">
+                x-on:click="gantiTema()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
             </button>
         </nav>
@@ -69,6 +63,7 @@
     <div id="menu-hp" class="lg:hidden border-t border-line px-4 pb-4 pt-2 font-head font-semibold" x-show="buka" x-cloak x-transition>
         <a href="{{ route('beranda') }}" class="block py-3 border-b border-line">Beranda</a>
         <a href="{{ route('cek-status') }}" class="block py-3 border-b border-line">Cek Status Ijazah</a>
+        <a href="{{ route('bantuan') }}" class="block py-3 border-b border-line">Bantuan</a>
         @if ($staf)
             <p class="pt-3 pb-1 text-[13px] text-muted">Petugas · {{ $staf->name }}</p>
             <button type="button" x-on:click="buka = false; $dispatch('buka-cari')" class="w-full min-h-[48px] flex items-center gap-2 px-3 my-1 rounded-xl border border-line bg-field text-muted font-sans font-normal">
@@ -83,7 +78,7 @@
         @else
             <a href="{{ route('lulusan.masuk') }}" class="block py-3 border-b border-line font-semibold">Masuk</a>
         @endif
-        <button type="button" class="block w-full text-left py-3" x-on:click="const g = document.documentElement.classList.toggle('dark'); localStorage.setItem('panada-tema', g ? 'gelap' : 'terang')">Ganti tema terang/gelap</button>
+        <button type="button" class="block w-full text-left py-3" x-on:click="gantiTema()">Ganti tema terang/gelap</button>
     </div>
 </header>
 
