@@ -205,8 +205,9 @@ it('mengarahkan lulusan yang sudah masuk dari halaman masuk ke draft', function 
 it('admin mengubah dan mengganti ketua jurusan; pejabat lama otomatis diakhiri', function () {
     $gizi = Jurusan::where('nama', 'Gizi')->value('id');
     $this->actingAs(petugas('super_admin'), 'web');
-    $lama = Penandatangan::where('jabatan', 'kajur')->where('jurusan_id', $gizi)->first();
-    expect($lama->nama_gelar)->toBe('Dr. Muksin Pasambuna, S.Pd., M.Si.');
+    // Tidak bergantung pada berkas DUK privat (tidak ada di CI): buat pejabat sendiri.
+    Penandatangan::where('jabatan', 'kajur')->where('jurusan_id', $gizi)->delete();
+    $lama = Penandatangan::create(['jabatan' => 'kajur', 'jurusan_id' => $gizi, 'nama_gelar' => 'Dr. Muksin Pasambuna, S.Pd., M.Si.', 'nip' => '19700101 199001 1 001', 'mulai' => '2025-01-01']);
 
     $c = Livewire\Livewire::test(DataMaster::class)->set('tab', 'ttd')
         ->call('ubahTtd', $lama->id)->set('ttd.nama_gelar', 'Dr. Muksin Pasambuna, S.Pd., M.Si., Ph.D.')->call('simpanTtd')->assertHasNoErrors();

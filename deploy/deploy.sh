@@ -14,6 +14,15 @@ SEBELUM="$(git rev-parse HEAD)"
 git reset --quiet --hard "origin/$CABANG"
 SESUDAH="$(git rev-parse HEAD)"
 
+# Mode Docker (docs/DOCKER.md): bangun ulang image lalu ganti kontainer; migrasi jalan di entrypoint.
+if [ -f docker-compose.yml ] && grep -qs '^PANADA_MODE=docker' .env; then
+    docker compose build --pull app
+    docker compose up -d --remove-orphans
+    docker image prune -f >/dev/null
+    echo "==> selesai (docker) $(git rev-parse --short HEAD)"
+    exit 0
+fi
+
 BERUBAH() { [ "$SEBELUM" = "$SESUDAH" ] && return 0; git diff --name-only "$SEBELUM" "$SESUDAH" | grep -qE "$1"; }
 
 if [ ! -d vendor ] || BERUBAH '^composer\.(json|lock)$'; then
