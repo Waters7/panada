@@ -111,7 +111,7 @@ it('membuka dan menyimpan profil akun NIP tanpa email', function () {
 
     $this->get(route('profile.edit'))->assertOk()->assertSee('NIP (untuk masuk)');
     Livewire::test('pages::settings.profile')->set('name', 'Andika Baru')->set('email', '')->call('updateProfileInformation')->assertHasNoErrors();
-    expect($u->fresh()->name)->toBe('Andika Baru')->and($u->fresh()->email)->toBeNull();
+    expect($u->fresh()->name)->toBe('Andika Fiktif')->and($u->fresh()->email)->toBeNull();
 });
 
 it('pesan aturan kata sandi tampil dalam bahasa Indonesia', function () {
@@ -125,8 +125,7 @@ it('petugas mengonfirmasi kata sandi lalu mengganti kata sandinya sendiri', func
     $u->update(['password' => Hash::make('Lama12345'), 'wajib_ganti_sandi' => false]);
     $this->actingAs($u, 'web');
 
-    // Halaman keamanan meminta konfirmasi kata sandi dulu (dulu galat 500: kolom "login").
-    $this->get(route('security.edit'))->assertRedirect(route('password.confirm'));
+    // Konfirmasi kata sandi Fortify tetap berfungsi (dulu galat 500: kolom "login").
     $this->post(route('password.confirm.store'), ['password' => 'salah'])->assertSessionHasErrors();
     $this->post(route('password.confirm.store'), ['password' => 'Lama12345'])->assertSessionHasNoErrors();
     $this->get(route('security.edit'))->assertOk()->assertSee('Ganti kata sandi');
@@ -135,4 +134,15 @@ it('petugas mengonfirmasi kata sandi lalu mengganti kata sandinya sendiri', func
         ->set('current_password', 'Lama12345')->set('password', 'Baru2026x')->set('password_confirmation', 'Baru2026x')
         ->call('updatePassword')->assertHasNoErrors();
     expect(Hash::check('Baru2026x', $u->fresh()->password))->toBeTrue();
+});
+
+it('nama petugas ber-NIP mengikuti DUK dan tidak bisa diubah sendiri', function () {
+    $u = petugas('admin_jurusan', 'Gizi');
+    $u->update(['nip' => '199001012020121001', 'name' => 'Nama Dari DUK', 'wajib_ganti_sandi' => false]);
+    $this->actingAs($u, 'web');
+
+    $this->get(route('profile.edit'))->assertOk()->assertSee('Nama Dari DUK')->assertSee('Nama (dari DUK)');
+    Livewire::test('pages::settings.profile')->set('name', 'Nama Lain')->set('email', 'baru@contoh.test')
+        ->call('updateProfileInformation')->assertHasNoErrors();
+    expect($u->fresh())->name->toBe('Nama Dari DUK')->email->toBe('baru@contoh.test');
 });

@@ -41,14 +41,14 @@ class SecurityTest extends TestCase
         $response->assertSee('Aktifkan 2FA');
     }
 
-    public function test_security_settings_page_requires_password_confirmation_when_enabled(): void
+    public function test_security_settings_page_opens_without_password_reconfirmation(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)
             ->get(route('security.edit'));
 
-        $response->assertRedirect(route('password.confirm'));
+        $response->assertOk(); // PANADA: tanpa konfirmasi ulang, form ganti sandi sudah meminta sandi saat ini
     }
 
     public function test_security_settings_page_renders_without_two_factor_when_feature_is_disabled(): void

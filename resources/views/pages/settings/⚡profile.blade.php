@@ -38,6 +38,9 @@ new #[Title('Profil')] class extends Component {
 
         $validated = $this->validate($this->profileRules($user->id));
         $validated['email'] = filled($validated['email'] ?? null) ? $validated['email'] : null;
+        if ($user->nip) {
+            unset($validated['name']);   // nama petugas ber-NIP mengikuti DUK, tidak diubah sendiri
+        }
 
         $user->fill($validated);
 
@@ -87,12 +90,16 @@ new #[Title('Profil')] class extends Component {
 
     <flux:heading level="2" class="sr-only">Profil</flux:heading>
 
-    <x-pages::settings.layout :heading="'Profil'" :subheading="'Nama dan email untuk notifikasi. Masuk tetap memakai NIP.'">
+    <x-pages::settings.layout :heading="'Profil'" :subheading="'Nama mengikuti DUK. Email dipakai untuk notifikasi. Masuk tetap memakai NIP.'">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             @if (auth()->user()->nip)
                 <flux:input :value="auth()->user()->nip" label="NIP (untuk masuk)" type="text" readonly disabled />
             @endif
-            <flux:input wire:model="name" label="Nama" type="text" required autofocus autocomplete="name" />
+            @if (auth()->user()->nip)
+                <flux:input :value="auth()->user()->name" label="Nama (dari DUK)" description="Nama mengikuti DUK. Bila keliru, hubungi super admin." type="text" readonly disabled />
+            @else
+                <flux:input wire:model="name" label="Nama" type="text" required autofocus autocomplete="name" />
+            @endif
 
             <div>
                 <flux:input wire:model="email" label="Email (opsional)" type="email" autocomplete="email" />

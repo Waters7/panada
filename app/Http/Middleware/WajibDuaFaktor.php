@@ -7,8 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Petugas wajib mengaktifkan 2FA (CLAUDE.md: Auth petugas wajib 2FA) sebelum memakai menu admin.
- * Bisa dimatikan lewat PANADA_WAJIB_2FA=false hanya untuk uji coba lokal.
+ * Bila PANADA_WAJIB_2FA=true, petugas wajib mengaktifkan 2FA sebelum memakai menu admin (bawaan: opsional).
  */
 class WajibDuaFaktor
 {

@@ -11,11 +11,8 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
 
-    Route::livewire('settings/security', 'pages::settings.security')
-        ->middleware([
-            'password.confirm',
-        ])
-        ->name('security.edit');
+    // Tanpa konfirmasi kata sandi ulang: formulir ganti sandi sudah meminta kata sandi saat ini.
+    Route::livewire('settings/security', 'pages::settings.security')->name('security.edit');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

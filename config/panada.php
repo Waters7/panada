@@ -6,7 +6,7 @@ return [
     'kota' => 'Manado',
 
     // Petugas wajib mengaktifkan 2FA sebelum memakai menu admin (CLAUDE.md: wajib 2FA).
-    'wajib_2fa' => (bool) env('PANADA_WAJIB_2FA', true),
+    'wajib_2fa' => (bool) env('PANADA_WAJIB_2FA', false),
 
     'draft' => [
         'kuota' => 2,                 // berapa kali draft boleh ditampilkan

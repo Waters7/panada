@@ -9,7 +9,7 @@ Spesifikasi lengkap: `docs/SPEC.md`. Rencana kerja bertahap: `docs/PLAN.md`. For
 - Laravel 13, PHP 8.3+, MySQL 8 / MariaDB 10.11
 - Livewire 4 + Alpine (bawaan Livewire), Blade
 - Tailwind CSS 4 lewat Vite (`@tailwindcss/vite`), tema di `resources/css/app.css` (sudah disiapkan di `stubs/`)
-- Auth petugas: Laravel Fortify dari Livewire starter kit, **wajib 2FA** untuk petugas
+- Auth petugas: Laravel Fortify dari Livewire starter kit; 2FA opsional (keputusan pengguna 12 Des 2026, `PANADA_WAJIB_2FA=false`)
 - Auth lulusan: guard terpisah `lulusan`, masuk dengan NIM + tanggal lahir (bukan email/password)
 - Paket: spatie/laravel-permission, spatie/laravel-activitylog, maatwebsite/excel, mpdf/mpdf, phpoffice/phpword, simplesoftwareio/simple-qrcode
 - Tes: Pest 4. Format kode: Pint.
