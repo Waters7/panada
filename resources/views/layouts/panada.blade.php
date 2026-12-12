@@ -5,7 +5,7 @@
     // Menu samping kiri untuk petugas di halaman kerja petugas (dan buku alumni).
     $samping = $staf && ($petugas || request()->routeIs('buku.*'));
     // Menu samping lulusan di halaman lulusan, buku alumni, dan cek status miliknya.
-    $sampingLulusan = ! $staf && $lulusan && (request()->routeIs('lulusan.*', 'buku.*') || (request()->routeIs('cek-status') && request('nim') === $lulusan->nim));
+    $sampingLulusan = ! $staf && $lulusan && (request()->routeIs('lulusan.*', 'buku.*', 'bantuan') || (request()->routeIs('cek-status') && request('nim') === $lulusan->nim));
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="motion-safe:scroll-smooth">

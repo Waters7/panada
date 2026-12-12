@@ -32,12 +32,12 @@
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label for="nama" class="lbl">Nama lengkap</label>
-                        <input id="nama" name="nama" value="{{ old('nama') }}" class="field" autocomplete="name" required maxlength="150" @error('nama') aria-invalid="true" aria-describedby="nama-err" @enderror>
+                        <input id="nama" name="nama" value="{{ old('nama', auth('lulusan')->user()?->nama) }}" class="field" autocomplete="name" required maxlength="150" @error('nama') aria-invalid="true" aria-describedby="nama-err" @enderror>
                         @error('nama') <p id="nama-err" class="err mt-2">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="nim" class="lbl">NIM</label>
-                        <input id="nim" name="nim" value="{{ old('nim') }}" class="field" inputmode="numeric" autocomplete="off" required maxlength="30" placeholder="Contoh: 711490125001" @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
+                        <input id="nim" name="nim" value="{{ old('nim', auth('lulusan')->user()?->nim) }}" class="field" inputmode="numeric" autocomplete="off" required maxlength="30" placeholder="Contoh: 711490125001" @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
                         @error('nim') <p id="nim-err" class="err mt-2">{{ $message }}</p> @enderror
                     </div>
                 </div>

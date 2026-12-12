@@ -36,6 +36,12 @@ it('menampilkan halaman bantuan publik tanpa masuk', function () {
     $this->get(route('lulusan.masuk'))->assertSee(route('bantuan', ['masalah' => 'login']), false);
 });
 
+it('menampilkan Bantuan di menu lulusan dan mengisi nama serta NIM otomatis', function () {
+    $this->actingAs($this->l, 'lulusan')->get(route('bantuan'))->assertOk()
+        ->assertSee('title="Bantuan"', false)
+        ->assertSee('value="'.$this->l->nim.'"', false);
+});
+
 it('menyimpan permintaan bantuan dan meneruskannya ke jurusan lulusan dari NIM', function () {
     $this->post(route('bantuan.kirim'), isianBantuan())
         ->assertSessionHasNoErrors()->assertRedirect(route('bantuan'))->assertSessionHas('bantuan_terkirim');

@@ -29,6 +29,9 @@
             ['url' => route('buku.rak'), 'label' => 'Buku alumni', 'ikon' => 'buku', 'aktif' => request()->routeIs('buku.*')],
             $terkirim ? ['url' => $ke('buku'), 'label' => 'Privasi buku alumni', 'ikon' => 'akun', 'bagian' => 'buku'] : null,
         ]),
+        'Lainnya' => [
+            ['url' => route('bantuan'), 'label' => 'Bantuan', 'ikon' => 'bantuan', 'aktif' => request()->routeIs('bantuan')],
+        ],
     ];
 
     // Progres ijazah (6 langkah ringkas).
