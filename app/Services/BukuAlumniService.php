@@ -93,6 +93,8 @@ class BukuAlumniService
         return [
             'judul' => $buku?->judul ?: "Buku Alumni Lulusan {$tahun}",
             'tahun' => $tahun,
+            'tahunAkademik' => GelombangYudisium::whereYear('tanggal_lulus', $tahun)->orderBy('tanggal_lulus')
+                ->pluck('tahun_akademik')->filter()->unique()->implode(' & '),
             'sambutan' => $buku?->sambutan,
             'halaman' => $halaman,
             'daftar_isi' => $daftar,

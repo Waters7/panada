@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <style>
-    @page :first { margin: 0; background-color: #0D3F6E; }
+    @page :first { margin: 0; background-color: #FFFFFF; }
     @page isi { odd-footer-name: html_kaki; even-footer-name: html_kaki; background-color: #FBF6EA; }
     body { font-family: dejavusans; color: #2E4A63; font-size: 9.5pt; }
     .serif { font-family: dejavuserif; }
@@ -23,13 +23,21 @@
     <table width="100%" style="font-size: 8pt; color: #55687A;"><tr><td>{{ $judul }} · Poltekkes Kemenkes Manado</td><td align="right">{PAGENO}</td></tr></table>
 </htmlpagefooter>
 
-{{-- Sampul --}}
-<div style="text-align: center; color: #F5EEDC; padding: 40mm 20mm 0;">
-    <table align="center" cellpadding="0" cellspacing="0"><tr><td style="background: #FFFFFF; padding: 3mm 5mm;"><img src="{{ $logo }}" style="height: 16mm;"></td></tr></table>
-    <div style="margin-top: 18mm;"><img src="{{ $lencana }}" style="width: 100mm;"></div>
-    <p class="serif" style="font-size: 44pt; font-weight: bold; margin: 14mm 0 0;">Buku Alumni</p>
-    <p class="serif" style="font-size: 24pt; font-weight: bold; color: #C5D82D; margin: 3mm 0 0;">Lulusan {{ $tahun }}</p>
-    <p style="font-size: 12pt; margin-top: 14mm;">Politeknik Kesehatan Kementerian Kesehatan Manado</p>
+{{-- Sampul: putih, logo Poltekkes besar, tahun akademik & tahun buku, lalu PANADA + BIB --}}
+<div style="text-align: center; color: #0D3F6E; padding: 45mm 18mm 0;">
+    <img src="{{ $logo }}" style="width: 160mm;">
+    <div style="margin: 26mm auto 0; width: 44mm; height: 1.2mm; background: #0AA899;"></div>
+    <p class="serif" style="font-size: 46pt; font-weight: bold; margin: 14mm 0 0;">Buku Alumni</p>
+    @if ($tahunAkademik)
+        <p style="font-size: 15pt; color: #2E4A63; margin: 8mm 0 0;">Tahun Akademik {{ $tahunAkademik }}</p>
+    @endif
+    <p class="serif" style="font-size: 30pt; font-weight: bold; color: #0AA899; margin: 4mm 0 0;">{{ $tahun }}</p>
+</div>
+<div style="position: absolute; left: 18mm; right: 18mm; bottom: 16mm;">
+    <table width="100%" cellpadding="0" cellspacing="0">
+        <tr><td style="font-size: 8pt; color: #55687A; padding-bottom: 1.5mm;">powered by</td><td rowspan="2" style="vertical-align: bottom; text-align: right;"><img src="{{ $bib }}" style="height: 20mm;"></td></tr>
+        <tr><td style="vertical-align: bottom; text-align: left;"><img src="{{ $panada }}" style="height: 14mm;"></td></tr>
+    </table>
 </div>
 
 @foreach ($halaman as $i => $h)

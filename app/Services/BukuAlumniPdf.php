@@ -26,7 +26,8 @@ class BukuAlumniPdf
         $mpdf->SetTitle($data['judul']);
         $mpdf->WriteHTML(view('pdf.buku-alumni', $data + [
             'logo' => public_path('img/kemenkes-poltekkes.png'),
-            'lencana' => public_path('img/panada-lencana.svg'),
+            'panada' => public_path('img/panada.svg'),
+            'bib' => public_path('img/slogan-bbb.png'),
         ])->render());
 
         return $mpdf->Output('', 'S');

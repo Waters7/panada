@@ -67,7 +67,9 @@
         const judul = @js($judul);
         const sambutan = @js($sambutan);
         const logo = @js(asset('img/kemenkes-poltekkes.png'));
-        const lencana = @js(asset('img/panada-lencana.svg'));
+        const logoPanada = @js(asset('img/panada.svg'));
+        const logoBib = @js(asset('img/slogan-bbb.png'));
+        const tahunAkademik = @js($tahunAkademik);
         const ikon = @js(asset('img/panada-ikon.svg'));
         const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         const mq = matchMedia('(max-width: 767px)');
@@ -125,13 +127,15 @@
             render(i) {
                 const h = this.hal[i], no = i + 1;
                 if (!h) return '';
-                if (h.jenis === 'sampul') return `<div class="absolute inset-0 flex flex-col items-center justify-center text-center gap-[3cqw] p-[8cqw]">
-                    <div class="absolute inset-[4cqw] border-[0.5cqw] border-lime rounded-[2cqw]"></div>
-                    <span class="bg-white rounded-[1.5cqw] px-[2cqw] py-[1.2cqw]"><img src="${logo}" alt="Kemenkes Poltekkes Manado" class="h-[7cqw] w-auto block"></span>
-                    <img src="${lencana}" alt="" class="w-[52cqw] h-auto">
-                    <p class="m-0 font-serif font-bold text-[10cqw] leading-none">Buku Alumni</p>
-                    <p class="m-0 font-serif font-semibold text-[5.5cqw] leading-none text-lime">Lulusan ${esc(@js($tahun))}</p>
-                    <p class="m-0 font-head font-semibold text-[2.8cqw]">Politeknik Kesehatan Kementerian Kesehatan Manado</p></div>`;
+                if (h.jenis === 'sampul') return `<div class="absolute inset-0 flex flex-col items-center text-center px-[9cqw] pt-[16cqw] pb-[7cqw]">
+                    <img src="${logo}" alt="Kemenkes Poltekkes Manado" class="w-[78cqw] h-auto">
+                    <div class="h-[0.6cqw] w-[22cqw] bgaris mt-[12cqw]"></div>
+                    <p class="m-0 mt-[7cqw] font-serif font-bold text-[11cqw] leading-none text-navy">Buku Alumni</p>
+                    ${tahunAkademik ? `<p class="m-0 mt-[4cqw] font-head font-semibold text-[4cqw] bteks">Tahun Akademik ${esc(tahunAkademik)}</p>` : ''}
+                    <p class="m-0 mt-[2.5cqw] font-serif font-bold text-[7cqw] leading-none text-teal">${esc(@js((string) $tahun))}</p>
+                    <div class="mt-auto w-full flex items-end justify-between gap-[4cqw]">
+                        <div class="text-left"><p class="m-0 text-[2.2cqw] bredup">powered by</p><img src="${logoPanada}" alt="PANADA" class="h-[7cqw] w-auto mt-[0.8cqw]"></div>
+                        <img src="${logoBib}" alt="Bergerak, Inovatif, Berdampak" class="h-[10cqw] w-auto"></div></div>`;
                 if (h.jenis === 'sambutan') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Sambutan Direktur')}
                     <div class="text-[2.6cqw] leading-relaxed bteks whitespace-pre-line text-justify">${esc(sambutan)}</div>${this.kaki(no)}</div>`;
                 if (h.jenis === 'daftar_isi') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Daftar Isi')}
