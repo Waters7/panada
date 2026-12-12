@@ -168,9 +168,7 @@ return [
             'confirmPassword' => true,
             // 'window' => 0
         ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+        // Passkey sengaja tidak dipakai: petugas masuk dengan NIP + kata sandi + 2FA.
     ],
 
 ];

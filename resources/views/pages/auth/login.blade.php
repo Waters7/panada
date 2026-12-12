@@ -1,57 +1,38 @@
-<x-layouts::auth :title="'Masuk Petugas'">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="'Masuk Petugas PANADA'" :description="'Masukkan NIP dan kata sandi. Saat pertama masuk, kata sandi = NIP lalu wajib diganti.'" />
-
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
-
-        <x-passkey-verify />
-
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
-
-            <flux:input
-                name="login"
-                label="NIP"
-                :value="old('login')"
-                type="text"
-                inputmode="numeric"
-                required
-                autofocus
-                autocomplete="username"
-                placeholder="18 digit NIP"
-                description="Akun lama tanpa NIP bisa memakai email."
-            />
-
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    label="Kata sandi"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="Kata sandi"
-                    viewable
-                />
-
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        Lupa kata sandi?
-                    </flux:link>
-                @endif
-            </div>
-
-            <flux:checkbox name="remember" label="Ingat saya" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    Masuk
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="text-sm text-center text-zinc-600 dark:text-zinc-400">
-            Akun petugas dibuat oleh super admin. Lulusan? <flux:link :href="route('lulusan.masuk')">Masuk dengan NIM</flux:link>
+<x-layouts::panada title="Masuk Petugas">
+    <section class="min-h-[calc(100vh-64px)] bg-cream grid md:grid-cols-2">
+        <div class="hidden md:flex items-center justify-center p-10"><img src="{{ asset('img/panada-lencana.svg') }}" alt="" class="w-full max-w-[420px]"></div>
+        <div class="flex items-start md:items-center justify-center p-4 sm:p-8">
+            <form method="POST" action="{{ route('login.store') }}" class="card w-full max-w-[440px] p-6 sm:p-8 space-y-5" novalidate>
+                @csrf
+                @include('partials.pilih-masuk', ['aktif' => 'petugas'])
+                <div>
+                    <h1 class="font-serif font-bold text-[32px]">Masuk Petugas</h1>
+                    <p class="text-body mt-1">Untuk staf akademik, jurusan, tracer, dan pimpinan.</p>
+                </div>
+                @if (session('status'))<p class="ok" role="status">{{ session('status') }}</p>@endif
+                <div>
+                    <label for="login" class="lbl">NIP</label>
+                    <input id="login" name="login" value="{{ old('login') }}" class="field" inputmode="numeric" autocomplete="username" required autofocus
+                        @error('login') aria-invalid="true" aria-describedby="login-err" @enderror>
+                    <p class="text-[14px] text-muted mt-1">18 digit, spasi boleh.</p>
+                </div>
+                <div x-data="{ lihat: false }">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <label for="password" class="lbl">Kata sandi</label>
+                        @if (Route::has('password.request'))<a href="{{ route('password.request') }}" class="text-[14px] underline">Lupa kata sandi?</a>@endif
+                    </div>
+                    <div class="relative">
+                        <input id="password" name="password" :type="lihat ? 'text' : 'password'" type="password" class="field pr-14" autocomplete="current-password" required>
+                        <button type="button" @click="lihat = !lihat" class="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] text-[13px] underline" x-text="lihat ? 'Sembunyi' : 'Lihat'">Lihat</button>
+                    </div>
+                    <p class="text-[14px] text-muted mt-1">Pertama kali masuk: kata sandi = NIP, lalu wajib diganti.</p>
+                    @error('password') <p class="err mt-2">{{ $message }}</p> @enderror
+                </div>
+                @error('login') <p id="login-err" class="err" role="alert">{{ $message }}</p> @enderror
+                <label class="flex items-center gap-2 min-h-[44px]"><input type="checkbox" name="remember" value="1" class="size-5" @checked(old('remember'))> Ingat saya di perangkat ini</label>
+                <button class="btn-primary w-full min-h-[54px] text-[17px]">Masuk</button>
+                <p class="text-[14px] text-muted">Akun petugas dibuat oleh super admin. Lupa kata sandi? Minta super admin menyetel ulang ke NIP.</p>
+            </form>
         </div>
-    </div>
-</x-layouts::auth>
+    </section>
+</x-layouts::panada>

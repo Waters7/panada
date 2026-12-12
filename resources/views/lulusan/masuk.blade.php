@@ -4,7 +4,7 @@
         <div class="flex items-start md:items-center justify-center p-4 sm:p-8">
             <form method="POST" action="{{ route('lulusan.masuk.kirim') }}" class="card w-full max-w-[440px] p-6 sm:p-8 space-y-5" novalidate>
                 @csrf
-                <img src="{{ asset('img/panada-lencana.svg') }}" alt="" class="md:hidden w-36 mx-auto -mt-2">
+                @include('partials.pilih-masuk', ['aktif' => 'lulusan'])
                 <div>
                     <h1 class="font-serif font-bold text-[32px]">Masuk Lulusan</h1>
                     <p class="text-body mt-1">Untuk lulusan yang tercantum di SK yudisium.</p>
