@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\TahapIjazah;
+use App\Livewire\Admin\DataMaster;
 use App\Livewire\Admin\LulusanDetail;
 use App\Models\GelombangYudisium;
+use App\Models\Jurusan;
 use App\Models\Lulusan;
+use App\Models\Penandatangan;
 use App\Services\YudisiumImporter;
 use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
@@ -197,4 +200,21 @@ it('admin jurusan mengoreksi nama, NIM, dan tanggal lahir; pengubah tercatat', f
 it('mengarahkan lulusan yang sudah masuk dari halaman masuk ke draft', function () {
     imporContoh();
     $this->actingAs(Lulusan::first(), 'lulusan')->get(route('lulusan.masuk'))->assertRedirect(route('lulusan.draft'));
+});
+
+it('admin mengubah dan mengganti ketua jurusan; pejabat lama otomatis diakhiri', function () {
+    $gizi = Jurusan::where('nama', 'Gizi')->value('id');
+    $this->actingAs(petugas('super_admin'), 'web');
+    $lama = Penandatangan::where('jabatan', 'kajur')->where('jurusan_id', $gizi)->first();
+    expect($lama->nama_gelar)->toBe('Dr. Muksin Pasambuna, S.Pd., M.Si.');
+
+    $c = Livewire\Livewire::test(DataMaster::class)->set('tab', 'ttd')
+        ->call('ubahTtd', $lama->id)->set('ttd.nama_gelar', 'Dr. Muksin Pasambuna, S.Pd., M.Si., Ph.D.')->call('simpanTtd')->assertHasNoErrors();
+    expect($lama->fresh()->nama_gelar)->toBe('Dr. Muksin Pasambuna, S.Pd., M.Si., Ph.D.');
+
+    $c->set('ttd', ['jabatan' => 'kajur', 'jurusan_id' => $gizi, 'nama_gelar' => 'Kajur Baru Fiktif, M.Gz.', 'nip' => '19800101 200501 1 001', 'mulai' => '2027-03-01', 'selesai' => null])
+        ->call('simpanTtd')->assertHasNoErrors();
+    expect($lama->fresh()->selesai->toDateString())->toBe('2027-02-28')
+        ->and(Penandatangan::aktif('kajur', $gizi, new DateTime('2027-01-20'))->id)->toBe($lama->id)
+        ->and(Penandatangan::aktif('kajur', $gizi, new DateTime('2027-03-05'))->nama_gelar)->toBe('Kajur Baru Fiktif, M.Gz.');
 });

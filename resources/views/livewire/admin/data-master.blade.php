@@ -82,7 +82,10 @@
     @if ($tab === 'ttd')
         @if ($boleh)
             <form wire:submit="simpanTtd" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <h2 class="sm:col-span-2 lg:col-span-3 font-head font-bold text-[18px]">Tambah penandatangan</h2>
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <h2 class="font-head font-bold text-[18px]">{{ $ttdId ? 'Ubah penandatangan' : 'Tambah / ganti penandatangan' }}</h2>
+                    <p class="text-[14px] text-muted">{{ $ttdId ? 'Untuk memperbaiki salah ketik nama, gelar, NIP, atau masa jabatan.' : 'Ketua jurusan diganti? Tambahkan pejabat baru dengan tanggal mulai menjabat; pejabat lama otomatis diakhiri sehari sebelumnya.' }} Nama &amp; gelar ditulis persis seperti di ijazah.</p>
+                </div>
                 <div><label class="lbl" for="tJab">Jabatan</label><select id="tJab" wire:model.live="ttd.jabatan" class="field">@foreach (\App\Models\Penandatangan::JABATAN as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
                 @if ($ttd['jabatan'] === 'kajur')
                     <div><label class="lbl" for="tJur">Jurusan</label><select id="tJur" wire:model="ttd.jurusan_id" class="field"><option value="">Pilih…</option>@foreach ($jurusan as $j)<option value="{{ $j->id }}">{{ $j->nama }}</option>@endforeach</select>@error('ttd.jurusan_id')<p class="err mt-1">{{ $message }}</p>@enderror</div>
@@ -91,7 +94,7 @@
                 <div><label class="lbl" for="tNip">NIP</label><input id="tNip" wire:model="ttd.nip" class="field">@error('ttd.nip')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                 <div><label class="lbl" for="tMulai">Mulai menjabat</label><input id="tMulai" type="date" wire:model="ttd.mulai" class="field">@error('ttd.mulai')<p class="err mt-1">{{ $message }}</p>@enderror</div>
                 <div><label class="lbl" for="tSel">Selesai (kosong = masih menjabat)</label><input id="tSel" type="date" wire:model="ttd.selesai" class="field">@error('ttd.selesai')<p class="err mt-1">{{ $message }}</p>@enderror</div>
-                <div class="flex items-end"><button class="btn-primary btn-sm">Tambah</button></div>
+                <div class="flex items-end gap-2"><button class="btn-primary btn-sm">{{ $ttdId ? 'Simpan perubahan' : 'Tambah' }}</button>@if ($ttdId)<button type="button" wire:click="batalTtd" class="btn-outline btn-sm">Batal</button>@endif</div>
             </form>
         @endif
         <div class="card p-5 overflow-x-auto">
@@ -105,8 +108,11 @@
                         <td>{{ $p->nip }}</td>
                         <td>{{ Tanggal::indo($p->mulai) }} – {{ $p->selesai ? Tanggal::indo($p->selesai) : 'sekarang' }}</td>
                         <td>
+                            @if ($boleh)
+                                <button wire:click="ubahTtd({{ $p->id }})" class="underline text-[14px] min-h-[44px] mr-2">Ubah</button>
+                            @endif
                             @if ($boleh && ! $p->selesai)
-                                <div class="flex gap-2 items-center"><label class="sr-only" for="akh{{ $p->id }}">Tanggal selesai</label><input id="akh{{ $p->id }}" type="date" x-model="tgl" class="field min-h-[44px] w-[170px]"><button x-on:click="$wire.akhiriJabatan({{ $p->id }}, tgl)" class="underline text-[14px] min-h-[44px]">Akhiri</button></div>
+                                <div class="inline-flex gap-2 items-center"><label class="sr-only" for="akh{{ $p->id }}">Tanggal selesai</label><input id="akh{{ $p->id }}" type="date" x-model="tgl" class="field min-h-[44px] w-[170px]"><button x-on:click="$wire.akhiriJabatan({{ $p->id }}, tgl)" class="underline text-[14px] min-h-[44px]">Akhiri</button></div>
                             @endif
                         </td>
                     </tr>

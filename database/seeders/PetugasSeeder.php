@@ -84,7 +84,7 @@ class PetugasSeeder extends Seeder
     }
 
     /** @return list<array{nama: string, nip: string, cari: string}> */
-    private function bacaPegawai(string $berkas): array
+    public function bacaPegawai(string $berkas): array
     {
         $baris = IOFactory::load($berkas)->getSheet(0)->toArray(null, false, false, false);
         $kepala = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($baris));

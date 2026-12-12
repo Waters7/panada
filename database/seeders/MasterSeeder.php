@@ -17,6 +17,17 @@ use Illuminate\Database\Seeder;
  */
 class MasterSeeder extends Seeder
 {
+    /** Pola nama ketua jurusan (dicocokkan ke DUK tanpa gelar depan). */
+    public const KAJUR = [
+        'Keperawatan' => '/^Maykel\b.*Kiling/i',
+        'Kebidanan' => '/^Freike\b/i',
+        'Kesehatan Gigi' => '/^Jeineke\b/i',
+        'Gizi' => '/^Muksin\b.*Pasambuna/i',
+        'Kesehatan Lingkungan' => '/^Steven\b.*Soenjono/i',
+        'Farmasi' => '/^Yos Banne\b/i',
+        'Teknologi Laboratorium Medis' => '/^Sabrina\b/i',
+    ];
+
     public function run(): void
     {
         PerguruanTinggi::updateOrCreate(['kode_pt' => '405025'], [
@@ -67,11 +78,29 @@ class MasterSeeder extends Seeder
         Penandatangan::updateOrCreate(['jabatan' => 'direktur', 'nip' => '19710404 199403 1 002'], [
             'nama_gelar' => 'Dr. Hanung Prasetya, S.Kp., M.Si.', 'mulai' => $mulai,
         ]);
-        Penandatangan::updateOrCreate(['jabatan' => 'kajur', 'nip' => '19750419 199903 1 002'], [
-            'jurusan_id' => $j['Keperawatan'], 'nama_gelar' => 'Maykel Alfian Kiling, S.Pd., S.Kep., Ns., M.Kep.', 'mulai' => $mulai,
-        ]);
-        Penandatangan::updateOrCreate(['jabatan' => 'kajur', 'nip' => '19770922 200212 1 001'], [
-            'jurusan_id' => $j['Kesehatan Lingkungan'], 'nama_gelar' => 'Steven Jacub Soenjono, SKM., M.Sc.', 'mulai' => $mulai,
-        ]);
+        // Ketua jurusan: nama, gelar & NIP diambil dari DUK pegawai aktif (berkas privat, tidak di-commit).
+        // Setelah itu dikelola lewat Data Master → Penandatangan.
+        $berkas = storage_path(PetugasSeeder::BERKAS);
+        if (! is_file($berkas)) {
+            return;
+        }
+        $pegawai = (new PetugasSeeder)->bacaPegawai($berkas);
+        foreach (self::KAJUR as $jur => $pola) {
+            $cocok = array_values(array_filter($pegawai, fn ($p) => preg_match($pola, $p['cari'])));
+            if (count($cocok) !== 1) {
+                $this->command?->warn("Kajur {$jur}: ".count($cocok).' pegawai cocok, dilewati.');
+
+                continue;
+            }
+            $n = $cocok[0]['nip'];
+            $nip = substr($n, 0, 8).' '.substr($n, 8, 6).' '.substr($n, 14, 1).' '.substr($n, 15, 3);
+            $ada = Penandatangan::where('jabatan', 'kajur')->where('jurusan_id', $j[$jur])->whereNull('selesai')->first();
+            if ($ada && preg_replace('/\D/', '', $ada->nip) !== $n) {
+                $ada->update(['selesai' => now()->subDay()->toDateString()]);  // pejabat lama diganti
+            }
+            Penandatangan::updateOrCreate(['jabatan' => 'kajur', 'nip' => $nip], [
+                'jurusan_id' => $j[$jur], 'nama_gelar' => $cocok[0]['nama'], 'mulai' => $ada?->nip === $nip ? $ada->mulai : $mulai,
+            ]);
+        }
     }
 }

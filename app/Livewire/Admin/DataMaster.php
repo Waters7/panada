@@ -8,6 +8,8 @@ use App\Models\Penandatangan;
 use App\Models\PerguruanTinggi;
 use App\Models\Prodi;
 use App\Models\ProfilPrinter;
+use App\Support\Tanggal;
+use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -30,6 +32,8 @@ class DataMaster extends KomponenPetugas
     public ?int $prodiId = null;
 
     public array $ttd = ['jabatan' => 'kajur', 'jurusan_id' => null, 'nama_gelar' => '', 'nip' => '', 'mulai' => '', 'selesai' => null];
+
+    public ?int $ttdId = null;
 
     public array $printer = ['nama' => '', 'offset_x_mm' => 0, 'offset_y_mm' => 0, 'skala' => 1];
 
@@ -108,6 +112,28 @@ class DataMaster extends KomponenPetugas
     }
 
     // ---------- Penandatangan ----------
+    /** Ubah data pejabat (salah ketik nama/gelar/NIP atau masa jabatan). */
+    public function ubahTtd(int $id): void
+    {
+        $this->bolehKelola();
+        $p = Penandatangan::findOrFail($id);
+        $this->ttdId = $id;
+        $this->ttd = ['jabatan' => $p->jabatan, 'jurusan_id' => $p->jurusan_id, 'nama_gelar' => $p->nama_gelar, 'nip' => $p->nip,
+            'mulai' => $p->mulai->format('Y-m-d'), 'selesai' => $p->selesai?->format('Y-m-d')];
+        $this->resetValidation();
+    }
+
+    public function batalTtd(): void
+    {
+        $this->ttdId = null;
+        $this->ttd = ['jabatan' => 'kajur', 'jurusan_id' => null, 'nama_gelar' => '', 'nip' => '', 'mulai' => '', 'selesai' => null];
+        $this->resetValidation();
+    }
+
+    /**
+     * Tambah atau ubah penandatangan. Menambah pejabat baru untuk jabatan yang masih terisi
+     * (mis. ketua jurusan diganti) otomatis mengakhiri masa jabatan pejabat lama sehari sebelumnya.
+     */
     public function simpanTtd(): void
     {
         $this->bolehKelola();
@@ -115,16 +141,36 @@ class DataMaster extends KomponenPetugas
             'ttd.jabatan' => 'required|in:direktur,wadir_akademik,kajur',
             'ttd.jurusan_id' => 'nullable|required_if:ttd.jabatan,kajur|exists:jurusan,id',
             'ttd.nama_gelar' => 'required|string|max:150',
-            'ttd.nip' => 'required|string|max:25',
+            'ttd.nip' => ['required', 'string', 'max:25', 'regex:/^[\d ]+$/'],
             'ttd.mulai' => 'required|date',
             'ttd.selesai' => 'nullable|date|after:ttd.mulai',
-        ], ['ttd.jurusan_id.required_if' => 'Pilih jurusan untuk ketua jurusan.'])['ttd'];
+        ], ['ttd.jurusan_id.required_if' => 'Pilih jurusan untuk ketua jurusan.', 'ttd.nip.regex' => 'NIP hanya angka (spasi boleh).'])['ttd'];
         if ($data['jabatan'] !== 'kajur') {
             $data['jurusan_id'] = null;
         }
-        Penandatangan::create(array_map(fn ($v) => $v === '' ? null : $v, $data));
-        $this->ttd = ['jabatan' => 'kajur', 'jurusan_id' => null, 'nama_gelar' => '', 'nip' => '', 'mulai' => '', 'selesai' => null];
-        session()->flash('pesan', 'Penandatangan ditambahkan.');
+        $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
+        $data['nama_gelar'] = trim(preg_replace('/\s+/', ' ', $data['nama_gelar']));
+
+        if ($this->ttdId) {
+            $p = Penandatangan::findOrFail($this->ttdId);
+            $lama = $p->only(['nama_gelar', 'nip', 'mulai', 'selesai']);
+            $p->update($data);
+            activity()->causedBy($this->petugas())->performedOn($p)->withProperties(['lama' => $lama, 'baru' => $p->only(['nama_gelar', 'nip', 'mulai', 'selesai'])])->log('Ubah penandatangan');
+            $pesan = 'Data penandatangan diperbarui.';
+        } else {
+            $sebelum = Carbon::parse($data['mulai'])->subDay()->toDateString();
+            $diganti = Penandatangan::where('jabatan', $data['jabatan'])
+                ->where('jurusan_id', $data['jurusan_id'])
+                ->whereNull('selesai')->whereDate('mulai', '<=', $sebelum)->get();
+            foreach ($diganti as $lama) {
+                $lama->update(['selesai' => $sebelum]);
+            }
+            $p = Penandatangan::create($data);
+            activity()->causedBy($this->petugas())->performedOn($p)->withProperties(['menggantikan' => $diganti->pluck('nama_gelar')])->log('Tambah penandatangan');
+            $pesan = 'Penandatangan ditambahkan.'.($diganti->isNotEmpty() ? ' Masa jabatan '.$diganti->pluck('nama_gelar')->implode(', ').' diakhiri '.Tanggal::indo(Carbon::parse($sebelum)).'.' : '');
+        }
+        $this->batalTtd();
+        session()->flash('pesan', $pesan);
     }
 
     public function akhiriJabatan(int $id, string $tanggal): void
