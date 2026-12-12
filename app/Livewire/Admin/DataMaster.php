@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Enums\TahapSumprof;
 use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Penandatangan;
@@ -53,14 +54,18 @@ class DataMaster extends KomponenPetugas
     public function kosongkanGel(): void
     {
         $this->gelId = null;
-        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null, 'draft_dibuka' => false];
+        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null, 'draft_dibuka' => false, 'tahap_sumprof' => ''];
     }
 
     public function ubahGel(int $id): void
     {
         $g = GelombangYudisium::findOrFail($id);
         $this->gelId = $id;
-        $this->gel = collect($g->only(array_keys($this->gel)))->map(fn ($v) => $v instanceof \DateTimeInterface ? $v->format('Y-m-d') : $v)->all();
+        $this->gel = collect($g->only(array_keys($this->gel)))->map(fn ($v) => match (true) {
+            $v instanceof \DateTimeInterface => $v->format('Y-m-d'),
+            $v instanceof TahapSumprof => (string) $v->value,
+            default => $v ?? '',
+        })->all();
     }
 
     public function simpanGel(): void
@@ -76,6 +81,7 @@ class DataMaster extends KomponenPetugas
             'gel.tanggal_wisuda' => 'nullable|date',
             'gel.batas_verifikasi' => 'nullable|date',
             'gel.draft_dibuka' => 'boolean',
+            'gel.tahap_sumprof' => ['nullable', Rule::enum(TahapSumprof::class)],
         ], [
             'gel.tanggal_ijazah.required_if' => 'Isi tanggal ijazah sebelum membuka draft untuk lulusan.',
             'gel.tahun_akademik.regex' => 'Format tahun akademik 2025/2026.',
@@ -85,6 +91,11 @@ class DataMaster extends KomponenPetugas
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
         $data['draft_dibuka'] = (bool) ($data['draft_dibuka'] ?? false);
         $g = GelombangYudisium::updateOrCreate(['id' => $this->gelId], $data);
+        if ($g->wasChanged('tahap_sumprof') || ($g->wasRecentlyCreated && $g->tahap_sumprof)) {
+            activity()->causedBy($this->petugas())->performedOn($g)
+                ->withProperties(['tahap_sumprof' => $g->tahap_sumprof?->label()])
+                ->log('Tahap sumpah profesi gelombang');
+        }
         if ($g->wasChanged(['tanggal_ijazah', 'draft_dibuka']) || $g->wasRecentlyCreated) {
             activity()->causedBy($this->petugas())->performedOn($g)
                 ->withProperties(['tanggal_ijazah' => $g->tanggal_ijazah?->toDateString(), 'draft_dibuka' => $g->draft_dibuka])

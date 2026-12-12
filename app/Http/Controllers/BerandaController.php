@@ -36,13 +36,14 @@ class BerandaController extends Controller
     public function cekStatus(Request $request): View
     {
         $nim = Normalisasi::nim((string) $request->query('nim', ''));
-        $lulusan = $nim !== '' ? Lulusan::where('nim', $nim)->first(['id', 'nim', 'tahap']) : null;
+        $lulusan = $nim !== '' ? Lulusan::with('gelombang:id,tahap_sumprof')->where('nim', $nim)->first(['id', 'nim', 'tahap', 'gelombang_id']) : null;
 
         return view('publik.cek-status', [
             'nim' => $nim,
             'dicari' => $request->filled('nim'),
             'tahapSaatIni' => $lulusan?->tahap,
             'tertahan' => $lulusan?->punyaMasalahTerbuka() ?? false,
+            'tahapSumprof' => $lulusan?->gelombang?->tahap_sumprof,
         ]);
     }
 }

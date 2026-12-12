@@ -30,13 +30,19 @@
                     <input type="checkbox" wire:model="gel.draft_dibuka" class="w-5 h-5 mt-0.5 accent-teal shrink-0">
                     <span><span class="font-semibold">Buka draft ijazah untuk lulusan gelombang ini</span><br><span class="text-[14px] text-muted">Selama belum dicentang, lulusan melihat "Draft ijazah belum dibuka" dan kesempatan membuka draft tidak terpakai.</span></span>
                 </label>
+                <div class="sm:col-span-2"><label class="lbl" for="gSp">Tahap sumpah profesi (naskah)</label>
+                    <select id="gSp" wire:model="gel.tahap_sumprof" class="field">
+                        <option value="">— belum ada —</option>
+                        @foreach (\App\Enums\TahapSumprof::cases() as $t)<option value="{{ $t->value }}">{{ $t->label() }}</option>@endforeach
+                    </select>
+                    <p class="text-[14px] text-muted mt-1">Pembuatan → Penandatanganan → Cetak → Dapat diambil. Tampil di halaman lulusan dan Cek Status.</p></div>
                 @error('gel.tanggal_ijazah')<p class="err sm:col-span-2 lg:col-span-4">{{ $message }}</p>@enderror
                 <div class="sm:col-span-2 lg:col-span-3 flex items-end gap-2.5"><button class="btn-primary btn-sm">Simpan</button>@if ($gelId)<button type="button" wire:click="kosongkanGel" class="btn-outline btn-sm">Batal</button>@endif</div>
             </form>
         @endif
         <div class="card p-5 overflow-x-auto">
             <table class="tbl min-w-[720px]">
-                <thead><tr><th>Gelombang</th><th>Nomor SK</th><th>Lulus</th><th>Ijazah</th><th>Wisuda</th><th>Draft</th><th class="text-right">Lulusan</th><th></th></tr></thead>
+                <thead><tr><th>Gelombang</th><th>Nomor SK</th><th>Lulus</th><th>Ijazah</th><th>Wisuda</th><th>Draft</th><th>Sumprof</th><th class="text-right">Lulusan</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($gelombang as $g)
                     <tr>
@@ -46,6 +52,7 @@
                         <td>{{ Tanggal::indo($g->tanggal_ijazah) ?: '—' }}</td>
                         <td>{{ Tanggal::indo($g->tanggal_wisuda) ?: '—' }}</td>
                         <td>@if ($g->draftSiap())<span class="pill bg-teal-soft text-teal-ink">Dibuka</span>@elseif (! $g->tanggal_ijazah)<span class="pill bg-warn-bg text-warn-ink">Isi tanggal ijazah</span>@else<span class="pill bg-cream">Ditutup</span>@endif</td>
+                        <td>@if ($g->tahap_sumprof)<span class="pill {{ $g->tahap_sumprof === \App\Enums\TahapSumprof::DapatDiambil ? 'bg-teal-soft text-teal-ink' : 'bg-cream' }}">{{ $g->tahap_sumprof->label() }}</span>@else — @endif</td>
                         <td class="text-right">{{ $g->lulusan_count }}</td>
                         <td>@if ($boleh)<button wire:click="ubahGel({{ $g->id }})" class="underline text-[14px] min-h-[44px]">Ubah</button>@endif</td>
                     </tr>

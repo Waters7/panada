@@ -40,6 +40,10 @@
                             </li>
                         @endforeach
                     </ol>
+                    @if ($tahapSumprof)
+                        <h2 class="font-head font-bold text-[18px] mt-6 mb-2">Naskah sumpah profesi · {{ $tahapSumprof->label() }}</h2>
+                        <x-tahap-sumprof :tahap="$tahapSumprof" />
+                    @endif
                 @endif
             </div>
         </div>

@@ -46,6 +46,14 @@
         </div>
     @endif
 
+    @if ($l->gelombang?->tahap_sumprof)
+        <div class="card p-5 sm:p-6 space-y-3">
+            <h2 class="font-head font-bold text-[20px]">Naskah sumpah profesi</h2>
+            <p class="text-body text-[15px]">Tahap saat ini: <strong>{{ $l->gelombang->tahap_sumprof->label() }}</strong>@if ($l->gelombang->tahap_sumprof === \App\Enums\TahapSumprof::DapatDiambil). Silakan ambil di Bagian Akademik.@endif</p>
+            <x-tahap-sumprof :tahap="$l->gelombang->tahap_sumprof" />
+        </div>
+    @endif
+
     {{-- ======================= SUDAH DIKIRIM ======================= --}}
     @if ($terkirim)
         <div id="lembar" class="card p-6 space-y-4 scroll-mt-20">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TahapIjazah;
+use App\Enums\TahapSumprof;
 use App\Livewire\Admin\DataMaster;
 use App\Livewire\Admin\LulusanDetail;
 use App\Models\GelombangYudisium;
@@ -239,4 +240,16 @@ it('draft baru bisa dibuka setelah admin menetapkan tanggal ijazah dan membuka d
 
     $this->actingAs($l->fresh(), 'lulusan')->post(route('lulusan.buka'), ['siap' => '1'])->assertSessionHasNoErrors();
     expect($l->tampilanDraft()->count())->toBe(1);
+});
+
+it('menampilkan tahap sumpah profesi per gelombang di Cek Status', function () {
+    imporContoh();
+    $l = Lulusan::first();
+    $l->gelombang->update(['tahap_sumprof' => TahapSumprof::Penandatanganan]);
+
+    $this->get(route('cek-status', ['nim' => $l->nim]))->assertOk()
+        ->assertSee('Naskah sumpah profesi · Penandatanganan')->assertSee('Dapat diambil');
+
+    $l->gelombang->update(['tahap_sumprof' => null]);
+    $this->get(route('cek-status', ['nim' => $l->nim]))->assertOk()->assertDontSee('Naskah sumpah profesi');
 });
