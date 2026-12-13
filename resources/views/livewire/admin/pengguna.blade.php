@@ -5,7 +5,7 @@
     <form wire:submit="simpan" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="sm:col-span-2 lg:col-span-3">
             <h2 class="font-head font-bold text-[18px]">{{ $ubahId ? 'Ubah akun' : 'Akun baru' }}</h2>
-            @unless ($ubahId)<p class="text-[14px] text-muted">Petugas masuk dengan NIP. Kata sandi awal = NIP dan wajib diganti saat pertama masuk.</p>@endunless
+            @unless ($ubahId)<p class="text-[14px] text-muted">Petugas masuk dengan NIP atau email. Kata sandi awal = NIP dan wajib diganti saat pertama masuk.</p>@endunless
         </div>
         <div><label class="lbl" for="uNama">Nama</label><input id="uNama" wire:model="f.name" class="field">@error('f.name')<p class="err mt-1">{{ $message }}</p>@enderror</div>
         <div><label class="lbl" for="uNip">NIP</label><input id="uNip" wire:model="f.nip" class="field" inputmode="numeric" maxlength="21">@error('f.nip')<p class="err mt-1">{{ $message }}</p>@enderror</div>

@@ -146,3 +146,12 @@ it('nama petugas ber-NIP mengikuti DUK dan tidak bisa diubah sendiri', function 
         ->call('updateProfileInformation')->assertHasNoErrors();
     expect($u->fresh())->name->toBe('Nama Dari DUK')->email->toBe('baru@contoh.test');
 });
+
+it('menerima masuk petugas dengan NIP atau email (huruf besar/spasi diabaikan)', function () {
+    $u = petugas('admin_jurusan', 'Gizi');
+    $u->forceFill(['email' => 'mayang.uji@example.com', 'password' => Hash::make('rahasia-uji-123'), 'wajib_ganti_sandi' => false])->save();
+
+    $this->get(route('login'))->assertOk()->assertSee('NIP atau email')->assertDontSee('inputmode="numeric"', false);
+    $this->post(route('login.store'), ['login' => '  Mayang.Uji@Example.com ', 'password' => 'rahasia-uji-123'])->assertRedirect();
+    $this->assertAuthenticatedAs($u);
+});

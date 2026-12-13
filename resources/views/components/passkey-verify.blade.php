@@ -3,7 +3,7 @@
     'submitRoute' => 'passkey.login',
     'label' => 'Masuk dengan passkey',
     'loadingLabel' => __('Authenticating...'),
-    'separator' => 'atau masuk dengan NIP',
+    'separator' => 'atau masuk dengan NIP/email',
 ])
 
 @assets
