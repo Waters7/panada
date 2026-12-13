@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +51,18 @@ class PermintaanBantuan extends Model
     public static function untuk(User $u): Builder
     {
         return self::query()->when($u->terbatasJurusan(), fn ($q) => $q->where('jurusan_id', $u->jurusan_id ?? 0));
+    }
+
+    /** @return HasMany<BantuanTindakLanjut, $this> */
+    public function tindakLanjut(): HasMany
+    {
+        return $this->hasMany(BantuanTindakLanjut::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /** Permintaan milik lulusan yang sedang masuk (lewat id lulusan atau NIM yang diketik). */
+    public static function milik(Lulusan $l): Builder
+    {
+        return static::query()->where(fn ($q) => $q->where('lulusan_id', $l->id)->orWhere('nim', $l->nim));
     }
 
     public function lulusan(): BelongsTo

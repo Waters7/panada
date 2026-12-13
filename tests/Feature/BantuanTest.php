@@ -99,3 +99,36 @@ it('menampilkan tombol WhatsApp Poltekkes mengambang hanya di beranda', function
     $this->get(route('beranda'))->assertOk()->assertSee('https://wa.me/6289504252514', false)->assertSee('Hubungi WhatsApp Poltekkes Kemenkes Manado');
     $this->get(route('bantuan'))->assertOk()->assertDontSee('https://wa.me/6289504252514', false);
 });
+
+it('mencatat setiap tindak lanjut dan menampilkannya kepada pelapor (masuk atau lewat nomor + NIM)', function () {
+    $this->post(route('bantuan.kirim'), isianBantuan());
+    $p = PermintaanBantuan::sole();
+    $jurusan = petugas('admin_jurusan');
+    $jurusan->forceFill(['jurusan_id' => $this->l->prodi->jurusan_id, 'name' => 'Petugas Rahasia Zeta'])->save();
+
+    Livewire::actingAs($jurusan)->test(Bantuan::class)
+        ->call('pilih', $p->id)->assertSet('tanggapan', '')
+        ->set('statusBaru', 'diproses')->set('tanggapan', 'Silakan melapor ke admin jurusan dengan membawa KTP.')
+        ->call('simpan')->assertHasNoErrors()
+        ->call('pilih', $p->id)->assertSee('Silakan melapor ke admin jurusan')
+        ->call('simpan')->assertHasErrors('tanggapan')      // tanpa catatan & status sama: ditolak
+        ->set('statusBaru', 'selesai')->set('tanggapan', 'Kuota draft sudah ditambah, silakan kirim ulang.')
+        ->call('simpan')->assertHasNoErrors();
+
+    expect($p->tindakLanjut()->pluck('status')->all())->toBe(['diproses', 'selesai'])
+        ->and($p->fresh()->tanggapan)->toBe('Kuota draft sudah ditambah, silakan kirim ulang.');
+
+    // Pelapor yang masuk melihat seluruh riwayat (tanpa nama petugas).
+    auth('web')->logout();
+    $this->actingAs($this->l, 'lulusan')->get(route('bantuan'))->assertOk()
+        ->assertSee('Permintaan bantuan saya')->assertSee($p->kode)
+        ->assertSee('Silakan melapor ke admin jurusan dengan membawa KTP.')
+        ->assertSee('Kuota draft sudah ditambah, silakan kirim ulang.')
+        ->assertDontSee($jurusan->name);
+    auth('lulusan')->logout();
+
+    // Tanpa masuk: nomor + NIM harus cocok.
+    $this->post(route('bantuan.cek'), ['kode' => strtolower($p->kode), 'nim_cek' => '711490125001'])->assertSessionHasErrors('kode', null, 'cek');
+    $this->followingRedirects()->post(route('bantuan.cek'), ['kode' => strtolower($p->kode), 'nim_cek' => $p->nim])
+        ->assertOk()->assertSee('Kuota draft sudah ditambah, silakan kirim ulang.');
+});

@@ -9,7 +9,7 @@
             <div class="card p-5 sm:p-8 space-y-3" role="status">
                 <p class="ok">✓ Permintaan bantuan terkirim.</p>
                 <p class="text-[17px]">Nomor permintaan Anda: <strong class="font-head text-[22px] tracking-wider">{{ $terkirim }}</strong></p>
-                <p class="text-body">Simpan nomor ini. Petugas akan menghubungi Anda pada jam kerja (Senin–Jumat). Sebutkan nomor ini bila menghubungi admin jurusan.</p>
+                <p class="text-body">Simpan nomor ini. Petugas akan menghubungi Anda pada jam kerja (Senin–Jumat). Tindak lanjutnya bisa Anda lihat di halaman ini: masuk sebagai lulusan, atau isi nomor ini dan NIM di bagian <a href="#cek" class="underline font-semibold">Lihat tindak lanjut</a>.</p>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="{{ route('beranda') }}" class="btn-outline">Kembali ke beranda</a>
                     <a href="{{ route('bantuan') }}" class="btn-outline">Kirim permintaan lain</a>
@@ -86,5 +86,40 @@
                 <button class="btn-primary w-full sm:w-auto min-h-[54px] text-[17px]">Kirim permintaan bantuan</button>
             </form>
         @endif
+
+        {{-- Tindak lanjut untuk pelapor --}}
+        @if ($milik->isNotEmpty())
+            <section class="card p-5 sm:p-8 space-y-4" aria-labelledby="judulMilik">
+                <h2 id="judulMilik" class="font-head font-extrabold text-[20px]">Permintaan bantuan saya</h2>
+                @foreach ($milik as $p)
+                    <article class="rounded-2xl border border-line p-4 space-y-3" wire:key="m{{ $p->id }}">
+                        @include('partials.ringkas-bantuan', ['p' => $p])
+                        @include('partials.riwayat-bantuan', ['p' => $p])
+                    </article>
+                @endforeach
+            </section>
+        @endif
+
+        <section id="cek" class="card p-5 sm:p-8 space-y-4" aria-labelledby="judulCek">
+            <div>
+                <h2 id="judulCek" class="font-head font-extrabold text-[20px]">Lihat tindak lanjut</h2>
+                <p class="text-body mt-1">Sudah mengirim permintaan? Masukkan nomor permintaan (BTN-…) dan NIM untuk melihat tanggapan petugas, tanpa perlu masuk.</p>
+            </div>
+            <form method="POST" action="{{ route('bantuan.cek') }}" class="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end" novalidate>
+                @csrf
+                <div><label for="kode" class="lbl">Nomor permintaan</label>
+                    <input id="kode" name="kode" value="{{ old('kode') }}" class="field uppercase" autocomplete="off" autocapitalize="characters" placeholder="BTN-XXXXXX" required></div>
+                <div><label for="nim_cek" class="lbl">NIM</label>
+                    <input id="nim_cek" name="nim_cek" value="{{ old('nim_cek', auth('lulusan')->user()?->nim) }}" class="field" inputmode="numeric" autocomplete="off" required></div>
+                <button class="btn-primary min-h-[48px]">Lihat</button>
+            </form>
+            @error('kode', 'cek') <p class="err" role="alert">{{ $message }}</p> @enderror
+            @if ($dicek)
+                <article class="rounded-2xl border border-line p-4 space-y-3" role="status">
+                    @include('partials.ringkas-bantuan', ['p' => $dicek])
+                    @include('partials.riwayat-bantuan', ['p' => $dicek])
+                </article>
+            @endif
+        </section>
     </section>
 </x-layouts::panada>

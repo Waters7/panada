@@ -45,7 +45,7 @@ class Bantuan extends KomponenPetugas
     {
         $p = $this->cariPermintaan($id);
         $this->dipilih = $p->id;
-        $this->tanggapan = (string) $p->tanggapan;
+        $this->tanggapan = '';   // catatan baru; riwayat ditampilkan di atas formulir
         $this->statusBaru = $p->status === 'baru' ? 'diproses' : $p->status;
         $this->resetErrorBag();
     }
@@ -60,13 +60,21 @@ class Bantuan extends KomponenPetugas
         $p = $this->cariPermintaan((int) $this->dipilih);
         $data = $this->validate([
             'statusBaru' => ['required', Rule::in(array_keys(PermintaanBantuan::STATUS))],
-            'tanggapan' => [$this->statusBaru === 'selesai' ? 'required' : 'nullable', 'string', 'max:2000'],
+            'tanggapan' => [$this->statusBaru === 'selesai' && ! $p->tindakLanjut()->whereNotNull('catatan')->exists() ? 'required' : 'nullable', 'string', 'max:2000'],
         ], ['tanggapan.required' => 'Tulis tindak lanjut sebelum menandai selesai.']);
 
         $lama = $p->status;
+        $catatan = trim((string) $data['tanggapan']) ?: null;
+        if (! $catatan && $lama === $data['statusBaru']) {
+            $this->addError('tanggapan', 'Tulis catatan tindak lanjut atau ubah statusnya.');
+
+            return;
+        }
+        // Setiap catatan/ubah status menjadi entri riwayat yang terlihat oleh pelapor.
+        $p->tindakLanjut()->create(['status' => $data['statusBaru'], 'catatan' => $catatan, 'user_id' => $this->petugas()->id]);
         $p->update([
             'status' => $data['statusBaru'],
-            'tanggapan' => trim((string) $data['tanggapan']) ?: null,
+            'tanggapan' => $catatan ?? $p->tanggapan,
             'ditangani_oleh' => $this->petugas()->id,
             'selesai_at' => $data['statusBaru'] === 'selesai' ? ($p->selesai_at ?? now()) : null,
         ]);

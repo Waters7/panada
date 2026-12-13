@@ -34,10 +34,11 @@
                 @if ($terpilih->lulusan)<a href="{{ route('admin.lulusan', $terpilih->lulusan) }}" class="btn-outline btn-sm">Buka data lulusan</a>
                 @else<span class="pill bg-warn-bg text-warn-ink self-center">NIM tidak ada di data lulusan</span>@endif
             </div>
+            @include('partials.riwayat-bantuan', ['p' => $terpilih, 'untukPetugas' => true])
             <form wire:submit="simpan" class="grid sm:grid-cols-[220px_1fr] gap-3 items-start">
                 <div><label for="bBaru" class="lbl">Status</label>
                     <select id="bBaru" wire:model.live="statusBaru" class="field">@foreach (\App\Models\PermintaanBantuan::STATUS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                <div><label for="bTang" class="lbl">Tindak lanjut / catatan</label>
+                <div><label for="bTang" class="lbl">Tambah tindak lanjut <span class="font-normal text-muted">(terlihat oleh pelapor)</span></label>
                     <textarea id="bTang" wire:model="tanggapan" rows="3" maxlength="2000" class="field py-3" placeholder="Contoh: tanggal lahir di data salah, sudah dikoreksi; lulusan sudah bisa masuk."></textarea>
                     @error('tanggapan') <p class="err mt-2">{{ $message }}</p> @enderror</div>
                 <div class="sm:col-start-2"><button class="btn-primary">Simpan</button></div>

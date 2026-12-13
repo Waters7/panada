@@ -21,6 +21,7 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/cek-status', [BerandaController::class, 'cekStatus'])->middleware('throttle:cek-status')->name('cek-status');
 Route::get('/bantuan', [BantuanController::class, 'form'])->name('bantuan');
 Route::post('/bantuan', [BantuanController::class, 'kirim'])->middleware('throttle:5,10')->name('bantuan.kirim');
+Route::post('/bantuan/cek', [BantuanController::class, 'cek'])->middleware('throttle:10,10')->name('bantuan.cek');
 
 // ---------------- Lulusan (guard "lulusan") ----------------
 Route::middleware('guest:lulusan')->group(function () {

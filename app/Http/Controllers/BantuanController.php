@@ -20,7 +20,25 @@ class BantuanController extends Controller
             'semuaProdi' => Prodi::orderBy('urutan')->orderBy('id')->get(['id', 'nama_singkat', 'kelas']),
             'kategoriAwal' => array_key_exists((string) $request->query('masalah'), PermintaanBantuan::KATEGORI) ? $request->query('masalah') : null,
             'terkirim' => session('bantuan_terkirim'),
+            // Permintaan milik lulusan yang masuk, dan hasil cek nomor tiket (tanpa masuk).
+            'milik' => ($l = auth('lulusan')->user())
+                ? PermintaanBantuan::milik($l)->with('tindakLanjut')->latest()->get() : collect(),
+            'dicek' => session('bantuan_dicek') ? PermintaanBantuan::with('tindakLanjut')->find(session('bantuan_dicek')) : null,
         ]);
+    }
+
+    /** Lihat tindak lanjut tanpa masuk: nomor permintaan + NIM harus cocok. */
+    public function cek(Request $request): RedirectResponse
+    {
+        $kode = strtoupper(preg_replace('/\s+/', '', (string) $request->input('kode')));
+        $nim = Normalisasi::nim((string) $request->input('nim_cek'));
+        $p = $kode !== '' && $nim !== '' ? PermintaanBantuan::where('kode', $kode)->where('nim', $nim)->first() : null;
+        if (! $p) {
+            return redirect()->to(route('bantuan').'#cek')->withInput($request->only('kode', 'nim_cek'))
+                ->withErrors(['kode' => 'Nomor permintaan dan NIM tidak cocok. Periksa lagi nomor BTN-… dan NIM Anda.'], 'cek');
+        }
+
+        return redirect()->to(route('bantuan').'#cek')->with('bantuan_dicek', $p->id);
     }
 
     public function kirim(Request $request): RedirectResponse
