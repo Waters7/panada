@@ -136,6 +136,7 @@
   .bpage { position: relative; width: 100%; aspect-ratio: 210 / 297; container-type: inline-size; overflow: hidden; background: #FBF6EA; color: var(--color-navy); color-scheme: light; }
   .bpage-sampul { background: #FFFFFF; color: var(--color-navy); }
   .bkartu { background: #FFFFFF; border: 0.25cqw solid #E6DFCC; }
+  .bpisah { border-top: 0.25cqw solid #E6DFCC; }
   .bsiluet { background: #DCEEEA; }
   .bteks { color: #2E4A63; }
   .bredup { color: #55687A; }
