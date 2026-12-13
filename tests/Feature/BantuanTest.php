@@ -94,3 +94,8 @@ it('membatasi admin jurusan pada permintaan jurusannya dan mencatat tindak lanju
 
     $this->actingAs(petugas('admin_direktorat'))->get(route('admin.bantuan'))->assertSee($lain->kode)->assertDontSee($milik->kode);
 });
+
+it('menampilkan tombol WhatsApp Poltekkes mengambang hanya di beranda', function () {
+    $this->get(route('beranda'))->assertOk()->assertSee('https://wa.me/6289504252514', false)->assertSee('Hubungi WhatsApp Poltekkes Kemenkes Manado');
+    $this->get(route('bantuan'))->assertOk()->assertDontSee('https://wa.me/6289504252514', false);
+});
