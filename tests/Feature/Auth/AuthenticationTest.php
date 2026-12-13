@@ -79,3 +79,8 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 }
+
+it('menampilkan tombol WhatsApp Poltekkes mengambang hanya di beranda', function () {
+    $this->get(route('beranda'))->assertOk()->assertSee('https://wa.me/6289504252514', false)->assertSee('Hubungi WhatsApp Poltekkes Kemenkes Manado');
+    $this->get(route('bantuan'))->assertOk()->assertDontSee('https://wa.me/6289504252514', false);
+});

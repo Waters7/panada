@@ -47,6 +47,9 @@ return [
         'rpl' => '/^\d{11,12}$/',
     ],
 
+    // Nomor WhatsApp layanan Poltekkes Kemenkes Manado untuk tombol mengambang di beranda (format 62…).
+    'wa_layanan' => env('PANADA_WA_LAYANAN', '6289504252514'),
+
     'wa' => [
         'gateway' => env('PANADA_WA_GATEWAY'),      // mis. fonnte, wablas; kosong = hanya tautan wa.me
         'token' => env('PANADA_WA_TOKEN'),
