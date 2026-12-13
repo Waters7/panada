@@ -70,6 +70,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         Route::livewire('/verifikasi', Admin\Verifikasi::class)->name('verifikasi');
         Route::livewire('/bantuan', Admin\Bantuan::class)->name('bantuan');
         Route::livewire('/isi-pin', Admin\IsiPin::class)->name('isi-pin');
+        Route::livewire('/data-alumni', Admin\DataAlumni::class)->name('data-alumni');
         Route::livewire('/lulusan/{lulusan}', Admin\LulusanDetail::class)->name('lulusan');
         Route::livewire('/impor', Admin\Impor::class)->name('impor');
         Route::get('/impor/template-calon.xlsx', [BerkasController::class, 'templateImpor'])->name('impor.template');

@@ -63,6 +63,7 @@ class MenuPetugas
                 [$SD, 'admin.perbaikan', 'Perbaikan Ijazah', 'perbaikan', 'salah ralat pin baru'],
             ],
             'Alumni' => [
+                [$SDJ, 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
                 [['super_admin', 'admin_direktorat', 'admin_tracer'], 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
                 [$SD, 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
                 [$SD, 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],
