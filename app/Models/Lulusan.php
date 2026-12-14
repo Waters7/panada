@@ -49,6 +49,7 @@ class Lulusan extends Authenticatable
             'pin' => 'encrypted',
             'ipk' => 'decimal:2',
             'tampilkan_tgl_lahir' => 'boolean',
+            'tampilkan_email' => 'boolean',
             'tahap' => TahapIjazah::class,
             'catatan_impor' => 'array',
             'terakhir_masuk_at' => 'datetime',

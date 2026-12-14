@@ -92,6 +92,7 @@
                         <tr><td class="l">Prodi</td><td>{{ $a['prodi'] }}</td></tr>
                         <tr><td class="l">Lahir</td><td>{{ $a['lahir'] }}</td></tr>
                         <tr><td class="l">Predikat</td><td>{{ $a['predikat'] }}</td></tr>
+                        <tr><td class="l">Email</td><td>{{ $a['email'] ?? '–' }}</td></tr>
                         <tr><td class="l">Judul KTI</td><td><i>{{ $a['judul'] ?: '–' }}</i></td></tr>
                     </table>
                 </td>

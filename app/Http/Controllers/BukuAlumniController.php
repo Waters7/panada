@@ -85,14 +85,22 @@ class BukuAlumniController extends Controller
         return back()->with('pesan', "Pengaturan buku {$tahun} disimpan.");
     }
 
-    /** Lulusan memilih menampilkan/menyembunyikan tanggal lahir di buku. */
+    /** Lulusan memilih menampilkan/menyembunyikan tanggal lahir dan email di buku (hanya kolom yang dikirim). */
     public function privasi(Request $request): RedirectResponse
     {
         /** @var Lulusan $l */
         $l = auth('lulusan')->user();
-        $l->update(['tampilkan_tgl_lahir' => $request->boolean('tampilkan_tgl_lahir')]);
+        $ubah = [];
+        foreach (['tampilkan_tgl_lahir', 'tampilkan_email'] as $k) {
+            if ($request->has($k)) {
+                $ubah[$k] = $request->boolean($k);
+            }
+        }
+        $l->update($ubah);
 
-        return back()->with('pesan', $l->tampilkan_tgl_lahir ? 'Tanggal lahir ditampilkan di buku alumni.' : 'Tanggal lahir disembunyikan dari buku alumni.');
+        $teks = fn (bool $tampil, string $apa) => $apa.($tampil ? ' ditampilkan' : ' disembunyikan');
+
+        return back()->with('pesan', 'Buku alumni: '.$teks($l->tampilkan_tgl_lahir, 'tanggal lahir').', '.$teks($l->tampilkan_email, 'email').'.');
     }
 
     private function pengelola(): bool

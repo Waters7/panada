@@ -45,7 +45,7 @@
             <span class="text-[15px] text-white/80 min-w-[150px] text-center" x-text="label" aria-live="polite"></span>
             <button type="button" x-on:click="ke(idx + langkah)" :disabled="idx + langkah >= hal.length" class="w-12 h-12 rounded-full border border-white/40 text-[22px] disabled:opacity-30" aria-label="Halaman berikutnya">›</button>
         </div>
-        <p class="text-[13px] text-white/60 text-center pb-6">Foto tampil setelah lulusan mengunggah pas foto. Alumni bisa menyembunyikan tanggal lahirnya di halaman Draft Ijazah.</p>
+        <p class="text-[13px] text-white/60 text-center pb-6">Foto tampil setelah lulusan mengunggah pas foto. Alumni bisa menyembunyikan tanggal lahir dan emailnya di halaman Draft Ijazah.</p>
 
         @if ($tanpaFoto->isNotEmpty())
             <details class="card p-5 text-ink mb-8">
@@ -154,7 +154,7 @@
                         ${a.foto ? `<img src="${a.foto}" alt="Pas foto ${esc(a.nama)}" loading="lazy" class="w-full aspect-[3/4] object-cover rounded-[1.2cqw]">`
                                  : `<div class="bsiluet aspect-[3/4] rounded-[1.2cqw] flex items-center justify-center font-serif font-semibold text-[8cqw] text-navy" aria-hidden="true">${esc(a.inisial)}</div>`}
                         <div class="self-center text-[2.7cqw] leading-[1.45] bteks"><p class="m-0 mb-[1.2cqw] font-serif font-bold text-[4.2cqw] leading-tight text-navy">${esc(a.nama)}</p>
-                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Predikat</b> ${esc(a.predikat ?? '–')}</div>
+                        <b class="text-navy">NIM</b> ${esc(a.nim)}<br><b class="text-navy">Prodi</b> ${esc(a.prodi)}<br><b class="text-navy">Lahir</b> ${esc(a.lahir)}<br><b class="text-navy">Predikat</b> ${esc(a.predikat ?? '–')}<br><b class="text-navy">Email</b> <span class="break-all">${esc(a.email ?? '–')}</span></div>
                         <p class="col-span-2 m-0 pt-[1.4cqw] bpisah leading-snug bteks ${(a.judul || '').length > 150 ? 'text-[2.1cqw] line-clamp-5' : 'text-[2.4cqw] line-clamp-4'}" title="${esc(a.judul || '')}"><b class="text-navy not-italic">Judul KTI</b> <i>${esc(a.judul || '–')}</i></p></div>`).join('')}
                     </div>${this.kaki(no)}</div>`;
             },

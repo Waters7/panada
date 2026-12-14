@@ -93,6 +93,25 @@ it('menghormati pilihan alumni menyembunyikan tanggal lahir', function () {
     expect($kartu['lahir'])->toBe($this->l->tempat_lahir)->not->toContain('2002');
 });
 
+it('menampilkan email di kartu buku alumni dan menghormati pilihan menyembunyikannya', function () {
+    $this->l->update(['email' => 'alumni.uji@example.com']);
+    expect(app(BukuAlumniService::class)->kartu($this->l->fresh())['email'])->toBe('alumni.uji@example.com');
+
+    // Halaman draft lulusan punya pilihan email; menyimpan satu pilihan tidak mengubah yang lain.
+    $this->actingAs($this->l, 'lulusan')->post(route('lulusan.privasi'), ['tampilkan_tgl_lahir' => '1', 'tampilkan_email' => '0'])
+        ->assertRedirect()->assertSessionHas('pesan', 'Buku alumni: tanggal lahir ditampilkan, email disembunyikan.');
+    $l = $this->l->fresh();
+    expect($l->tampilkan_email)->toBeFalse()->and($l->tampilkan_tgl_lahir)->toBeTrue()
+        ->and(app(BukuAlumniService::class)->kartu($l)['email'])->toBe('–');
+
+    $this->post(route('lulusan.privasi'), ['tampilkan_tgl_lahir' => '0']);
+    expect($this->l->fresh()->tampilkan_email)->toBeFalse();
+
+    // Tanpa email tercatat → tanda strip.
+    $this->l->update(['email' => null, 'tampilkan_email' => true]);
+    expect(app(BukuAlumniService::class)->kartu($this->l->fresh())['email'])->toBe('–');
+});
+
 it('menyembunyikan buku yang belum terbit dari alumni', function () {
     BukuAlumni::create(['tahun_lulus' => 2026, 'judul' => 'Buku Alumni Lulusan 2026', 'terbit' => false]);
     $this->actingAs($this->l, 'lulusan')->get(route('buku.baca', 2026))->assertNotFound();

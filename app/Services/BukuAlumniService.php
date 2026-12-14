@@ -198,7 +198,7 @@ class BukuAlumniService
         ];
     }
 
-    /** Isi satu kartu; tanggal lahir dikosongkan bila alumni memilih menyembunyikannya. */
+    /** Isi satu kartu; tanggal lahir / email dikosongkan bila alumni memilih menyembunyikannya. */
     public function kartu(Lulusan $l, bool $untukCetak = false): array
     {
         $tgl = $l->tampilkan_tgl_lahir ? Tanggal::indo($l->tanggalLahir()) : null;
@@ -213,6 +213,7 @@ class BukuAlumniService
             'yudisium' => Tanggal::indo($l->gelombang->tanggal_lulus),
             'predikat' => $l->predikat ?: '–',
             'wisuda' => $l->gelombang->tanggal_wisuda ? Tanggal::indo($l->gelombang->tanggal_wisuda) : 'belum dijadwalkan',
+            'email' => $l->tampilkan_email && filled($l->email) ? $l->email : '–',
             'judul' => $l->judul_tugas_akhir,
             'inisial' => self::inisial($l->nama),
             'foto' => $foto ? ($untukCetak ? storage_path('app/private/'.$l->foto_path) : route('buku.foto', $l)) : null,
