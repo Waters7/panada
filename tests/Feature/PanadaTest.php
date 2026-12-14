@@ -4,6 +4,7 @@ use App\Enums\TahapIjazah;
 use App\Enums\TahapSumprof;
 use App\Livewire\Admin\DataMaster;
 use App\Livewire\Admin\Impor;
+use App\Livewire\Admin\IsiPin;
 use App\Livewire\Admin\LulusanDetail;
 use App\Livewire\Admin\Verifikasi;
 use App\Models\GelombangYudisium;
@@ -401,4 +402,32 @@ it('memisahkan daftar verifikasi menurut tahun dan gelombang', function () {
     $komp->set('tahun', null)->set('gelombang', $lama->id)->assertViewHas('daftar', fn ($d) => $d->total() === 1);
     // Ganti tahun yang tidak memuat gelombang terpilih → pilihan gelombang dikosongkan.
     $komp->set('tahun', 2026)->assertSet('gelombang', null);
+});
+
+it('mengingatkan lulusan belum ada PIN per gelombang dengan periode sebelumnya didahulukan', function () {
+    imporContoh();
+    $lama = GelombangYudisium::create([
+        'nama' => 'Tahap I', 'tahun_akademik' => '2024/2025', 'nomor_sk' => 'SK-LAMA',
+        'tanggal_lulus' => '2025-06-10', 'tanggal_ijazah' => '2025-07-01',
+    ]);
+    $tertinggal = Lulusan::whereNull('pin_hash')->first();
+    $tertinggal->update(['gelombang_id' => $lama->id]);
+    $belumBaru = Lulusan::whereNull('pin_hash')->where('gelombang_id', $this->gelombang->id)->count();
+
+    $this->actingAs(petugas('admin_direktorat'), 'web');
+    $this->get(route('admin.dasbor'))->assertOk()
+        ->assertSee('Pengingat: '.($belumBaru + 1).' lulusan belum ada PIN')
+        ->assertSee('1 di antaranya dari periode sebelumnya')
+        ->assertSeeInOrder(['Tahap I · 2025', 'Periode sebelumnya', 'Tahap II · 2026'])
+        ->assertSee(route('admin.isi-pin', ['gel' => $lama->id]), false);
+
+    // Isi PIN langsung membuka gelombang terlama yang masih kurang PIN.
+    Livewire\Livewire::test(IsiPin::class)
+        ->assertSet('gelombangId', $lama->id)
+        ->assertViewHas('jumlah', 1)
+        ->assertSee($tertinggal->nim);
+
+    // Setelah PIN gelombang lama lengkap, tanda periode sebelumnya hilang.
+    $tertinggal->update(['gelombang_id' => $this->gelombang->id]);
+    $this->get(route('admin.dasbor'))->assertDontSee('dari periode sebelumnya');
 });

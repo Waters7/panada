@@ -46,7 +46,9 @@ class IsiPin extends KomponenPetugas
 
     public function mount(): void
     {
-        $this->gelombangId ??= GelombangYudisium::orderByDesc('tanggal_lulus')->value('id');
+        // Mulai dari gelombang terlama yang masih ada lulusan belum ber-PIN (periode sebelumnya didahulukan).
+        $this->gelombangId ??= $this->pengingatPin()->first()['gelombang']->id
+            ?? GelombangYudisium::orderByDesc('tanggal_lulus')->value('id');
     }
 
     private function query()
@@ -161,6 +163,7 @@ class IsiPin extends KomponenPetugas
         return view('livewire.admin.isi-pin', [
             'daftar' => $this->query()->orderBy('prodi_id')->orderBy('nama')->limit(self::MAKS)->get(),
             'jumlah' => $this->query()->count(),
+            'pengingat' => $this->pengingatPin(),
             'semuaGelombang' => GelombangYudisium::orderByDesc('tanggal_lulus')->get(['id', 'nama', 'tanggal_lulus']),
             'semuaProdi' => Prodi::when($kunci, fn ($q) => $q->where('jurusan_id', $kunci))->orderBy('urutan')->get(['id', 'nama_singkat', 'kelas']),
             'kodePt' => config('panada.kode_pt'),

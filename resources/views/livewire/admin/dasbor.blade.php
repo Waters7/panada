@@ -46,6 +46,8 @@
         </button>
     </div>
 
+    @include('partials.pengingat-pin', ['pengingat' => $pengingat, 'bisaIsi' => $bisaIsiPin])
+
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-8 gap-3">
         @foreach ($kartu as $k)
             @if ($k['kunci'] === 'bermasalah')

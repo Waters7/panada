@@ -126,6 +126,9 @@ class Dasbor extends KomponenPetugas
             'semuaJurusan' => $this->daftarJurusan(),
             'semuaProdi' => Prodi::when($jur, fn ($q) => $q->where('jurusan_id', $jur))->orderBy('urutan')->get(),
             'terkunci' => $this->jurusanTerkunci() !== null,
+            // Pengingat PIN tidak ikut filter tahun: justru periode sebelumnya yang perlu terlihat.
+            'pengingat' => $this->pengingatPin(),
+            'bisaIsiPin' => $this->petugas()->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan']),
         ]);
     }
 }

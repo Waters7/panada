@@ -5,6 +5,8 @@
             @if ($this->petugas()->terbatasJurusan()) Anda melihat lulusan jurusan Anda saja. @endif</p>
     </div>
 
+    @include('partials.pengingat-pin', ['pengingat' => $pengingat, 'bisaIsi' => true, 'aktif' => $gelombangId])
+
     <section class="card p-5 grid sm:grid-cols-3 gap-3">
         <div><label for="pGel" class="lbl">Gelombang</label>
             <select id="pGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ \App\Support\Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select></div>
