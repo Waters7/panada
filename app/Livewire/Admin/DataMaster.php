@@ -47,7 +47,7 @@ class DataMaster extends KomponenPetugas
 
     private function bolehKelola(): void
     {
-        abort_unless($this->petugas()->akademik(), 403, 'Hanya bagian akademik yang dapat mengubah data master.');
+        abort_unless($this->petugas()->can('master.ubah'), 403, 'Anda tidak punya hak mengubah data master.');
     }
 
     // ---------- Gelombang ----------
@@ -233,7 +233,7 @@ class DataMaster extends KomponenPetugas
     public function render()
     {
         return view('livewire.admin.data-master', [
-            'boleh' => $this->petugas()->akademik(),
+            'boleh' => $this->petugas()->can('master.ubah'),
             'pt' => PerguruanTinggi::first(),
             'gelombang' => GelombangYudisium::withCount('lulusan')->orderByDesc('tanggal_lulus')->get(),
             'prodi' => Prodi::with('jurusan')->orderBy('urutan')->get(),

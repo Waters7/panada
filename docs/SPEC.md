@@ -70,7 +70,7 @@ Enam peran. Admin jurusan hanya melihat data jurusannya sendiri (scope otomatis 
 | Isi PIN ijazah | Ya | Ya | Jurusannya | — | — | — |
 | Lihat & verifikasi draft (lulusan) | — | — | — | — | Miliknya, maks. 2 kali | — |
 | Setujui / kembalikan verifikasi | Ya | Ya | Jurusannya | — | — | — |
-| Reset kuota lihat draft | Ya | Ya | Ajukan saja | — | — | — |
+| Tambah kuota lihat draft | Ya | Ya | Jurusannya | — | — | — |
 | Cetak ijazah (satuan / per prodi) | Ya | Ya | Lihat status sudah/belum cetak | — | — | Lihat status |
 | Tracer: import, pencocokan, pengingat | Ya | Lihat | Lihat jurusannya | Kelola | Lihat status sendiri, perbarui kontak | Lihat rekap |
 | Rekap tracer (ekspor Excel) | Ya | Ya | Jurusannya | Ya | — | Ya |
@@ -124,7 +124,8 @@ Lulusan yang sudah tercantum di SK yudisium (contoh: SK Tahap II, 7 Desember 202
 - Satu "tampilan" = satu kali tombol Buka Draft ditekan dan draft dirender. Menyegarkan halaman dalam 10 menit yang sama tidak dihitung lagi (token sesi tampilan), agar tidak habis karena sinyal putus. Formulir verifikasi tetap tersedia selama sesi yang sama memegang tampilan terakhir (tanpa batas 10 menit), sehingga gagal validasi atau memilih pas foto dari kamera tidak memaksa lulusan membuka draft lagi; hanya gambar draft yang dibatasi 10 menit.
 - Setiap tampilan dicatat: nomor tampilan, waktu, IP, perangkat.
 - Setelah 2 tampilan, tombol diganti pesan "Kesempatan melihat draft sudah habis. Hubungi admin jurusan." Lembar verifikasi yang sudah dikirim tetap bisa diunduh ulang (lembar itu bukan "tampilan draft").
-- Reset kuota hanya oleh admin direktorat/super admin, wajib alasan, tercatat di log. Admin jurusan bisa mengajukan reset.
+- Tambah kuota (+1) oleh petugas yang punya hak akses "Tambah kuota tampil draft" (bawaan: super admin, admin direktorat, admin jurusan untuk jurusannya; keputusan pengguna 14 Des 2026), wajib alasan, tercatat di log dan tabel `reset_kuota`. Peran tanpa hak ini masih bisa mengajukan reset.
+- Matriks di atas adalah pemetaan **bawaan**. Super admin dapat mengubah hak akses tiap peran dan membuat peran baru di menu Pengaturan → Hak Akses & Peran (`App\Support\HakAkses`).
 
 ### Watermark draft
 

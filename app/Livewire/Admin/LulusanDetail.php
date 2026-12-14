@@ -286,7 +286,8 @@ class LulusanDetail extends KomponenPetugas
 
     public function tambahKuota(DraftQuota $kuota, ?int $pengajuanId = null): void
     {
-        abort_unless($this->petugas()->akademik(), 403);
+        abort_unless($this->petugas()->can('kuota.tambah'), 403);
+        $this->resetErrorBag('alasanKuota');
         $pengajuan = $pengajuanId ? ResetKuota::where('lulusan_id', $this->lulusan->id)->where('status', 'diajukan')->findOrFail($pengajuanId) : null;
         $alasan = $pengajuan?->alasan ?? $this->alasanKuota;
         if (trim($alasan) === '') {
@@ -349,6 +350,7 @@ class LulusanDetail extends KomponenPetugas
             'riwayat' => $l->riwayat()->get(),
             'sisaKuota' => app(DraftQuota::class)->sisa($l),
             'akademik' => $this->petugas()->akademik(),
+            'bolehKuota' => $this->petugas()->can('kuota.tambah'),
             'petugasLain' => User::orderBy('name')->get(['id', 'name']),
             'printer' => ProfilPrinter::orderBy('nama')->get(),
         ])->title($l->nama);

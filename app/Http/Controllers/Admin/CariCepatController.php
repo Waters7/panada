@@ -14,7 +14,7 @@ class CariCepatController extends Controller
     {
         $u = $request->user();
         $kata = trim((string) $request->query('q'));
-        if (mb_strlen($kata) < 3 || ! $u->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan'])) {
+        if (mb_strlen($kata) < 3 || ! $u->can('verifikasi.kelola')) {
             return response()->json([]);
         }
 

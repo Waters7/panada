@@ -13,14 +13,15 @@
         <fieldset class="sm:col-span-2">
             <legend class="lbl">Peran (boleh lebih dari satu)</legend>
             <div class="flex flex-wrap gap-2">
-                @foreach (\App\Models\User::PERAN as $k => $v)
+                @foreach ($semuaPeran as $k => $v)
                     <label class="opt min-h-[44px] inline-flex items-center gap-2 px-3"><input type="checkbox" value="{{ $k }}" wire:model.live="f.peran" class="size-5"> {{ $v }}</label>
                 @endforeach
             </div>
             @error('f.peran')<p class="err mt-1">{{ $message }}</p>@enderror
+            @can('hakakses.atur')<p class="text-[13px] text-muted mt-1">Hak akses tiap peran diatur di <a href="{{ route('admin.hak-akses') }}" wire:navigate class="underline font-semibold">Hak Akses &amp; Peran</a>.</p>@endcan
         </fieldset>
-        @if (in_array('admin_jurusan', $f['peran'], true))
-            <div><label class="lbl" for="uJur">Jurusan (admin jurusan)</label><select id="uJur" wire:model="f.jurusan_id" class="field"><option value="">Pilih…</option>@foreach ($jurusan as $j)<option value="{{ $j->id }}">{{ $j->nama }}</option>@endforeach</select>@error('f.jurusan_id')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+        @if ($perluJurusan)
+            <div><label class="lbl" for="uJur">Jurusan (data yang boleh dilihat)</label><select id="uJur" wire:model="f.jurusan_id" class="field"><option value="">Pilih…</option>@foreach ($jurusan as $j)<option value="{{ $j->id }}">{{ $j->nama }}</option>@endforeach</select>@error('f.jurusan_id')<p class="err mt-1">{{ $message }}</p>@enderror</div>
         @endif
         <div class="flex items-end gap-2.5 sm:col-span-2 lg:col-span-3"><button class="btn-primary btn-sm">Simpan</button>@if ($ubahId)<button type="button" wire:click="batal" class="btn-outline btn-sm">Batal</button>@endif</div>
     </form>

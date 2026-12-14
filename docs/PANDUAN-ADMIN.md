@@ -33,9 +33,18 @@ Akun petugas asli dibuat dengan seeder (lihat §6): `php artisan db:seed --class
 | Sumpah profesi | ✔ | ✔ | – | – | – |
 | Tracer study | ✔ | ✔ | – | ✔ | – |
 | Buku alumni | kelola | kelola | baca | baca | baca |
-| Pengguna | ✔ | – | – | – | – |
+| Tambah kuota tampil draft | ✔ | ✔ | ✔ jurusannya | – | – |
+| Pengguna, Hak Akses & Peran | ✔ | – | – | – | – |
 
-Matriks ini diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga gagal bila ada rute `admin.*` baru tanpa auth, 2FA, dan pembatas peran.
+Tabel di atas adalah pengaturan **bawaan**. Super admin bisa mengubahnya di menu **Pengaturan → Hak Akses & Peran**:
+
+- Centang/hapus centang hak akses per peran, lalu **Simpan hak akses**. Berlaku langsung, tercatat di log aktivitas.
+- **Tambah peran** (mis. "Operator Prodi"), boleh menyalin hak dari peran lain, lalu tetapkan ke akun di menu **Pengguna**.
+- Peran tanpa hak **Semua jurusan** hanya melihat lulusan jurusan yang dipilih pada akun (menu Pengguna meminta jurusan).
+- Peran buatan bisa dihapus bila tidak dipakai akun mana pun; peran bawaan tidak bisa dihapus. Super admin selalu memiliki semua hak.
+- **Tambah kuota tampil draft** kini bawaan juga untuk admin jurusan (jurusannya sendiri), alasan wajib.
+
+Pemetaan bawaan diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga gagal bila ada rute `admin.*` baru tanpa auth, 2FA, peran petugas, dan hak akses.
 
 ## 3. Alur kerja harian
 

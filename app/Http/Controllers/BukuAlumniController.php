@@ -97,6 +97,6 @@ class BukuAlumniController extends Controller
 
     private function pengelola(): bool
     {
-        return (bool) auth('web')->user()?->hasAnyRole(['super_admin', 'admin_direktorat']);
+        return (bool) auth('web')->user()?->can('buku.kelola');
     }
 }

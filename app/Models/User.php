@@ -69,16 +69,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->belongsTo(Jurusan::class);
     }
 
-    /** Akademik penuh: cetak, ubah tahap setelah Tercetak, reset kuota (aturan 6). */
+    /** Akademik penuh: ubah tahap & koreksi setelah Tercetak (hak akses "tahap.ubah", lihat App\Support\HakAkses). */
     public function akademik(): bool
     {
-        return $this->hasAnyRole(['super_admin', 'admin_direktorat']);
+        return $this->can('tahap.ubah');
     }
 
-    /** Admin jurusan hanya melihat data jurusannya sendiri. */
+    /** Tanpa hak "jurusan.semua", petugas hanya melihat data jurusan pada akunnya (tanpa jurusan: tidak melihat apa pun). */
     public function terbatasJurusan(): bool
     {
-        return $this->hasRole('admin_jurusan') && ! $this->akademik();
+        return ! $this->can('jurusan.semua');
     }
 
     /**

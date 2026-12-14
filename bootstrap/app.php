@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Middleware\HeaderKeamanan;
+use App\Http\Middleware\Petugas;
 use App\Http\Middleware\WajibDuaFaktor;
 use App\Http\Middleware\WajibGantiSandi;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -18,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'petugas' => Petugas::class,
             'wajib2fa' => WajibDuaFaktor::class,
             'wajibGantiSandi' => WajibGantiSandi::class,
         ]);

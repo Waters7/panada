@@ -11,7 +11,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Menu samping petugas: dikelompokkan, disaring per peran (peran ganda digabung),
+ * Menu samping petugas: dikelompokkan, disaring per hak akses (App\Support\HakAkses; peran ganda digabung),
  * dengan angka pekerjaan yang menunggu (disimpan 60 detik per pengguna).
  */
 class MenuPetugas
@@ -34,6 +34,7 @@ class MenuPetugas
         'sandi' => 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
         'bantuan' => 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
         'pin' => 'M4 7h16M4 12h16M4 17h10M17 15l2 2 3-4',
+        'kunci' => 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5zM12 15v2',
         'notifikasi' => 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
     ];
 
@@ -43,39 +44,37 @@ class MenuPetugas
         if (! $u) {
             return [];
         }
-        $boleh = fn (array $peran) => $u->hasAnyRole($peran);
+        $boleh = fn (string $hak) => $u->can($hak);
         $lencana = self::lencana($u);
-        $SDJP = ['super_admin', 'admin_direktorat', 'admin_jurusan', 'pimpinan'];
-        $SDJ = ['super_admin', 'admin_direktorat', 'admin_jurusan'];
-        $SD = ['super_admin', 'admin_direktorat'];
 
         $grup = [
             'Utama' => [
-                [$SDJP, 'admin.dasbor', 'Dasbor', 'dasbor', 'ringkasan grafik rekap'],
+                ['dasbor.lihat', 'admin.dasbor', 'Dasbor', 'dasbor', 'ringkasan grafik rekap'],
             ],
             'Ijazah' => [
-                [$SDJ, 'admin.bantuan', 'Permintaan Bantuan', 'bantuan', 'tolong tiket keluhan login tidak bisa masuk'],
-                [$SDJ, 'admin.verifikasi', 'Verifikasi Draft', 'verifikasi', 'setujui kembalikan draft jurusan'],
-                [$SDJ, 'admin.isi-pin', 'Isi PIN Ijazah', 'pin', 'nomor ijazah nasional pisn massal tempel excel'],
-                [$SDJP, 'admin.status', $u->akademik() ? 'Status Ijazah' : 'Status Cetak', 'status', 'cetak tahap ttd'],
-                [$SD, 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
-                [$SD, 'admin.tanda-terima', 'Tanda Terima', 'terima', 'serah ambil wisuda'],
-                [$SD, 'admin.perbaikan', 'Perbaikan Ijazah', 'perbaikan', 'salah ralat pin baru'],
+                ['bantuan.kelola', 'admin.bantuan', 'Permintaan Bantuan', 'bantuan', 'tolong tiket keluhan login tidak bisa masuk'],
+                ['verifikasi.kelola', 'admin.verifikasi', 'Verifikasi Draft', 'verifikasi', 'setujui kembalikan draft jurusan'],
+                ['pin.isi', 'admin.isi-pin', 'Isi PIN Ijazah', 'pin', 'nomor ijazah nasional pisn massal tempel excel'],
+                ['status.lihat', 'admin.status', $u->akademik() ? 'Status Ijazah' : 'Status Cetak', 'status', 'cetak tahap ttd'],
+                ['ijazah.cetak', 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
+                ['tanda_terima.kelola', 'admin.tanda-terima', 'Tanda Terima', 'terima', 'serah ambil wisuda'],
+                ['perbaikan.kelola', 'admin.perbaikan', 'Perbaikan Ijazah', 'perbaikan', 'salah ralat pin baru'],
             ],
             'Alumni' => [
-                [$SDJ, 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
-                [['super_admin', 'admin_direktorat', 'admin_tracer'], 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
-                [$SD, 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
-                [$SD, 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],
+                ['alumni.data', 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
+                ['tracer.kelola', 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
+                ['sumpah.kelola', 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
+                ['sumpah.kelola', 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],
                 [null, 'buku.rak', 'Buku Alumni', 'buku', 'wisuda angkatan foto'],
             ],
             'Data' => [
-                [$SDJ, 'admin.impor', 'Impor Yudisium', 'impor', 'excel unggah sk'],
-                [$SDJP, 'admin.master', 'Data Master', 'master', 'prodi jurusan penandatangan gelombang'],
+                ['impor.yudisium', 'admin.impor', 'Impor Yudisium', 'impor', 'excel unggah sk'],
+                ['master.lihat', 'admin.master', 'Data Master', 'master', 'prodi jurusan penandatangan gelombang'],
             ],
             'Pengaturan' => [
-                [['super_admin'], 'admin.pengguna', 'Pengguna', 'pengguna', 'akun petugas peran nip'],
-                [['super_admin'], 'admin.notifikasi', 'Notifikasi Email & WA', 'notifikasi', 'smtp token wa fonnte gmail'],
+                ['pengguna.kelola', 'admin.pengguna', 'Pengguna', 'pengguna', 'akun petugas peran nip'],
+                ['hakakses.atur', 'admin.hak-akses', 'Hak Akses & Peran', 'kunci', 'izin role peran permission akses atur'],
+                ['notifikasi.atur', 'admin.notifikasi', 'Notifikasi Email & WA', 'notifikasi', 'smtp token wa fonnte gmail'],
                 [null, 'security.edit', 'Ganti Kata Sandi', 'sandi', 'password sandi ubah ganti 2fa'],
                 [null, 'profile.edit', 'Profil Akun', 'akun', 'profil nama email'],
             ],
@@ -84,8 +83,8 @@ class MenuPetugas
         $hasil = [];
         foreach ($grup as $judul => $isi) {
             $item = [];
-            foreach ($isi as [$peran, $rute, $label, $ikon, $kata]) {
-                if ($peran === null || $boleh($peran)) {
+            foreach ($isi as [$hak, $rute, $label, $ikon, $kata]) {
+                if ($hak === null || $boleh($hak)) {
                     $item[] = ['rute' => $rute, 'label' => $label, 'ikon' => $ikon, 'lencana' => $lencana[$rute] ?? 0, 'kata' => $kata];
                 }
             }
@@ -102,16 +101,22 @@ class MenuPetugas
     {
         return Cache::remember("menu-lencana:{$u->id}", 60, function () use ($u) {
             $n = [];
-            if ($u->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan'])) {
+            if ($u->can('pin.isi')) {
                 $n['admin.isi-pin'] = $u->batasiLulusan(Lulusan::query())->whereNull('pin_hash')->where('tahap', '<', TahapIjazah::Tercetak->value)->count();
+            }
+            if ($u->can('bantuan.kelola')) {
                 $n['admin.bantuan'] = PermintaanBantuan::untuk($u)->where('status', 'baru')->count();
+            }
+            if ($u->can('verifikasi.kelola')) {
                 $n['admin.verifikasi'] = $u->batasiLulusan(Lulusan::query())->where('tahap', TahapIjazah::DikirimLulusan->value)->count();
             }
-            if ($u->hasAnyRole(['super_admin', 'admin_direktorat'])) {
+            if ($u->can('tanda_terima.kelola')) {
                 $n['admin.tanda-terima'] = Lulusan::where('tahap', TahapIjazah::SiapDiambil->value)->count();
+            }
+            if ($u->can('perbaikan.kelola')) {
                 $n['admin.perbaikan'] = PerbaikanIjazah::berjalan()->count();
             }
-            if ($u->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_tracer'])) {
+            if ($u->can('tracer.kelola')) {
                 $n['admin.tracer'] = TracerJawaban::where('perlu_konfirmasi', true)->count();
             }
 

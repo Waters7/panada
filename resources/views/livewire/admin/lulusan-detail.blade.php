@@ -269,13 +269,13 @@
                 @foreach ($l->resetKuota->where('status', 'diajukan') as $r)
                     <div class="rounded-xl border border-line p-3 text-[14px] space-y-2">
                         <p>Pengajuan dari {{ $r->pengaju?->name }}: {{ $r->alasan }}</p>
-                        @if ($akademik)<button wire:click="tambahKuota({{ $r->id }})" class="btn-outline btn-sm">Setujui +1</button>@endif
+                        @if ($bolehKuota)<button wire:click="tambahKuota({{ $r->id }})" class="btn-outline btn-sm">Setujui +1</button>@endif
                     </div>
                 @endforeach
                 <label class="lbl" for="alasanKuota">Alasan</label>
                 <input id="alasanKuota" wire:model="alasanKuota" class="field">
                 @error('alasanKuota') <p class="err">{{ $message }}</p> @enderror
-                @if ($akademik)
+                @if ($bolehKuota)
                     <button wire:click="tambahKuota" class="btn-outline btn-sm">Tambah kuota +1</button>
                 @else
                     <button wire:click="ajukanReset" class="btn-outline btn-sm">Ajukan reset ke akademik</button>

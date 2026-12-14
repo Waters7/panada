@@ -6,7 +6,7 @@
     $daftarMenu = collect(\App\Support\MenuPetugas::untuk(auth('web')->user()))
         ->flatMap(fn ($g) => collect($g['item'])->map(fn ($m) => ['judul' => $m['label'], 'sub' => $g['judul'], 'kata' => $m['kata'], 'url' => route($m['rute'])]))
         ->values();
-    $bolehLulusan = auth('web')->user()?->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan']);
+    $bolehLulusan = auth('web')->user()?->can('verifikasi.kelola');
 @endphp
 <div x-data="paletCari(@js($daftarMenu), @js($bolehLulusan ? route('admin.cari') : null))"
      x-on:buka-cari.window="buka()" x-on:keydown.window="pintasan($event)">

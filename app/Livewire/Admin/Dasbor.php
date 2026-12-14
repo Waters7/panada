@@ -6,6 +6,7 @@ use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Prodi;
 use App\Services\RekapDasbor;
+use App\Support\MenuPetugas;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -34,9 +35,10 @@ class Dasbor extends KomponenPetugas
 
     public function mount(): void
     {
-        // Admin tracer hanya memakai modul tracer (aturan 6).
-        if (! $this->petugas()->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan', 'pimpinan'])) {
-            $this->redirectRoute('admin.tracer');
+        // Tanpa hak dasbor (mis. admin tracer): arahkan ke menu pertama yang boleh dibuka.
+        if (! $this->petugas()->can('dasbor.lihat')) {
+            $pertama = collect(MenuPetugas::untuk($this->petugas()))->flatMap(fn ($g) => $g['item'])->first();
+            $this->redirectRoute($pertama['rute'] ?? 'profile.edit');
 
             return;
         }
@@ -128,7 +130,7 @@ class Dasbor extends KomponenPetugas
             'terkunci' => $this->jurusanTerkunci() !== null,
             // Pengingat PIN tidak ikut filter tahun: justru periode sebelumnya yang perlu terlihat.
             'pengingat' => $this->pengingatPin(),
-            'bisaIsiPin' => $this->petugas()->hasAnyRole(['super_admin', 'admin_direktorat', 'admin_jurusan']),
+            'bisaIsiPin' => $this->petugas()->can('pin.isi'),
         ]);
     }
 }

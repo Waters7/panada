@@ -32,7 +32,7 @@ class PengaturanNotifikasi extends KomponenPetugas
 
     public function mount(): void
     {
-        abort_unless($this->petugas()->hasRole('super_admin'), 403);
+        abort_unless($this->petugas()->can('notifikasi.atur'), 403);
         $this->isi();
         $this->ujiEmail = (string) $this->petugas()->email;
     }
