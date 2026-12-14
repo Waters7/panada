@@ -121,7 +121,7 @@ it('mencatat setiap tindak lanjut dan menampilkannya kepada pelapor (masuk atau 
     // Pelapor yang masuk melihat seluruh riwayat (tanpa nama petugas).
     auth('web')->logout();
     $this->actingAs($this->l, 'lulusan')->get(route('bantuan'))->assertOk()
-        ->assertSee('Permintaan bantuan saya')->assertSee($p->kode)
+        ->assertSee('Laporan Anda sebelumnya')->assertSee($p->kode)
         ->assertSee('Silakan melapor ke admin jurusan dengan membawa KTP.')
         ->assertSee('Kuota draft sudah ditambah, silakan kirim ulang.')
         ->assertDontSee($jurusan->name);
@@ -131,4 +131,44 @@ it('mencatat setiap tindak lanjut dan menampilkannya kepada pelapor (masuk atau 
     $this->post(route('bantuan.cek'), ['kode' => strtolower($p->kode), 'nim_cek' => '711490125001'])->assertSessionHasErrors('kode', null, 'cek');
     $this->followingRedirects()->post(route('bantuan.cek'), ['kode' => strtolower($p->kode), 'nim_cek' => $p->nim])
         ->assertOk()->assertSee('Kuota draft sudah ditambah, silakan kirim ulang.');
+});
+
+it('menampilkan laporan sebelumnya di perangkat yang sama dan tidak membuat laporan ganda', function () {
+    $this->post(route('bantuan.kirim'), isianBantuan())->assertSessionHasNoErrors();
+    $p = PermintaanBantuan::sole();
+
+    // Tanpa masuk, perangkat yang sama melihat laporannya di atas formulir (setelah pesan "terkirim" hilang).
+    $this->get(route('bantuan'))->assertOk()->assertSee('Laporan Anda sebelumnya');
+    $this->get(route('bantuan'))->assertOk()
+        ->assertSeeInOrder(['Laporan Anda sebelumnya', $p->kode, 'Kirim permintaan bantuan']);
+
+    // Melapor masalah yang sama lagi (masih terbuka) → diarahkan ke laporan lama, tidak dibuat baru.
+    $this->post(route('bantuan.kirim'), isianBantuan(['pesan' => 'Masih belum bisa masuk sampai sekarang.']))
+        ->assertRedirect(route('bantuan').'#milik')->assertSessionHas('bantuan_duplikat', $p->kode);
+    expect(PermintaanBantuan::count())->toBe(1);
+
+    // Perangkat lain tapi WA sama → tetap dikenali sebagai laporan ganda.
+    $this->flushSession();
+    $this->post(route('bantuan.kirim'), isianBantuan())->assertSessionHas('bantuan_duplikat', $p->kode);
+    expect(PermintaanBantuan::count())->toBe(1);
+
+    // Jenis masalah lain → laporan baru.
+    $this->post(route('bantuan.kirim'), isianBantuan(['kategori' => 'kuota']))->assertSessionHas('bantuan_terkirim');
+    expect(PermintaanBantuan::count())->toBe(2);
+
+    // Laporan lama sudah selesai → boleh melapor lagi.
+    $p->update(['status' => 'selesai']);
+    $this->post(route('bantuan.kirim'), isianBantuan())->assertSessionHas('bantuan_terkirim');
+    expect(PermintaanBantuan::count())->toBe(3);
+});
+
+it('tidak menampilkan laporan orang lain di perangkat yang berbeda', function () {
+    $this->post(route('bantuan.kirim'), isianBantuan());
+    $p = PermintaanBantuan::sole();
+    $this->flushSession();
+
+    $this->get(route('bantuan'))->assertOk()->assertDontSee($p->kode)->assertDontSee('Laporan Anda sebelumnya');
+    // NIM sama, kontak berbeda: tidak dianggap pelapor yang sama, laporan dibuat dan laporan lama tidak dibuka.
+    $this->post(route('bantuan.kirim'), isianBantuan(['no_wa' => '0813 9999 8888']))->assertSessionHas('bantuan_terkirim');
+    $this->get(route('bantuan'))->assertDontSee($p->kode);
 });

@@ -151,14 +151,18 @@
         </div>
 
     {{-- ======================= DRAFT AKTIF + FORMULIR ======================= --}}
-    @elseif ($aktif)
+    @elseif ($formulir)
+        @if ($aktif)
         <figure class="m-0">
             <div class="overflow-x-auto rounded-lg border border-line">
                 <img src="{{ route('lulusan.draft.gambar') }}?v={{ $aktif->id }}" alt="Draft ijazah berwatermark untuk NIM {{ $l->nim }}"
                      class="min-w-[560px] w-full h-auto select-none pointer-events-none" draggable="false">
             </div>
-            <figcaption class="text-[14px] text-muted mt-2">Tampilan ke-{{ $aktif->ke }} dari {{ $l->kuota_draft }}. Tata letak ijazah A4 lanskap; di HP, geser untuk melihat seluruh lembar. Menyegarkan halaman dalam {{ config('panada.draft.segarkan_menit') }} menit tidak mengurangi kesempatan.</figcaption>
+            <figcaption class="text-[14px] text-muted mt-2">Tampilan ke-{{ $aktif->ke }} dari {{ $l->kuota_draft }}. Tata letak ijazah A4 lanskap; di HP, geser untuk melihat seluruh lembar. Menyegarkan halaman dalam {{ config('panada.draft.segarkan_menit') }} menit tidak mengurangi kesempatan. Formulir di bawah tetap terbuka selama Anda belum keluar.</figcaption>
         </figure>
+        @else
+        <div class="card p-4 sm:p-5 text-body" role="status">Gambar draft (tampilan ke-{{ $formulir->ke }} dari {{ $l->kuota_draft }}) sudah ditutup setelah {{ config('panada.draft.segarkan_menit') }} menit. Formulir verifikasi tetap bisa dilanjutkan dan dikirim tanpa mengurangi kesempatan.</div>
+        @endif
 
         @if ($errors->any())
             <div class="err" role="alert">Masih ada {{ $errors->count() }} isian yang perlu diperbaiki. Periksa tanda merah di bawah.</div>

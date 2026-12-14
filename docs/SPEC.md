@@ -121,7 +121,7 @@ Lulusan yang sudah tercantum di SK yudisium (contoh: SK Tahap II, 7 Desember 202
 
 ### Aturan "hanya 2 kali tampil"
 
-- Satu "tampilan" = satu kali tombol Buka Draft ditekan dan draft dirender. Menyegarkan halaman dalam 10 menit yang sama tidak dihitung lagi (token sesi tampilan), agar tidak habis karena sinyal putus.
+- Satu "tampilan" = satu kali tombol Buka Draft ditekan dan draft dirender. Menyegarkan halaman dalam 10 menit yang sama tidak dihitung lagi (token sesi tampilan), agar tidak habis karena sinyal putus. Formulir verifikasi tetap tersedia selama sesi yang sama memegang tampilan terakhir (tanpa batas 10 menit), sehingga gagal validasi atau memilih pas foto dari kamera tidak memaksa lulusan membuka draft lagi; hanya gambar draft yang dibatasi 10 menit.
 - Setiap tampilan dicatat: nomor tampilan, waktu, IP, perangkat.
 - Setelah 2 tampilan, tombol diganti pesan "Kesempatan melihat draft sudah habis. Hubungi admin jurusan." Lembar verifikasi yang sudah dikirim tetap bisa diunduh ulang (lembar itu bukan "tampilan draft").
 - Reset kuota hanya oleh admin direktorat/super admin, wajib alasan, tercatat di log. Admin jurusan bisa mengajukan reset.

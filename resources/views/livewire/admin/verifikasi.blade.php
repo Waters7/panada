@@ -26,6 +26,20 @@
             <input id="cari" wire:model.live.debounce.400ms="cari" class="field min-h-[44px]">
         </div>
         <div>
+            <label for="tahun" class="lbl text-[13px]">Tahun lulus</label>
+            <select id="tahun" wire:model.live="tahun" class="field min-h-[44px] w-auto pr-8">
+                <option value="">Semua</option>
+                @foreach ($semuaTahun as $t) <option value="{{ $t }}">{{ $t }}</option> @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="gelombang" class="lbl text-[13px]">Gelombang</label>
+            <select id="gelombang" wire:model.live="gelombang" class="field min-h-[44px] w-auto pr-8">
+                <option value="">Semua</option>
+                @foreach ($semuaGelombang as $g) <option value="{{ $g->id }}">{{ $g->label() }}</option> @endforeach
+            </select>
+        </div>
+        <div>
             <label for="prodi" class="lbl text-[13px]">Program studi</label>
             <select id="prodi" wire:model.live="prodi" class="field min-h-[44px] w-auto pr-8">
                 <option value="">Semua</option>
@@ -43,7 +57,7 @@
             @forelse ($daftar as $l)
                 <tr wire:key="v{{ $l->id }}" @class(['bg-warn-bg' => $l->masalah_terbuka])>
                     <td class="text-muted">{{ $daftar->firstItem() + $loop->index }}</td>
-                    <td><span class="font-semibold">{{ $l->nama }}</span><div class="text-[13px] text-muted">{{ $l->prodi->nama_singkat }}</div></td>
+                    <td><span class="font-semibold">{{ $l->nama }}</span><div class="text-[13px] text-muted">{{ $l->prodi->nama_singkat }} · {{ $l->gelombang?->label() }}</div></td>
                     <td class="whitespace-nowrap">{{ $l->nim }}</td>
                     <td>{{ trim(($l->tempat_lahir ?: '').($l->tanggal_lahir ? ', '.\App\Support\Tanggal::indo(\Carbon\Carbon::parse($l->tanggal_lahir)) : ''), ', ') ?: '—' }}</td>
                     <td>

@@ -5,6 +5,7 @@ use App\Enums\TahapSumprof;
 use App\Livewire\Admin\DataMaster;
 use App\Livewire\Admin\Impor;
 use App\Livewire\Admin\LulusanDetail;
+use App\Livewire\Admin\Verifikasi;
 use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Lulusan;
@@ -354,4 +355,50 @@ it('menyediakan template calon per jurusan dan mengimpornya beserta kontak', fun
     expect(Lulusan::where('nim', '711430126902')->first()->email)->toBeNull();
 
     Livewire\Livewire::actingAs($admin)->test(Impor::class)->assertSee('calon (SK belum terbit)')->assertSee('Unduh template calon');
+});
+
+it('tetap menampilkan formulir setelah 10 menit dan gagal unggah foto tanpa memakai kuota', function () {
+    Storage::fake('local');
+    imporContoh();
+    $l = Lulusan::where('nim', '711430122002')->first();
+
+    $this->post(route('lulusan.masuk.kirim'), ['nim' => $l->nim, 'tanggal_lahir' => $l->tanggal_lahir]);
+    $this->post(route('lulusan.buka'), ['siap' => '1']);
+    expect($l->fresh()->tampilanDraft()->count())->toBe(1);
+
+    $this->travel(25)->minutes();
+
+    // Foto terlalu kecil → gagal validasi → kembali ke halaman draft.
+    $this->from(route('lulusan.draft'))->post(route('lulusan.kirim'), [
+        'foto' => UploadedFile::fake()->image('foto.jpg', 300, 400),
+    ])->assertSessionHasErrors('foto')->assertRedirect(route('lulusan.draft'));
+
+    $this->get(route('lulusan.draft'))
+        ->assertOk()
+        ->assertSee('Kirim &amp; Buat Lembar Verifikasi', false)
+        ->assertSee('Formulir verifikasi tetap bisa dilanjutkan')
+        ->assertDontSee('Sebelum membuka draft');
+    $this->get(route('lulusan.draft.gambar'))->assertForbidden();
+    expect($l->fresh()->tampilanDraft()->count())->toBe(1);
+});
+
+it('memisahkan daftar verifikasi menurut tahun dan gelombang', function () {
+    imporContoh();
+    $lama = GelombangYudisium::create([
+        'nama' => 'Tahap I', 'tahun_akademik' => '2024/2025', 'nomor_sk' => 'SK-LAMA',
+        'tanggal_lulus' => '2025-06-10', 'tanggal_ijazah' => '2025-07-01',
+    ]);
+    $pindah = Lulusan::where('nim', '711430122002')->first();
+    $pindah->update(['gelombang_id' => $lama->id]);
+    $total = Lulusan::count();
+
+    $this->actingAs(petugas('admin_direktorat'), 'web');
+    $komp = Livewire\Livewire::test(Verifikasi::class)->set('status', 'semua');
+
+    $komp->set('tahun', 2025)->assertViewHas('daftar', fn ($d) => $d->total() === 1 && $d->first()->id === $pindah->id)
+        ->assertViewHas('semuaGelombang', fn ($g) => $g->pluck('id')->all() === [$lama->id]);
+    $komp->set('tahun', 2026)->assertViewHas('daftar', fn ($d) => $d->total() === $total - 1);
+    $komp->set('tahun', null)->set('gelombang', $lama->id)->assertViewHas('daftar', fn ($d) => $d->total() === 1);
+    // Ganti tahun yang tidak memuat gelombang terpilih → pilihan gelombang dikosongkan.
+    $komp->set('tahun', 2026)->assertSet('gelombang', null);
 });

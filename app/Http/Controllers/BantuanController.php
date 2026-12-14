@@ -20,11 +20,33 @@ class BantuanController extends Controller
             'semuaProdi' => Prodi::orderBy('urutan')->orderBy('id')->get(['id', 'nama_singkat', 'kelas']),
             'kategoriAwal' => array_key_exists((string) $request->query('masalah'), PermintaanBantuan::KATEGORI) ? $request->query('masalah') : null,
             'terkirim' => session('bantuan_terkirim'),
-            // Permintaan milik lulusan yang masuk, dan hasil cek nomor tiket (tanpa masuk).
-            'milik' => ($l = auth('lulusan')->user())
-                ? PermintaanBantuan::milik($l)->with('tindakLanjut')->latest()->get() : collect(),
+            // Laporan pelapor ini (lulusan yang masuk + yang pernah dikirim/dicek dari perangkat ini),
+            // ditampilkan di atas formulir agar tidak melapor masalah yang sama dua kali.
+            'milik' => $this->milikPelapor($request)->with('tindakLanjut')->latest()->get(),
             'dicek' => session('bantuan_dicek') ? PermintaanBantuan::with('tindakLanjut')->find(session('bantuan_dicek')) : null,
+            'duplikat' => session('bantuan_duplikat'),
         ]);
+    }
+
+    /** Laporan yang boleh dilihat pelapor ini: milik lulusan yang masuk, atau tercatat di sesi perangkat ini. */
+    private function milikPelapor(Request $request)
+    {
+        $l = auth('lulusan')->user();
+        $ids = array_map('intval', (array) $request->session()->get('bantuan_saya', []));
+
+        return PermintaanBantuan::query()->where(function ($q) use ($l, $ids) {
+            $q->whereIn('id', $ids ?: [0]);
+            if ($l) {
+                $q->orWhere(fn ($m) => $m->where('lulusan_id', $l->id)->orWhere('nim', $l->nim));
+            }
+        });
+    }
+
+    /** Ingat laporan di sesi perangkat ini (maks. 20 terakhir). */
+    private function ingat(Request $request, PermintaanBantuan $p): void
+    {
+        $ids = array_values(array_unique([...(array) $request->session()->get('bantuan_saya', []), $p->id]));
+        $request->session()->put('bantuan_saya', array_slice($ids, -20));
     }
 
     /** Lihat tindak lanjut tanpa masuk: nomor permintaan + NIM harus cocok. */
@@ -37,6 +59,8 @@ class BantuanController extends Controller
             return redirect()->to(route('bantuan').'#cek')->withInput($request->only('kode', 'nim_cek'))
                 ->withErrors(['kode' => 'Nomor permintaan dan NIM tidak cocok. Periksa lagi nomor BTN-… dan NIM Anda.'], 'cek');
         }
+
+        $this->ingat($request, $p);
 
         return redirect()->to(route('bantuan').'#cek')->with('bantuan_dicek', $p->id);
     }
@@ -74,6 +98,25 @@ class BantuanController extends Controller
             'email.email' => 'Alamat email tidak valid.',
         ]);
 
+        // Laporan ganda: NIM + jenis masalah sama, belum selesai, dari pelapor yang sama
+        // (lulusan yang masuk, perangkat yang sama, atau WA/email sama) → tunjukkan laporan lama, jangan buat baru.
+        $sama = PermintaanBantuan::where('nim', $data['nim'])->where('kategori', $data['kategori'])
+            ->where('status', '!=', 'selesai')
+            ->where(function ($q) use ($request, $data) {
+                $q->whereIn('id', $this->milikPelapor($request)->select('id'));
+                if ($data['no_wa']) {
+                    $q->orWhere('no_wa', $data['no_wa']);
+                }
+                if ($data['email']) {
+                    $q->orWhere('email', $data['email']);
+                }
+            })->latest()->first();
+        if ($sama) {
+            $this->ingat($request, $sama);
+
+            return redirect()->to(route('bantuan').'#milik')->with('bantuan_duplikat', $sama->kode);
+        }
+
         $lulusan = Lulusan::with('prodi:id,jurusan_id')->where('nim', $data['nim'])->first(['id', 'prodi_id']);
         $prodi = $lulusan?->prodi ?? (isset($data['prodi_id']) ? Prodi::find($data['prodi_id']) : null);
 
@@ -86,6 +129,8 @@ class BantuanController extends Controller
             'prodi_id' => $prodi?->id,
             'jurusan_id' => $prodi?->jurusan_id,
         ]);
+
+        $this->ingat($request, $p);
 
         return redirect()->route('bantuan')->with('bantuan_terkirim', $p->kode);
     }

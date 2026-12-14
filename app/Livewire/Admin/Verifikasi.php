@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Enums\TahapIjazah;
 use App\Livewire\Concerns\UrutTabel;
+use App\Models\GelombangYudisium;
 use App\Models\Prodi;
 use App\Models\VerifikasiLulusan;
 use Livewire\Attributes\Layout;
@@ -24,6 +25,13 @@ class Verifikasi extends KomponenPetugas
     #[Url]
     public ?int $prodi = null;
 
+    /** Tahun lulus (tahun tanggal_lulus gelombang). */
+    #[Url]
+    public ?int $tahun = null;
+
+    #[Url(as: 'gel')]
+    public ?int $gelombang = null;
+
     #[Url(as: 'q')]
     public string $cari = '';
 
@@ -31,7 +39,11 @@ class Verifikasi extends KomponenPetugas
 
     public function updated($prop): void
     {
-        if (in_array($prop, ['status', 'prodi', 'cari'], true)) {
+        if ($prop === 'tahun' && $this->gelombang
+            && ! GelombangYudisium::whereKey($this->gelombang)->when($this->tahun, fn ($q, $t) => $q->whereYear('tanggal_lulus', $t))->exists()) {
+            $this->gelombang = null;
+        }
+        if (in_array($prop, ['status', 'prodi', 'cari', 'tahun', 'gelombang'], true)) {
             $this->resetPage();
         }
     }
@@ -49,7 +61,11 @@ class Verifikasi extends KomponenPetugas
 
     private function query(string $status)
     {
-        $q = $this->lulusan()->when($this->prodi, fn ($q) => $q->where('prodi_id', $this->prodi))->cari($this->cari);
+        $q = $this->lulusan()
+            ->when($this->prodi, fn ($q) => $q->where('prodi_id', $this->prodi))
+            ->when($this->gelombang, fn ($q) => $q->where('gelombang_id', $this->gelombang))
+            ->when($this->tahun, fn ($q) => $q->whereHas('gelombang', fn ($g) => $g->whereYear('tanggal_lulus', $this->tahun)))
+            ->cari($this->cari);
         $kembali = fn ($k) => $k->where('keputusan', 'kembalikan');
 
         return match ($status) {
@@ -68,9 +84,13 @@ class Verifikasi extends KomponenPetugas
         return view('livewire.admin.verifikasi', [
             'tab' => $tab,
             'jumlah' => collect($tab)->map(fn ($l, $k) => $this->query($k)->count()),
-            'daftar' => $this->query($this->status)->with(['prodi', 'verifikasiTerakhir'])
+            'daftar' => $this->query($this->status)->with(['prodi', 'gelombang', 'verifikasiTerakhir'])
                 ->withCount(['masalah as masalah_terbuka' => fn ($m) => $m->where('status', 'terbuka')])
                 ->tap(fn ($q) => $this->terapkanUrut($q, fn ($q) => $q->orderBy('prodi_id')->orderBy('nama')))->paginate(25),
+            'semuaTahun' => GelombangYudisium::whereNotNull('tanggal_lulus')->orderByDesc('tanggal_lulus')->pluck('tanggal_lulus')
+                ->map(fn ($t) => $t->year)->unique()->values(),
+            'semuaGelombang' => GelombangYudisium::when($this->tahun, fn ($q, $t) => $q->whereYear('tanggal_lulus', $t))
+                ->orderByDesc('tanggal_lulus')->get(),
             'semuaProdi' => Prodi::when($this->jurusanTerkunci(), fn ($q, $j) => $q->where('jurusan_id', $j))->orderBy('urutan')->get(),
         ]);
     }

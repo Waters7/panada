@@ -5,6 +5,34 @@
             <p class="mt-2 text-body max-w-[680px]">Tidak bisa masuk, NIM tidak ditemukan, data di draft salah, atau masalah lain? Isi formulir ini. Permintaan Anda diteruskan ke admin jurusan dan bagian akademik, lalu dibalas lewat WhatsApp atau email.</p>
         </div>
 
+        @if ($duplikat)
+            <div class="rounded-xl bg-warn-bg text-warn-ink border border-warn-line px-4 py-3 space-y-1" role="alert">
+                <p class="font-semibold">Anda sudah melaporkan masalah ini: {{ $duplikat }}</p>
+                <p class="text-[15px]">Laporan itu masih ditangani petugas, jadi laporan baru tidak dibuat. Lihat tindak lanjutnya di bawah. Bila ada keterangan tambahan, sampaikan saat petugas menghubungi Anda.</p>
+            </div>
+        @endif
+
+        {{-- Laporan sebelumnya milik pelapor ini: tampil di atas formulir agar tidak melapor hal yang sama. --}}
+        @if ($milik->isNotEmpty())
+            <section id="milik" class="card p-5 sm:p-8 space-y-4" aria-labelledby="judulMilik">
+                <div>
+                    <h2 id="judulMilik" class="font-head font-extrabold text-[20px]">Laporan Anda sebelumnya · {{ $milik->count() }}</h2>
+                    @if ($milik->where('status', '!=', 'selesai')->isNotEmpty())
+                        <p class="text-body mt-1">Masalah yang sama masih diproses? Tidak perlu melapor lagi; tunggu tindak lanjut di bawah.</p>
+                    @endif
+                </div>
+                @foreach ($milik as $p)
+                    <details class="rounded-2xl border border-line p-4 space-y-3" @if ($loop->first || $p->kode === $duplikat) open @endif>
+                        <summary class="cursor-pointer list-none min-h-[44px]">@include('partials.ringkas-bantuan', ['p' => $p, 'tanpaPesan' => true])</summary>
+                        <div class="space-y-3 pt-3">
+                            <p class="whitespace-pre-line bg-cream rounded-xl px-4 py-3 text-[15px]">{{ $p->pesan }}</p>
+                            @include('partials.riwayat-bantuan', ['p' => $p])
+                        </div>
+                    </details>
+                @endforeach
+            </section>
+        @endif
+
         @if ($terkirim)
             <div class="card p-5 sm:p-8 space-y-3" role="status">
                 <p class="ok">✓ Permintaan bantuan terkirim.</p>
@@ -85,19 +113,6 @@
 
                 <button class="btn-primary w-full sm:w-auto min-h-[54px] text-[17px]">Kirim permintaan bantuan</button>
             </form>
-        @endif
-
-        {{-- Tindak lanjut untuk pelapor --}}
-        @if ($milik->isNotEmpty())
-            <section class="card p-5 sm:p-8 space-y-4" aria-labelledby="judulMilik">
-                <h2 id="judulMilik" class="font-head font-extrabold text-[20px]">Permintaan bantuan saya</h2>
-                @foreach ($milik as $p)
-                    <article class="rounded-2xl border border-line p-4 space-y-3" wire:key="m{{ $p->id }}">
-                        @include('partials.ringkas-bantuan', ['p' => $p])
-                        @include('partials.riwayat-bantuan', ['p' => $p])
-                    </article>
-                @endforeach
-            </section>
         @endif
 
         <section id="cek" class="card p-5 sm:p-8 space-y-4" aria-labelledby="judulCek">

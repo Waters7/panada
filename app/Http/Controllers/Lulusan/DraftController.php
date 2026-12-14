@@ -54,11 +54,25 @@ class DraftController extends Controller
             ->first();
     }
 
+    /**
+     * Tampilan terakhir milik sesi ini, tanpa batas waktu. Formulir verifikasi tetap terbuka selama sesi
+     * memegangnya, agar gagal validasi / kembali dari kamera saat memilih pas foto tidak memaksa lulusan
+     * menekan "Buka Draft" lagi (yang memakai kuota). Gambar draft tetap dibatasi tampilanAktif().
+     */
+    private function tampilanSesi(Request $request, Lulusan $l): ?DraftTampilan
+    {
+        $token = $request->session()->get('draft_token');
+        $terakhir = $token ? $l->tampilanDraft()->latest('dibuka_at')->first() : null;
+
+        return $terakhir && hash_equals($terakhir->token, $token) ? $terakhir : null;
+    }
+
     public function show(Request $request): View
     {
         $l = $this->lulusan($request);
         $terkirim = $l->tahap->minimal(TahapIjazah::DikirimLulusan);
         $aktif = $terkirim ? null : $this->tampilanAktif($request, $l);
+        $formulir = $terkirim ? null : ($aktif ?? $this->tampilanSesi($request, $l));
         $v = $terkirim ? $l->verifikasiTerakhir : null;
         $kembali = $l->keputusanJurusan()->first();
 
@@ -69,6 +83,7 @@ class DraftController extends Controller
             'dipakai' => $l->tampilanDraft()->count(),
             'terkirim' => $terkirim,
             'aktif' => $aktif,
+            'formulir' => $formulir,
             'v' => $v,
             'qr' => $v ? Qr::svg(route('admin.kode', $v->kode_verifikasi), 132) : null,
             'dikembalikan' => ! $terkirim && $kembali?->keputusan === 'kembalikan' ? $kembali : null,
