@@ -25,6 +25,7 @@ uses(RefreshDatabase::class);
 const MATRIKS = [
     'admin.dasbor' => 'sdjp',
     'admin.status' => 'sdjp',
+    'admin.checklist' => 'sdjp',
     'admin.master' => 'sdjp',
     'admin.verifikasi' => 'sdj',
     'admin.impor' => 'sdj',

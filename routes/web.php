@@ -71,6 +71,7 @@ $petugas = ['auth', 'verified', 'wajibGantiSandi', 'wajib2fa', 'petugas'];
 Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () {
     Route::livewire('/', Admin\Dasbor::class)->name('dasbor');   // tanpa dasbor.lihat → diarahkan ke menu pertama yang boleh
     Route::get('/cari-cepat', CariCepatController::class)->middleware('throttle:60,1')->name('cari');
+    Route::livewire('/checklist', Admin\ChecklistGelombang::class)->middleware('permission:status.lihat')->name('checklist');
     Route::livewire('/status-ijazah', Admin\StatusIjazah::class)->middleware('permission:status.lihat')->name('status');
     Route::livewire('/master', Admin\DataMaster::class)->middleware('permission:master.lihat')->name('master');
 

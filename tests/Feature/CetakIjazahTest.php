@@ -2,6 +2,7 @@
 
 use App\Enums\TahapIjazah;
 use App\Livewire\Admin\CetakIjazah;
+use App\Livewire\Admin\ChecklistGelombang;
 use App\Models\CetakBatch;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
@@ -83,4 +84,30 @@ it('cetak ulang wajib alasan dan cetakan ketiga hanya super admin', function () 
     $super = petugas('super_admin');
     $kirim($super)->assertSessionMissing('galat');
     expect($this->a->cetak()->count())->toBe(3)->and($this->a->cetak()->where('cetakan_ke', 3)->sole()->disetujui_oleh)->toBe($super->id);
+});
+
+it('menunjukkan lulusan yang dicari ada di status cetak lain', function () {
+    $this->a->cetak()->create(['cetakan_ke' => 1, 'user_id' => $this->akademik->id, 'dicetak_at' => now()]);
+    $this->a->forceFill(['tahap' => TahapIjazah::Tercetak])->save();
+
+    Livewire::actingAs($this->akademik)->test(CetakIjazah::class)
+        ->set('cari', $this->a->nim)->assertSee('Lihat 1 sudah dicetak')
+        ->set('status', 'sudah')->assertSee($this->a->nama);
+});
+
+it('menampilkan checklist per gelombang dengan langkah berikutnya, dibatasi jurusan', function () {
+    $this->b->forceFill(['tahap' => TahapIjazah::Diterima])->save();
+    $lain = GelombangYudisium::create(['nama' => 'Gelombang Kosong', 'tahun_akademik' => '2026/2027', 'tanggal_lulus' => '2027-05-01']);
+
+    Livewire::actingAs($this->akademik)->test(ChecklistGelombang::class)
+        ->assertSee('Tahap II')->assertDontSee($lain->nama)
+        ->assertSee('Cetak ijazah')->assertSee('PIN kosong')->assertSee('Lulusan memverifikasi draft')->assertSee('Selesai')
+        ->set('belum', 'terima')->assertSee($this->a->nim)->assertDontSee($this->b->nim)
+        ->set('belum', 'pin')->assertSee($this->tanpaPin->nim)->assertDontSee($this->a->nim)
+        ->set('belum', '')->call('pilihProdi', (string) $this->a->prodi_id)->assertSee($this->a->nim);
+
+    $jur = petugas('admin_jurusan');
+    $jur->forceFill(['jurusan_id' => $this->a->prodi->jurusan_id])->save();
+    $luar = Lulusan::whereHas('prodi', fn ($q) => $q->where('jurusan_id', '!=', $this->a->prodi->jurusan_id))->firstOrFail();
+    Livewire::actingAs($jur)->test(ChecklistGelombang::class)->assertSee($this->a->nim)->assertDontSee($luar->nim);
 });

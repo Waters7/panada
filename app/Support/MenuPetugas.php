@@ -56,6 +56,7 @@ class MenuPetugas
                 ['verifikasi.kelola', 'admin.verifikasi', 'Verifikasi Draft', 'verifikasi', 'setujui kembalikan draft jurusan'],
                 ['pin.isi', 'admin.isi-pin', 'Isi PIN Ijazah', 'pin', 'nomor ijazah nasional pisn massal tempel excel'],
                 ['status.lihat', 'admin.status', $u->akademik() ? 'Status Ijazah' : 'Status Cetak', 'status', 'cetak tahap ttd'],
+                ['status.lihat', 'admin.checklist', 'Checklist Gelombang', 'status', 'cek kemajuan proses gelombang prodi belum sudah'],
                 ['ijazah.cetak', 'admin.cetak-ijazah', 'Cetak Ijazah', 'cetak', 'print ijazah blanko massal siap cetak a4 landscape'],
                 ['ijazah.cetak', 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
                 ['tanda_terima.kelola', 'admin.tanda-terima', 'Tanda Terima', 'terima', 'serah ambil wisuda'],

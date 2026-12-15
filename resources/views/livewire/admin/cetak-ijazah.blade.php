@@ -8,9 +8,15 @@
 
     @if ($errors->any())<p class="err" role="alert">{{ $errors->first() }}</p>@endif
 
-    <section class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div><label for="ciStatus" class="lbl">Status cetak</label>
-            <select id="ciStatus" wire:model.live="status" class="field">@foreach (\App\Livewire\Admin\CetakIjazah::STATUS as $k => $v)<option value="{{ $k }}">{{ $v }} ({{ $jumlah[$k] }})</option>@endforeach</select></div>
+    <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Status cetak">
+        @foreach (\App\Livewire\Admin\CetakIjazah::STATUS as $k => $v)
+            <button type="button" wire:key="st{{ $k }}" wire:click="$set('status', '{{ $k }}')" aria-pressed="{{ $aktif === $k ? 'true' : 'false' }}" @class(['card p-3 sm:p-4 text-left', 'ring-2 ring-teal' => $aktif === $k])>
+                <span class="block font-head font-extrabold text-[24px]">{{ $jumlah[$k] }}</span><span class="block text-[14px] sm:text-[15px]">{{ $v }}</span>
+            </button>
+        @endforeach
+    </div>
+
+    <section class="card p-5 grid sm:grid-cols-3 gap-3">
         <div><label for="ciGel" class="lbl">Gelombang</label>
             <select id="ciGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ \App\Support\Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select></div>
         <div><label for="ciProdi" class="lbl">Program studi</label>
@@ -70,7 +76,10 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-muted">Tidak ada lulusan pada pilihan ini.</td></tr>
+                        <tr><td colspan="7" class="text-muted">Tidak ada lulusan “{{ \App\Livewire\Admin\CetakIjazah::STATUS[$aktif] }}” pada pilihan ini.
+                            @foreach (\App\Livewire\Admin\CetakIjazah::STATUS as $k => $v)
+                                @if ($k !== $aktif && $jumlah[$k] > 0)<button type="button" wire:click="$set('status', '{{ $k }}')" class="underline font-semibold min-h-[44px] px-1">Lihat {{ $jumlah[$k] }} {{ mb_strtolower($v) }}</button>@endif
+                            @endforeach</td></tr>
                     @endforelse
                 </tbody>
             </table>
