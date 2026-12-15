@@ -26,6 +26,7 @@ class HakAkses
             'kuota.tambah' => ['Tambah kuota tampil draft', 'Menambah kesempatan lulusan membuka draft (+1, alasan wajib, tercatat).'],
             'pin.isi' => ['Isi PIN ijazah', 'Mengisi PIN satuan maupun massal sebelum ijazah tercetak.'],
             'alumni.data' => ['Data alumni', 'Tabel data alumni per prodi.'],
+            'alumni.nik' => ['Lihat NIK lengkap', 'NIK utuh di Data Alumni (untuk diisikan ke portal tracer SATUSEHAT). Tanpa ini NIK tersamar.'],
             'impor.yudisium' => ['Impor yudisium', 'Mengunggah Excel SK yudisium / calon lulusan.'],
         ],
         'Ijazah (akademik)' => [
@@ -60,7 +61,7 @@ class HakAkses
             'dasbor.lihat', 'verifikasi.kelola', 'bantuan.kelola', 'kuota.tambah', 'pin.isi', 'alumni.data',
             'impor.yudisium', 'status.lihat', 'master.lihat',
         ],
-        'admin_tracer' => ['tracer.kelola'],   // modul tracer tidak dibatasi jurusan; tanpa "Semua jurusan" agar tracer + admin jurusan tetap terbatas
+        'admin_tracer' => ['tracer.kelola', 'alumni.data', 'alumni.nik'],   // modul tracer tidak dibatasi jurusan; tanpa "Semua jurusan" agar tracer + admin jurusan tetap terbatas
         'pimpinan' => ['dasbor.lihat', 'jurusan.semua', 'status.lihat', 'master.lihat'],
     ];
 

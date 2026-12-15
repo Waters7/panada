@@ -8,6 +8,7 @@ use App\Models\Prodi;
 use App\Models\TracerImport;
 use App\Models\TracerJawaban;
 use App\Support\Tanggal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -40,19 +41,39 @@ class DataAlumni extends KomponenPetugas
     #[Url]
     public string $cari = '';
 
-    public bool $nikLengkap = false;
-
     public function mount(): void
     {
         $this->tahun ??= (int) (GelombangYudisium::max('tanggal_lulus') ? substr((string) GelombangYudisium::max('tanggal_lulus'), 0, 4) : now()->year);
+        if ($this->nikLengkap()) {
+            activity()->causedBy($this->petugas())->withProperties(['tahun' => $this->tahun])->log('Membuka Data Alumni dengan NIK lengkap');
+        }
     }
 
-    public function updatedNikLengkap(bool $nilai): void
+    /** NIK utuh hanya untuk hak "alumni.nik" (super admin, admin tracer); selain itu tersamar. */
+    private function nikLengkap(): bool
     {
-        if ($nilai) {
-            activity()->causedBy($this->petugas())->withProperties(['tahun' => $this->tahun, 'jurusan' => $this->jurusanTerkunci() ?? ($this->jurusan ?: 'semua')])
-                ->log('Menampilkan NIK lengkap di Data Alumni');
+        return $this->petugas()->can('alumni.nik');
+    }
+
+    /**
+     * Admin tracer bekerja lintas jurusan: akun tracer tanpa jurusan melihat semua jurusan.
+     * Akun yang punya jurusan (admin jurusan) tetap dibatasi jurusannya.
+     */
+    protected function jurusanTerkunci(): ?int
+    {
+        $u = $this->petugas();
+        if ($u->terbatasJurusan() && ! $u->jurusan_id && $u->can('tracer.kelola')) {
+            return null;
         }
+
+        return parent::jurusanTerkunci();
+    }
+
+    protected function lulusan(): Builder
+    {
+        $kunci = $this->jurusanTerkunci();
+
+        return Lulusan::query()->when($kunci, fn ($q) => $q->whereHas('prodi', fn ($p) => $p->where('jurusan_id', $kunci)));
     }
 
     public function updated(string $prop): void
@@ -80,7 +101,9 @@ class DataAlumni extends KomponenPetugas
             ->whereIn('lulusan_id', $lulusan->modelKeys())->orderBy('ada_jawaban')->orderBy('id')->get()->keyBy('lulusan_id') : collect();
         $kontakTracer = TracerJawaban::whereIn('lulusan_id', $lulusan->modelKeys())->orderBy('id')->get(['lulusan_id', 'email', 'wa'])->groupBy('lulusan_id');
 
-        return $lulusan->map(function (Lulusan $l) use ($jawaban, $kontakTracer) {
+        $nikLengkap = $this->nikLengkap();
+
+        return $lulusan->map(function (Lulusan $l) use ($jawaban, $kontakTracer, $nikLengkap) {
             $j = $jawaban->get($l->id);
             $t = $kontakTracer->get($l->id, collect());
             $nik = $l->nik;
@@ -89,7 +112,7 @@ class DataAlumni extends KomponenPetugas
                 'l' => $l,
                 'yudisium' => Tanggal::indo($l->gelombang->tanggal_lulus),
                 'wisuda' => $l->gelombang->tanggal_wisuda ? Tanggal::indo($l->gelombang->tanggal_wisuda) : 'belum dijadwalkan',
-                'nik' => $nik ? ($this->nikLengkap ? $nik : Lulusan::samarkanNik($nik)) : '–',
+                'nik' => $nik ? ($nikLengkap ? $nik : Lulusan::samarkanNik($nik)) : '–',
                 'wa' => $l->no_wa ?: ($t->pluck('wa')->filter()->last() ?: null),
                 'email' => $l->email ?: ($t->pluck('email')->filter()->last() ?: null),
                 'tracer' => $j?->ada_jawaban ? 'sudah' : ($j ? 'akun' : 'belum'),
@@ -118,6 +141,7 @@ class DataAlumni extends KomponenPetugas
                 ->when(! $kunci && $this->jurusan !== '', fn ($q) => $q->where('jurusan_id', (int) $this->jurusan))
                 ->orderBy('urutan')->get(['id', 'nama_singkat', 'kelas']),
             'terkunci' => (bool) $kunci,
+            'nikLengkap' => $this->nikLengkap(),
             'imporTracer' => TracerImport::terbaru(),
         ]);
     }

@@ -61,8 +61,8 @@ class MenuPetugas
                 ['perbaikan.kelola', 'admin.perbaikan', 'Perbaikan Ijazah', 'perbaikan', 'salah ralat pin baru'],
             ],
             'Alumni' => [
-                ['alumni.data', 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
                 ['tracer.kelola', 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
+                ['alumni.data', 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
                 ['sumpah.kelola', 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
                 ['sumpah.kelola', 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],
                 [null, 'buku.rak', 'Buku Alumni', 'buku', 'wisuda angkatan foto'],

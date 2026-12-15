@@ -29,10 +29,19 @@ it('menampilkan data alumni per prodi dengan tanggal, kontak, NIK tersamar, dan 
         ->assertSee('7 Desember 2026')->assertSee('17 Desember 2026')
         ->assertSee('alumni.uji@example.com')->assertSee('https://wa.me/6281234500001', false)
         ->assertSee('7171 •••• •••• 0001')->assertDontSee('7171010101010001')
-        ->assertSee('Belum')
-        ->set('nikLengkap', true)->assertSee('7171010101010001');
+        ->assertSee('Belum');
+});
 
-    expect(Activity::where('description', 'Menampilkan NIK lengkap di Data Alumni')->exists())->toBeTrue();
+it('menampilkan NIK lengkap hanya untuk super admin dan admin tracer (lintas jurusan), tercatat', function () {
+    foreach (['super_admin', 'admin_tracer'] as $peran) {
+        Livewire::actingAs(petugas($peran))->test(DataAlumni::class)
+            ->assertSee($this->l->nim)->assertSee('7171010101010001')->assertDontSee('7171 •••• •••• 0001');
+    }
+    expect(Activity::where('description', 'Membuka Data Alumni dengan NIK lengkap')->count())->toBe(2);
+
+    $kep = petugas('admin_jurusan');
+    $kep->forceFill(['jurusan_id' => $this->l->prodi->jurusan_id])->save();
+    Livewire::actingAs($kep)->test(DataAlumni::class)->assertSee('7171 •••• •••• 0001')->assertDontSee('7171010101010001');
 });
 
 it('membatasi admin jurusan pada jurusannya dan bisa disaring', function () {
@@ -48,5 +57,6 @@ it('membatasi admin jurusan pada jurusannya dan bisa disaring', function () {
         ->set('tracer', '')->set('cari', 'tidak-ada-nama-ini')->assertDontSee($this->l->nim);
 
     $this->actingAs($kep)->get(route('admin.data-alumni'))->assertOk()->assertSee('Data alumni');
-    $this->actingAs(petugas('admin_tracer'))->get(route('admin.data-alumni'))->assertForbidden();
+    $this->actingAs(petugas('admin_tracer'))->get(route('admin.data-alumni'))->assertOk();
+    $this->actingAs(petugas('pimpinan'))->get(route('admin.data-alumni'))->assertForbidden();
 });

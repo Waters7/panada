@@ -23,7 +23,7 @@
 
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <p class="text-[15px] flex-1"><b>{{ $jumlah }}</b> alumni · {{ $sudahTracer }} sudah mengisi tracer · {{ $jumlah - $sudahTracer }} belum</p>
-        <label class="flex items-center gap-2 min-h-[44px] text-[15px]"><input type="checkbox" wire:model.live="nikLengkap" class="size-5 accent-teal"> Tampilkan NIK lengkap <span class="text-[13px] text-muted">(tercatat)</span></label>
+        <p class="text-[14px] text-muted">@if ($nikLengkap) NIK ditampilkan lengkap untuk pengisian portal tracer SATUSEHAT. Akses halaman ini tercatat. @else NIK tersamar; NIK lengkap hanya untuk super admin dan admin tracer. @endif</p>
     </div>
 
     @forelse ($perProdi as $baris)
