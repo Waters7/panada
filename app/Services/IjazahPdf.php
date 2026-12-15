@@ -72,11 +72,16 @@ class IjazahPdf
             $font = 'segoeui';
         }
 
-        return new Mpdf([
-            'format' => [297, 210], 'orientation' => 'L',
+        $m = new Mpdf([
+            // mPDF menukar lebar & tinggi bila orientasi L, jadi ukuran ditulis tegak: hasilnya 297 × 210 mm.
+            'format' => [TataLetakIjazah::TINGGI, TataLetakIjazah::LEBAR], 'orientation' => 'L',
             'margin_left' => 0, 'margin_right' => 0, 'margin_top' => 0, 'margin_bottom' => 0,
             'tempDir' => $tmp, 'fontDir' => $fontDir, 'fontdata' => $fontData, 'default_font' => $font,
         ]);
+        // Cetak ukuran sebenarnya: penampil PDF tidak memperkecil halaman ("Fit to page") sehingga isian tetap pas di blanko.
+        $m->SetDisplayPreferences('NoPrintScaling');
+
+        return $m;
     }
 
     /** @param  list<array{teks: string, x: float, y: float, pt: float, gaya: string, rata: string}>  $unsur */
@@ -103,11 +108,11 @@ class IjazahPdf
         foreach ($unsur as $u) {
             $pt = $u['pt'] * $sk;
             $tinggi = $pt * 0.3528;
-            // Kotak selebar 200 mm yang dipusatkan / dirata-kanan pada x; top = garis dasar − ±0,8 tinggi huruf.
+            // Kotak selebar 200 mm yang dipusatkan / dirata-kanan pada x; top = garis dasar − 0,915 tinggi huruf (Segoe UI, terukur ≤ 0,1 mm).
             $lebar = 200 * $sk;
             $x = $u['x'] * $sk + $dx;
             $kiri = $u['rata'] === 'kanan' ? $x - $lebar : $x - $lebar / 2;
-            $atas = $u['y'] * $sk + $dy - $tinggi * 0.95;
+            $atas = $u['y'] * $sk + $dy - $tinggi * 0.915;
             $gaya = match ($u['gaya']) {
                 'semibold' => $segoe ? 'font-family:segoeuisb;' : 'font-weight:bold;',
                 'bold' => 'font-weight:bold;',

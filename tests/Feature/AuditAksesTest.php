@@ -29,6 +29,7 @@ const MATRIKS = [
     'admin.verifikasi' => 'sdj',
     'admin.impor' => 'sdj',
     'admin.cetak.uji' => 'sd',
+    'admin.cetak-ijazah' => 'sd',
     'admin.tanda-terima' => 'sd',
     'admin.perbaikan' => 'sd',
     'admin.sumpah' => 'sd',
