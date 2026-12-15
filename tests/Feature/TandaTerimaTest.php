@@ -211,3 +211,58 @@ it('menyaring lulusan tanpa PIN dan mengurutkan tabel status ijazah', function (
         ->call('urutkan', 'nama')->assertSet('arah', 'desc')
         ->call('urutkan', 'bukan_kolom')->assertSet('urut', 'nama');
 });
+
+it('tautan /terima/{nim} mengarahkan ke masuk dengan NIM terisi lalu kembali ke formulir tanda terima', function () {
+    $this->get(route('terima', $this->l->nim))->assertRedirect(route('lulusan.masuk', ['nim' => $this->l->nim]));
+    $this->get(route('lulusan.masuk', ['nim' => $this->l->nim]))->assertOk()->assertSee('value="'.$this->l->nim.'"', false);
+
+    // Sudah masuk sebagai lulusan lain: dikeluarkan agar tidak mengisi atas nama orang lain.
+    $lain = Lulusan::where('nim', '!=', $this->l->nim)->first();
+    $this->actingAs($lain, 'lulusan')->get(route('terima', $this->l->nim))->assertRedirect(route('lulusan.masuk', ['nim' => $this->l->nim]));
+    expect(auth('lulusan')->check())->toBeFalse();
+
+    $this->actingAs($this->l, 'lulusan')->get(route('terima', $this->l->nim))->assertRedirect(route('lulusan.isi-tanda-terima'));
+});
+
+it('lulusan mengisi tanda terima dari HP, petugas menyelesaikan memakai isian itu', function () {
+    Mail::fake();
+    $this->actingAs($this->l, 'lulusan')->get(route('lulusan.isi-tanda-terima'))->assertOk()->assertSee('Ijazah diambil oleh');
+    $this->post(route('lulusan.isi-tanda-terima.simpan'), [
+        'penerima' => 'wakil', 'nama_wakil' => 'Ibu Uji', 'hubungan_wakil' => 'Orang tua', 'hp_wakil' => '0812 3456 7890',
+        'surat_kuasa' => UploadedFile::fake()->create('kuasa.pdf', 50, 'application/pdf'),
+        'ktp_wakil' => UploadedFile::fake()->image('ktp.jpg'),
+        'pemeriksaan' => '1', 'ttd_penerima' => ttdPng(),
+    ])->assertSessionHasNoErrors()->assertRedirect(route('lulusan.isi-tanda-terima'));
+
+    $isian = $this->l->pengisianTandaTerima()->sole();
+    expect($isian->penerima)->toBe('wakil')->and($this->l->fresh()->tahap)->toBe(TahapIjazah::SiapDiambil);   // belum Diterima
+    auth('lulusan')->logout();
+
+    $this->actingAs($this->akademik, 'web')->get(route('admin.tanda-terima', ['nim' => $this->l->nim]))->assertOk()
+        ->assertSee('Sudah diisi lulusan dari HP')->assertSee('Ibu Uji');
+    $this->get(route('admin.tanda-terima.isian', [$this->l, 'ttd']))->assertOk();
+
+    // Tanpa TTD penerima & berkas wakil di form petugas: diambil dari isian.
+    $this->post(route('admin.tanda-terima.simpan', $this->l), isianLoket(['pakai_isian' => '1', 'penerima' => 'sendiri', 'ttd_penerima' => null]))
+        ->assertSessionHasNoErrors();
+
+    $tt = TandaTerimaIjazah::sole();
+    expect($this->l->fresh()->tahap)->toBe(TahapIjazah::Diterima)
+        ->and($tt->penerima)->toBe('wakil')->and($tt->nama_wakil)->toBe('Ibu Uji')->and($tt->diisi_oleh)->toBe('lulusan')
+        ->and($tt->ttd_penerima_path)->toBe($isian->ttd_penerima_path)->and($tt->surat_kuasa_path)->toBe($isian->surat_kuasa_path)
+        ->and($this->l->pengisianTandaTerima()->exists())->toBeFalse();
+});
+
+it('belum bisa mengisi tanda terima bila ijazah belum siap diambil (mis. belum dicetak)', function () {
+    $this->l->forceFill(['tahap' => TahapIjazah::Diimpor])->save();
+    $this->actingAs($this->l, 'lulusan')->get(route('lulusan.isi-tanda-terima'))->assertOk()
+        ->assertSee('Belum bisa diisi')->assertDontSee('Ijazah diambil oleh');
+    $this->post(route('lulusan.isi-tanda-terima.simpan'), ['penerima' => 'sendiri', 'pemeriksaan' => '1', 'ttd_penerima' => ttdPng()])->assertStatus(409);
+    expect($this->l->pengisianTandaTerima()->exists())->toBeFalse();
+});
+
+it('menampilkan lembar QR isi tanda terima untuk lulusan siap diambil', function () {
+    $this->actingAs($this->akademik)->get(route('admin.tanda-terima.qr'))->assertOk()
+        ->assertSee($this->l->nama)->assertSee('QR umum loket');
+    $this->actingAs(petugas('admin_jurusan'))->get(route('admin.tanda-terima.qr'))->assertForbidden();
+});

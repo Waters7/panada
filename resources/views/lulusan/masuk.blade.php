@@ -11,7 +11,7 @@
                 </div>
                 <div>
                     <label for="nim" class="lbl">NIM</label>
-                    <input id="nim" name="nim" value="{{ old('nim') }}" class="field" inputmode="numeric" autocomplete="username" required
+                    <input id="nim" name="nim" value="{{ old('nim', request('nim')) }}" class="field" inputmode="numeric" autocomplete="username" required
                         @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
                 </div>
                 @php

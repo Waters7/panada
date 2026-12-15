@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\TahapIjazah;
 use App\Http\Controllers\Controller;
 use App\Models\Lulusan;
+use App\Models\Prodi;
 use App\Models\TandaTerimaIjazah;
 use App\Models\User;
 use App\Services\TandaTerimaPdf;
@@ -32,7 +33,7 @@ class TandaTerimaController extends Controller
     public function form(Request $r): View
     {
         $nim = Normalisasi::nim((string) $r->query('nim', ''));
-        $l = $nim !== '' ? Lulusan::with('prodi.jurusan', 'gelombang', 'tandaTerima.petugas', 'cetak')->where('nim', $nim)->first() : null;
+        $l = $nim !== '' ? Lulusan::with('prodi.jurusan', 'gelombang', 'tandaTerima.petugas', 'cetak', 'pengisianTandaTerima')->where('nim', $nim)->first() : null;
 
         return view('admin.tanda-terima', [
             'nim' => $nim,
@@ -49,6 +50,11 @@ class TandaTerimaController extends Controller
     public function simpan(Request $r, Lulusan $lulusan): RedirectResponse
     {
         $wisuda = $r->input('cara') === 'wisuda';
+        // Isian dari HP lulusan (tautan/QR): penerima, wakil, berkas, dan TTD penerima diambil dari sana.
+        $isian = ! $wisuda && $r->boolean('pakai_isian') ? $lulusan->pengisianTandaTerima : null;
+        if ($isian) {
+            $r->merge($isian->only(['penerima', 'nama_wakil', 'hubungan_wakil', 'hp_wakil']));
+        }
         $wakil = ! $wisuda && $r->input('penerima') === 'wakil';
         $berkas = ['nullable', 'file', 'mimes:jpeg,png,pdf', 'max:4096'];
         $ttd = ['string', 'starts_with:data:image/png;base64,', 'max:600000'];
@@ -63,14 +69,14 @@ class TandaTerimaController extends Controller
             'nama_wakil' => [Rule::requiredIf($wakil), 'nullable', 'string', 'max:120'],
             'hubungan_wakil' => [Rule::requiredIf($wakil), 'nullable', Rule::in($tt['hubungan_wakil'])],
             'hp_wakil' => [Rule::requiredIf($wakil), 'nullable', 'string', 'max:20'],
-            'surat_kuasa' => [Rule::requiredIf($wakil), ...$berkas],
-            'ktp_wakil' => [Rule::requiredIf($wakil), ...$berkas],
+            'surat_kuasa' => [Rule::requiredIf($wakil && ! $isian?->surat_kuasa_path), ...$berkas],
+            'ktp_wakil' => [Rule::requiredIf($wakil && ! $isian?->ktp_wakil_path), ...$berkas],
             'acara_wisuda' => [Rule::requiredIf($wisuda), 'nullable', 'string', 'max:150'],
             'bukti_wisuda' => [Rule::requiredIf($wisuda), ...$berkas],
             'dokumen' => ['required', 'array', 'min:1'],
             'dokumen.*' => [Rule::in(array_keys($tt['dokumen']))],
             'pemeriksaan' => ['accepted'],
-            'ttd_penerima' => [Rule::requiredIf(! $wisuda), 'nullable', ...$ttd],
+            'ttd_penerima' => [Rule::requiredIf(! $wisuda && ! $isian), 'nullable', ...$ttd],
             'ttd_petugas' => ['required', ...$ttd],
             'foto' => ['nullable', 'image', 'max:4096'],
         ], [
@@ -123,6 +129,11 @@ class TandaTerimaController extends Controller
         if ($wisuda) {
             $data['alasan_koreksi_tanggal'] = null;
         }
+        if ($isian) {
+            $data['ttd_penerima_path'] = $isian->ttd_penerima_path;
+            $data['surat_kuasa_path'] = $r->hasFile('surat_kuasa') ? null : $isian->surat_kuasa_path;
+            $data['ktp_wakil_path'] = $r->hasFile('ktp_wakil') ? null : $isian->ktp_wakil_path;
+        }
 
         $hasil = $this->service->simpan($lulusan, $data, [
             'surat_kuasa' => $r->file('surat_kuasa'),
@@ -156,6 +167,37 @@ class TandaTerimaController extends Controller
         abort_unless($path && Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path);
+    }
+
+    /** Berkas isian HP lulusan: TTD penerima, surat kuasa, KTP wakil. */
+    public function berkasIsian(Lulusan $lulusan, string $jenis): StreamedResponse
+    {
+        $isian = $lulusan->pengisianTandaTerima;
+        $path = match ($jenis) {
+            'ttd' => $isian?->ttd_penerima_path,
+            'surat-kuasa' => $isian?->surat_kuasa_path,
+            'ktp-wakil' => $isian?->ktp_wakil_path,
+            default => null,
+        };
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
+
+    /** Lembar QR isi tanda terima per lulusan (siap diambil), untuk dicetak/dibagikan; plus satu QR umum loket. */
+    public function qr(Request $r): View
+    {
+        $daftar = Lulusan::with('prodi:id,nama_singkat,urutan', 'pengisianTandaTerima:id,lulusan_id')
+            ->where('tahap', TahapIjazah::SiapDiambil->value)
+            ->when($r->filled('prodi'), fn ($q) => $q->where('prodi_id', (int) $r->query('prodi')))
+            ->when($r->filled('nim'), fn ($q) => $q->where('nim', Normalisasi::nim((string) $r->query('nim'))))
+            ->get()->sortBy(fn ($l) => sprintf('%05d %s', $l->prodi->urutan, mb_strtolower($l->nama)))->values();
+
+        return view('admin.tanda-terima-qr', [
+            'daftar' => $daftar,
+            'semuaProdi' => Prodi::orderBy('urutan')->get(['id', 'nama_singkat']),
+            'prodi' => (string) $r->query('prodi', ''),
+        ]);
     }
 
     private function petugas(Request $r): User

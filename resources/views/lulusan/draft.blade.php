@@ -35,7 +35,8 @@
             <p class="pill bg-teal-soft text-teal-ink">Siap diambil</p>
             <h2 class="font-serif font-bold text-[26px]">Ijazah Anda siap diambil</h2>
             <p class="text-body">Ambil di loket akademik atau saat wisuda. Bawa KTP asli. Bila diwakilkan, wakil membawa surat kuasa bermeterai, KTP wakil, dan fotokopi KTP Anda.</p>
-            <p class="text-body text-[15px]">Saat penyerahan Anda (atau wakil) mengisi tanda terima dan tanda tangan di tablet petugas. Tanggal dan jam diterima tercatat otomatis.</p>
+            <p class="text-body text-[15px]">Saat penyerahan, Anda (atau wakil) mengisi tanda terima dan tanda tangan, bisa langsung dari HP ini. Petugas menyelesaikan serah terima; tanggal dan jam diterima tercatat otomatis.</p>
+            <a href="{{ route('lulusan.isi-tanda-terima') }}" class="btn-primary mt-2">Isi tanda terima di HP</a>
         </div>
     @elseif ($l->tahap === \App\Enums\TahapIjazah::Diterima && $l->tandaTerima)
         <div class="card p-5 sm:p-6 space-y-2">

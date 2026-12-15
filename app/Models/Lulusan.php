@@ -129,6 +129,12 @@ class Lulusan extends Authenticatable
         return $this->hasOne(TandaTerimaIjazah::class)->latestOfMany();
     }
 
+    /** Isian tanda terima dari HP lulusan (tautan/QR), menunggu dilengkapi petugas. */
+    public function pengisianTandaTerima(): HasOne
+    {
+        return $this->hasOne(PengisianTandaTerima::class);
+    }
+
     public function perbaikan(): HasMany
     {
         return $this->hasMany(PerbaikanIjazah::class)->latest();

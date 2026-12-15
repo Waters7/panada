@@ -67,13 +67,14 @@ class TandaTerimaService
                 'nama_wakil' => $wakil ? trim($data['nama_wakil']) : null,
                 'hubungan_wakil' => $wakil ? $data['hubungan_wakil'] : null,
                 'hp_wakil' => $wakil ? $data['hp_wakil'] : null,
-                'surat_kuasa_path' => $wakil ? $simpan($berkas['surat_kuasa'] ?? null) : null,
-                'ktp_wakil_path' => $wakil ? $simpan($berkas['ktp_wakil'] ?? null) : null,
+                'surat_kuasa_path' => $wakil ? ($data['surat_kuasa_path'] ?? $simpan($berkas['surat_kuasa'] ?? null)) : null,
+                'ktp_wakil_path' => $wakil ? ($data['ktp_wakil_path'] ?? $simpan($berkas['ktp_wakil'] ?? null)) : null,
                 'acara_wisuda' => $wisuda ? trim($data['acara_wisuda']) : null,
                 'bukti_wisuda_path' => $wisuda ? ($data['bukti_wisuda_path'] ?? $simpan($berkas['bukti_wisuda'] ?? null)) : null,
                 'dokumen_diterima' => array_values($data['dokumen']),
                 'pemeriksaan_ok' => true,
-                'ttd_penerima_path' => ! empty($data['ttd_penerima']) ? $this->simpanTtd($folder, 'penerima', $data['ttd_penerima']) : null,
+                'ttd_penerima_path' => $data['ttd_penerima_path']
+                    ?? (! empty($data['ttd_penerima']) ? $this->simpanTtd($folder, 'penerima', $data['ttd_penerima']) : null),
                 'ttd_petugas_path' => $data['ttd_petugas_path'] ?? $this->simpanTtd($folder, 'petugas', $data['ttd_petugas']),
                 'petugas_id' => $petugas->id,
                 'foto_path' => $simpan($berkas['foto'] ?? null),
@@ -86,6 +87,7 @@ class TandaTerimaService
                 .($tt->alasan_koreksi_tanggal ? " · tanggal dikoreksi: {$tt->alasan_koreksi_tanggal}" : '')
                 ." · kode {$tt->kode_qr}";
             $kunci->pindahTahap(TahapIjazah::Diterima, $petugas->pelaku(), $keterangan);
+            $kunci->pengisianTandaTerima()->delete();   // isian HP sudah dipakai; berkasnya tetap dirujuk tanda terima
 
             return $tt;
         });

@@ -85,7 +85,8 @@ class AuthController extends Controller
         }
         $lulusan->forceFill(['terakhir_masuk_at' => now()])->saveQuietly();
 
-        return redirect()->route('lulusan.draft');
+        // Datang dari tautan/QR (mis. isi tanda terima): kembali ke halaman itu.
+        return redirect()->intended(route('lulusan.draft'));
     }
 
     public function keluar(Request $request): RedirectResponse

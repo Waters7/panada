@@ -9,7 +9,8 @@
     <div>
         <p class="text-[14px] text-muted">Wajib diisi sebelum ijazah diserahkan</p>
         <h1 class="font-serif font-bold text-[32px] sm:text-[38px]">Tanda Terima Ijazah</h1>
-        <p class="mt-2"><a href="{{ route('admin.tanda-terima.massal') }}" class="btn-outline btn-sm">Tanda terima wisuda massal (per gelombang)</a></p>
+        <p class="mt-2 flex flex-wrap gap-2"><a href="{{ route('admin.tanda-terima.massal') }}" class="btn-outline btn-sm">Tanda terima wisuda massal (per gelombang)</a>
+            <a href="{{ route('admin.tanda-terima.qr') }}" class="btn-outline btn-sm">QR isi tanda terima lulusan</a></p>
     </div>
 
     <form method="GET" action="{{ route('admin.tanda-terima') }}" class="card p-4 sm:p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end">
@@ -43,6 +44,24 @@
             <div class="col-span-2"><p class="opacity-75">Profil</p><a href="{{ route('admin.lulusan', $l) }}" class="font-semibold underline">Riwayat proses</a></div>
         </div>
 
+        @php $isian = $l->pengisianTandaTerima; @endphp
+        @unless ($l->tandaTerima)
+            @php $tautan = route('terima', $l->nim); @endphp
+            <div class="card p-4 sm:p-5 grid grid-cols-[112px_1fr] gap-4 items-center">
+                <img src="{{ \App\Support\Qr::dataUri($tautan, 112) }}" alt="QR isi tanda terima {{ $l->nim }}" class="w-28 h-28 bg-white rounded-lg p-1">
+                <div class="space-y-2 min-w-0">
+                    <p class="font-head font-bold">Tautan isi tanda terima untuk lulusan</p>
+                    <p class="text-[14px] text-muted break-all">{{ $tautan }}</p>
+                    <p class="text-[14px] text-body">Lulusan memindai QR ini dengan HP-nya, masuk dengan NIM dan tanggal lahir, lalu mengisi penerima dan tanda tangan.{{ $alasan ? ' Formulir baru terbuka setelah ijazah berstatus Siap diambil.' : '' }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        @if ($l->no_wa && ($wa = \App\Services\Kontak::wa($l->no_wa)))
+                            <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode("Yth. {$l->nama}, silakan isi tanda terima ijazah di HP Anda saat pengambilan: {$tautan}") }}" target="_blank" rel="noopener" class="btn-primary btn-sm">Kirim lewat WhatsApp</a>
+                        @endif
+                        <button type="button" class="btn-outline btn-sm" x-data x-on:click="navigator.clipboard.writeText(@js($tautan)); $el.textContent = 'Tersalin'">Salin tautan</button>
+                    </div>
+                </div>
+            </div>
+        @endunless
         @if ($l->tandaTerima)
             @php $r = $l->tandaTerima; @endphp
             <div class="card p-5 sm:p-6 space-y-2">
@@ -70,6 +89,22 @@
                 @if ($errors->any())
                     <div class="err" role="alert">Periksa kembali isian yang ditandai.</div>
                 @endif
+                @if ($isian)
+                    <input type="hidden" name="pakai_isian" value="1">
+                    <div class="card p-4 sm:p-5 border-2 border-teal grid sm:grid-cols-[1fr_200px] gap-4 items-center" x-show="cara === 'loket'">
+                        <div class="space-y-1">
+                            <p class="pill bg-teal-soft text-teal-ink">Sudah diisi lulusan dari HP</p>
+                            <p class="text-[15px]">{{ \App\Support\Tanggal::indo($isian->updated_at) }} pukul {{ $isian->updated_at->format('H.i') }} ·
+                                {{ $isian->penerima === 'wakil' ? "diwakilkan ({$isian->hubungan_wakil}: {$isian->nama_wakil}, {$isian->hp_wakil})" : 'diambil sendiri' }}</p>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                @if ($isian->surat_kuasa_path)<a href="{{ route('admin.tanda-terima.isian', [$l, 'surat-kuasa']) }}" target="_blank" class="btn-outline btn-sm">Surat kuasa</a>@endif
+                                @if ($isian->ktp_wakil_path)<a href="{{ route('admin.tanda-terima.isian', [$l, 'ktp-wakil']) }}" target="_blank" class="btn-outline btn-sm">KTP wakil</a>@endif
+                            </div>
+                            <p class="text-[14px] text-muted">Penerima, berkas wakil, dan tanda tangan penerima diambil dari isian ini. Petugas cukup memeriksa dokumen, waktu, dan tanda tangan petugas.</p>
+                        </div>
+                        <img src="{{ route('admin.tanda-terima.isian', [$l, 'ttd']) }}" alt="Tanda tangan penerima" class="w-full h-24 object-contain bg-white rounded-lg border border-line">
+                    </div>
+                @endif
 
                 <fieldset class="card p-4 sm:p-5 space-y-3">
                     <legend class="lbl text-[16px] float-left w-full">Cara penyerahan</legend>
@@ -96,7 +131,7 @@
                     </div>
                 </div>
 
-                <fieldset class="card p-4 sm:p-5 space-y-3" x-show="cara === 'loket'">
+                <fieldset class="card p-4 sm:p-5 space-y-3" x-show="cara === 'loket' && {{ $isian ? 'false' : 'true' }}">
                     <legend class="lbl text-[16px] float-left w-full">Ijazah diambil oleh</legend>
                     <div class="grid grid-cols-2 gap-2.5 clear-both">
                         <label class="opt"><input type="radio" name="penerima" value="sendiri" x-model="penerima" class="w-5 h-5 accent-teal">Sendiri</label>
@@ -138,7 +173,7 @@
                 @error('pemeriksaan') <p class="err">{{ $message }}</p> @enderror
 
                 <div class="grid sm:grid-cols-2 gap-4">
-                    <div class="card p-4" x-data="padTtd('ttd_penerima', null)" :class="cara === 'wisuda' && 'opacity-60'">
+                    <div class="card p-4" x-data="padTtd('ttd_penerima', null)" :class="cara === 'wisuda' && 'opacity-60'" @if ($isian) x-show="cara === 'wisuda'" x-cloak @endif>
                         <div class="flex justify-between items-center mb-2">
                             <span class="lbl mb-0" id="lbl-ttd-penerima">Tanda tangan penerima <span x-show="cara === 'wisuda'" x-cloak class="font-normal text-muted">(tidak wajib)</span></span>
                             <button type="button" class="text-[14px] font-semibold underline min-h-[44px] px-2" x-on:click="ulangi()">Ulangi</button>

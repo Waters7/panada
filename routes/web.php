@@ -13,6 +13,7 @@ use App\Http\Controllers\BukuAlumniController;
 use App\Http\Controllers\GantiSandiController;
 use App\Http\Controllers\Lulusan\AuthController;
 use App\Http\Controllers\Lulusan\DraftController;
+use App\Http\Controllers\Lulusan\TandaTerimaLulusanController;
 use App\Livewire\Admin;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::post('/bantuan', [BantuanController::class, 'kirim'])->middleware('thrott
 Route::post('/bantuan/cek', [BantuanController::class, 'cek'])->middleware('throttle:10,10')->name('bantuan.cek');
 
 // ---------------- Lulusan (guard "lulusan") ----------------
+// Tautan/QR isi tanda terima: /terima/{nim} membuka halaman masuk dengan NIM terisi, lalu formulir tanda terima.
+Route::get('/terima/{nim?}', [TandaTerimaLulusanController::class, 'tautan'])->where('nim', '[0-9]{5,20}')->name('terima');
 Route::middleware('guest:lulusan')->group(function () {
     Route::get('/masuk-lulusan', [AuthController::class, 'form'])->name('lulusan.masuk');
     Route::post('/masuk-lulusan', [AuthController::class, 'masuk'])->name('lulusan.masuk.kirim');
@@ -38,6 +41,8 @@ Route::middleware('auth:lulusan')->prefix('lulusan')->name('lulusan.')->group(fu
     Route::get('/lembar-verifikasi.pdf', [DraftController::class, 'lembar'])->name('lembar');
     Route::get('/foto', [DraftController::class, 'foto'])->name('foto');
     Route::get('/tanda-terima.pdf', [DraftController::class, 'tandaTerima'])->name('tanda-terima');
+    Route::get('/isi-tanda-terima', [TandaTerimaLulusanController::class, 'form'])->name('isi-tanda-terima');
+    Route::post('/isi-tanda-terima', [TandaTerimaLulusanController::class, 'simpan'])->middleware('throttle:10,1')->name('isi-tanda-terima.simpan');
     Route::post('/kontak', [DraftController::class, 'kontak'])->middleware('throttle:10,1')->name('kontak');
 });
 
@@ -101,6 +106,8 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
         Route::post('/tanda-terima/{lulusan}', [TandaTerimaController::class, 'simpan'])->name('tanda-terima.simpan');
         Route::get('/tanda-terima/{tandaTerima}/pdf', [TandaTerimaController::class, 'pdf'])->name('tanda-terima.pdf');
         Route::get('/tanda-terima/{tandaTerima}/berkas/{jenis}', [TandaTerimaController::class, 'berkas'])->name('tanda-terima.berkas');
+        Route::get('/tanda-terima/isian/{lulusan}/{jenis}', [TandaTerimaController::class, 'berkasIsian'])->name('tanda-terima.isian');
+        Route::get('/tanda-terima/qr', [TandaTerimaController::class, 'qr'])->name('tanda-terima.qr');
     });
 
     // Sumpah profesi (SPEC Modul 4, kerangka).

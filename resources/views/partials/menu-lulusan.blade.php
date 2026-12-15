@@ -22,6 +22,7 @@
                 'tanda' => $l->verifikasiTerakhir?->lembar_diterima_at ? null : ($l->tahap === $T::DikirimLulusan ? 'Cetak' : null)] : null,
             ['url' => route('cek-status', ['nim' => $l->nim]), 'label' => 'Status ijazah', 'ikon' => 'cari', 'aktif' => request()->routeIs('cek-status')],
             $l->tahap === $T::Diterima && $l->tandaTerima ? ['url' => route('lulusan.tanda-terima'), 'label' => 'Tanda terima (PDF)', 'ikon' => 'terima', 'baru' => true] : null,
+            $l->tahap === $T::SiapDiambil ? ['url' => route('lulusan.isi-tanda-terima'), 'label' => 'Isi tanda terima', 'ikon' => 'terima', 'aktif' => request()->routeIs('lulusan.isi-tanda-terima'), 'tanda' => 'Isi'] : null,
             $terkirim ? ['url' => $ke('riwayat'), 'label' => 'Riwayat proses', 'ikon' => 'riwayat', 'bagian' => 'riwayat'] : null,
         ]),
         'Alumni' => array_filter([
