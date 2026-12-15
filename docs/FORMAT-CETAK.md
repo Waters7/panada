@@ -4,7 +4,7 @@ Dasar: format ijazah yang sudah dipakai Poltekkes Kemenkes Manado (Publisher, Ok
 
 ## 1. Ijazah — A4 lanskap (297 × 210 mm)
 
-Blanko sudah pracetak (krem #FAF0E6, logo Kemenkes Poltekkes 72×15 mm di atas tengah, nama perguruan tinggi, logogram invisible ink 92×100 mm, hologram 35 mm kiri bawah, bingkai 10 mm). Aplikasi **hanya mencetak isian**, tinta hitam. Mode draft (layar/PDF draft): kertas putih tanpa bingkai, logo + isian + watermark.
+Blanko sudah pracetak (krem #FAF0E6, logo Kemenkes Poltekkes 72×15 mm di atas tengah, nama perguruan tinggi, logogram invisible ink 92×100 mm, hologram 35 mm kiri bawah, bingkai 10 mm). Aplikasi **hanya mencetak isian dan garis kotak pas foto**, tinta hitam. Mode draft (layar/PDF draft): kertas putih tanpa bingkai, logo + isian + watermark.
 
 Semua baris isi rata tengah pada **sumbu x = 169 mm** (blanko punya hiasan di sisi kiri). `y` = garis dasar (baseline) baris.
 

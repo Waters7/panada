@@ -2,7 +2,7 @@
 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
     <div>
         <h1 class="h2">Cetak ijazah</h1>
-        <p class="text-body mt-1 max-w-[820px]">Semua lulusan yang verifikasinya sudah disetujui jurusan. PDF berukuran A4 lanskap (297 × 210 mm) dan hanya berisi isian ijazah, untuk dicetak di atas blanko. Di jendela cetak pilih kertas <b>A4</b>, skala <b>100%</b> (ukuran sebenarnya).</p>
+        <p class="text-body mt-1 max-w-[820px]">Semua lulusan yang verifikasinya sudah disetujui jurusan. PDF berukuran A4 lanskap (297 × 210 mm) dan hanya berisi isian ijazah dan garis pas foto 3 × 4, untuk dicetak di atas blanko. Di jendela cetak pilih kertas <b>A4</b>, skala <b>100%</b> (ukuran sebenarnya).</p>
         <p class="mt-2"><a href="{{ route('admin.cetak.uji') }}" target="_blank" class="btn-outline btn-sm">Halaman uji posisi (kertas biasa)</a></p>
     </div>
 

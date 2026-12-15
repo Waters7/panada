@@ -10,7 +10,7 @@ use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 
 /**
- * PDF cetak ijazah di atas blanko (A4 lanskap). Mode blanko: HANYA isian, tinta hitam;
+ * PDF cetak ijazah di atas blanko (A4 lanskap). Mode blanko: HANYA isian dan garis kotak pas foto, tinta hitam;
  * posisi mm dari TataLetakIjazah + offset X/Y & skala profil printer (docs/FORMAT-CETAK.md).
  */
 class IjazahPdf
@@ -100,10 +100,14 @@ class IjazahPdf
             for ($y = 10; $y <= 200; $y += 10) {
                 $html .= sprintf('<div style="position:absolute;left:0;top:%.2fmm;width:297mm;height:0.15mm;background:#bbb;overflow:hidden"></div>', $y * $sk + $dy);
             }
-            $f = TataLetakIjazah::FOTO;
-            $html .= sprintf('<div style="position:absolute;left:%.2fmm;top:%.2fmm;width:%.2fmm;height:%.2fmm;border:0.25mm solid #000"></div>',
-                $f['x1'] * $sk + $dx, $f['y1'] * $sk + $dy, 30 * $sk, 40 * $sk);
         }
+
+        // Garis kotak pas foto 30 × 40 mm, tebal 0,25 mm, garis tepat di tengah batas kotak (docs/FORMAT-CETAK.md).
+        $f = TataLetakIjazah::FOTO;
+        $garis = 0.25;
+        $html .= sprintf('<div style="position:absolute;left:%.3fmm;top:%.3fmm;width:%.3fmm;height:%.3fmm;border:%.2fmm solid #000"></div>',
+            $f['x1'] * $sk + $dx - $garis / 2, $f['y1'] * $sk + $dy - $garis / 2,
+            ($f['x2'] - $f['x1']) * $sk - $garis, ($f['y2'] - $f['y1']) * $sk - $garis, $garis);
 
         foreach ($unsur as $u) {
             $pt = $u['pt'] * $sk;
