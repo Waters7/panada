@@ -61,11 +61,11 @@
                     </div>
                 </fieldset>
                 <fieldset>
-                    <legend class="lbl">Nomor naskah per organisasi profesi</legend>
-                    <p class="text-[13px] text-muted mb-2">Satu nomor untuk setiap organisasi profesi. Boleh dikosongkan.</p>
+                    <legend class="lbl">Nomor surat sumpah profesi per agama</legend>
+                    <p class="text-[13px] text-muted mb-2">Satu nomor untuk setiap agama, apa pun prodinya. Cukup ketik nomor suratnya; saat disimpan menjadi PP.07.02/F.XXX/nomor/tahun. Boleh dikosongkan.</p>
                     <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                        @foreach ($organisasi as $o)
-                            <div wire:key="no{{ $o->id }}"><label for="no{{ $o->id }}" class="text-[13px] font-semibold">{{ $o->singkatan }}</label><input id="no{{ $o->id }}" wire:model="form.nomor_naskah.{{ $o->singkatan }}" class="field min-h-[44px]" placeholder="mis. PP.07.02/F.XXX/…/2026"></div>
+                        @foreach (array_keys(\App\Services\SumpahNaskahPdf::IKRAR) as $ag)
+                            <div wire:key="no{{ $ag }}"><label for="no{{ $ag }}" class="text-[13px] font-semibold">{{ $ag }}</label><input id="no{{ $ag }}" wire:model="form.nomor_naskah.{{ $ag }}" class="field min-h-[44px]" placeholder="mis. 3752"></div>
                         @endforeach
                     </div>
                 </fieldset>

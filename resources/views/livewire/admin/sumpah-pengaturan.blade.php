@@ -29,12 +29,13 @@
                     <input id="pTgl" type="date" wire:model="tanggalSumpah" class="field">
                     <p class="text-[13px] text-muted mt-1">Kosongkan bila sama dengan tanggal yudisium ({{ \App\Support\Tanggal::indo($gelombang?->tanggal_lulus) }}).</p>
                     @error('tanggalSumpah') <p class="err mt-1">{{ $message }}</p> @enderror</div>
-                <fieldset><legend class="lbl">Nomor naskah per organisasi profesi (boleh kosong)</legend>
+                <fieldset><legend class="lbl">Nomor surat sumpah profesi per agama (boleh kosong)</legend>
                     <div class="grid sm:grid-cols-2 gap-2">
                         @foreach ($nomor as $s => $v)
-                            <div wire:key="n{{ $s }}"><label for="n{{ $s }}" class="text-[13px] font-semibold">{{ $s }}</label><input id="n{{ $s }}" wire:model="nomor.{{ $s }}" class="field min-h-[44px]" placeholder="mis. PP.07.02/F.XXX/…/2026"></div>
+                            <div wire:key="n{{ $s }}"><label for="n{{ $s }}" class="text-[13px] font-semibold">{{ $s }} ({{ \App\Services\SumpahNaskahPdf::IKRAR[$s][0] }})</label><input id="n{{ $s }}" wire:model="nomor.{{ $s }}" class="field min-h-[44px]" placeholder="mis. 3752"></div>
                         @endforeach
-                    </div></fieldset>
+                    </div>
+                    <p class="text-[13px] text-muted mt-1">Cukup ketik nomor suratnya; saat disimpan menjadi PP.07.02/F.XXX/nomor/tahun. Satu nomor untuk semua lulusan seagama pada gelombang ini, apa pun prodinya. Protestan memakai nomor Kristen.</p></fieldset>
             </section>
         </div>
 

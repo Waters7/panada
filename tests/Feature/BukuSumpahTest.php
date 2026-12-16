@@ -177,14 +177,14 @@ it('mencetak naskah sumpah/janji resmi per peserta dengan tanda tangan saksi', f
         ->set("wakilOp.{$op->id}", 'Wakil Fiktif PPNI')->set("ttdOp.{$op->id}", $ttd)->call('simpanOp', $op->id)->assertHasNoErrors()
         ->set('form.pejabat', 'Direktur')->set('form.tahun_lulus', 2026)->set('form.waktu', '2026-12-07T09:00')
         ->set('form.rohaniawan.Islam', 'Rohaniwan Fiktif')->set('form.rohaniawan.Kristen', 'Pdt. Fiktif')->set('form.rohaniawan.Katolik', 'Pastor Fiktif')
-        ->set('form.nomor_naskah.PPNI', 'PP.07.02/UJI/2026')
+        ->set('form.nomor_naskah.Kristen', 'PP.07.02/UJI/2026')
         ->call('simpan')->assertHasNoErrors();
 
     expect($op->fresh())->wakil_nama->toBe('Wakil Fiktif PPNI')->ttd_path->not->toBeNull();
     Storage::disk('local')->assertExists($op->fresh()->ttd_path);
 
     $a = SumpahAcara::first();
-    expect($a->nomor_naskah)->toBe(['PPNI' => 'PP.07.02/UJI/2026']);
+    expect($a->nomor_naskah)->toBe(['Kristen' => 'PP.07.02/UJI/2026']);
     $siap = $a->peserta()->with('lulusan.prodi')->get()->filter(fn ($p) => SumpahNaskahPdf::kendala($p, $a) === null);
     expect($siap)->not->toBeEmpty();
 
@@ -226,12 +226,14 @@ it('mengatur format sumprof lalu mencetak naskah per gelombang dari menu alumni'
         ->set('ttdDirektur', UploadedFile::fake()->image('dir.png', 400, 200))
         ->set('ttdRohaniwan.Islam', UploadedFile::fake()->image('r.png', 300, 150))
         ->set("wakilOp.{$op->id}", 'Wakil Fiktif')
-        ->set('gelombangId', $g->id)->set('tanggalSumpah', '2026-12-08')->set('nomor.PPNI', 'NO/UJI/2026')
+        ->set('gelombangId', $g->id)->set('tanggalSumpah', '2026-12-08')->set('nomor.Kristen', '3752')->set('nomor.Islam', 'NO/LAIN/2026')
         ->call('simpan')->assertHasNoErrors();
 
     expect(Pengaturan::ambil('sumprof_rohaniwan_Islam'))->toBe('Rohaniwan Fiktif Islam');
     Storage::disk('local')->assertExists(Pengaturan::ambil('sumprof_ttd_direktur'));
-    expect($g->fresh())->tanggal_sumpah->format('Y-m-d')->toBe('2026-12-08')->nomor_sumpah->toBe(['PPNI' => 'NO/UJI/2026']);
+    expect($g->fresh())->tanggal_sumpah->format('Y-m-d')->toBe('2026-12-08')->nomor_sumpah->toBe(['Islam' => 'NO/LAIN/2026', 'Kristen' => 'PP.07.02/F.XXX/3752/2026']);
+    $k = SumpahNaskahPdf::konteksGelombang($g->fresh());
+    expect(SumpahNaskahPdf::nomor($k, 'Protestan'))->toBe('PP.07.02/F.XXX/3752/2026')->and(SumpahNaskahPdf::nomor($k, 'Hindu'))->toBe('');
     expect($op->fresh()->wakil_nama)->toBe('Wakil Fiktif');
 
     Livewire::actingAs($akademik)->test(SumpahAlumni::class)

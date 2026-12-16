@@ -55,7 +55,7 @@ class Sumpah extends KomponenPetugas
             'tahun_lulus' => (int) (GelombangYudisium::max(DB::raw('YEAR(tanggal_lulus)')) ?: now()->year),
             'prodi_ids' => Prodi::where('wajib_sumpah', true)->orWhereNotNull('organisasi_profesi_id')->pluck('id')->map(fn ($i) => (string) $i)->all(),
             'rohaniawan' => array_fill_keys(SumpahService::AGAMA, ''),
-            'nomor_naskah' => OrganisasiProfesi::pluck('singkatan')->mapWithKeys(fn ($s) => [$s => ''])->all(),
+            'nomor_naskah' => array_fill_keys(array_keys(SumpahNaskahPdf::IKRAR), ''),
         ];
     }
 
@@ -67,7 +67,7 @@ class Sumpah extends KomponenPetugas
             'nama' => $a->nama, 'waktu' => $a->waktu->format('Y-m-d\TH:i'), 'tempat' => $a->tempat, 'pejabat' => $a->pejabat,
             'tahun_lulus' => $a->tahun_lulus, 'prodi_ids' => array_map('strval', $a->prodi_ids ?? []),
             'rohaniawan' => array_merge(array_fill_keys(SumpahService::AGAMA, ''), $a->rohaniawan ?? []),
-            'nomor_naskah' => array_merge(OrganisasiProfesi::pluck('singkatan')->mapWithKeys(fn ($s) => [$s => ''])->all(), $a->nomor_naskah ?? []),
+            'nomor_naskah' => array_merge(array_fill_keys(array_keys(SumpahNaskahPdf::IKRAR), ''), $a->nomor_naskah ?? []),
         ];
     }
 
@@ -100,7 +100,7 @@ class Sumpah extends KomponenPetugas
             'nama' => $d['nama'], 'waktu' => $d['waktu'], 'tempat' => $d['tempat'], 'pejabat' => $d['pejabat'],
             'tahun_lulus' => $d['tahun_lulus'], 'prodi_ids' => array_map('intval', $d['prodi_ids']),
             'rohaniawan' => array_filter($d['rohaniawan'] ?? []),
-            'nomor_naskah' => array_filter($d['nomor_naskah'] ?? []),
+            'nomor_naskah' => SumpahNaskahPdf::susunNomor($d['nomor_naskah'] ?? [], (int) substr($d['waktu'], 0, 4)),
         ]);
         $ttd = $a->rohaniawan_ttd ?? [];
         foreach ($this->ttdRohaniawan as $agama => $berkas) {

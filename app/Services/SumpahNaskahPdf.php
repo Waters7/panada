@@ -69,7 +69,7 @@ class SumpahNaskahPdf
             'ttd_direktur' => $p['sumprof_ttd_direktur'] ?? null, 'pejabat' => null, 'judul' => 'Naskah Sumpah/Janji Profesi'];
     }
 
-    /** Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor per OP dari gelombang. */
+    /** Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor surat per agama dari gelombang. */
     public static function konteksGelombang(GelombangYudisium $g): array
     {
         return ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
@@ -84,6 +84,25 @@ class SumpahNaskahPdf
         return ['tanggal' => $a->waktu, 'nomor' => $a->nomor_naskah ?? [], 'pejabat' => $a->pejabat, 'judul' => "Naskah Sumpah/Janji Profesi - {$a->nama}",
             'rohaniwan' => array_merge($k['rohaniwan'], array_filter($a->rohaniawan ?? [])),
             'ttd_rohaniwan' => array_merge($k['ttd_rohaniwan'], array_filter($a->rohaniawan_ttd ?? []))] + $k;
+    }
+
+    /** Nomor surat sumpah/janji profesi: satu nomor per agama (bukan per organisasi profesi), '' bila belum diisi. */
+    public static function nomor(array $k, ?string $agama): string
+    {
+        return trim((string) ($k['nomor'][self::agama($agama)] ?? ''));
+    }
+
+    /**
+     * Isian nomor per agama → nomor lengkap PP.07.02/F.XXX/{no surat}/{tahun surat}.
+     * Petugas cukup mengetik nomor suratnya (mis. 3752); isian yang sudah lengkap dibiarkan.
+     *
+     * @param  array<string, ?string>  $isian
+     * @return array<string, string>
+     */
+    public static function susunNomor(array $isian, int $tahun): array
+    {
+        return collect($isian)->only(array_keys(self::IKRAR))->map(fn ($n) => trim((string) $n))->filter(fn ($n) => $n !== '')
+            ->map(fn ($n) => ctype_digit($n) ? "PP.07.02/F.XXX/{$n}/{$tahun}" : $n)->all();
     }
 
     /** Alasan lulusan belum bisa dicetak, atau null bila siap. */
@@ -201,7 +220,7 @@ class SumpahNaskahPdf
         // Judul & nomor
         $this->baris($m, 'NASKAH '.strtoupper($jenis), 0, 775, 612, 14, true);
         $this->baris($m, $e($l->prodi->sumpah_judul ?: strtoupper($l->prodi->sumpah_profesi)), 0, 756, 612, 14, true);
-        $nomor = trim((string) ($k['nomor'][$op->singkatan] ?? ''));
+        $nomor = self::nomor($k, $agama);
         $this->baris($m, 'Nomor:'.($nomor !== '' ? ' '.$e($nomor) : ''), 0, 738, 612, 10.3);
 
         // Isi (menyusut otomatis bila nama profesi/OP panjang, agar tidak menabrak blok tanda tangan)

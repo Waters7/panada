@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
 
-/** Sumpah Profesi → Pengaturan format: isian naskah sumprof (rohaniwan, saksi OP, tanda tangan direktur, tanggal & nomor per gelombang). */
+/** Sumpah Profesi → Pengaturan format: isian naskah sumprof (rohaniwan, saksi OP, tanda tangan direktur, tanggal & nomor surat per agama tiap gelombang). */
 #[Layout('layouts::panada', ['petugas' => true])]
 #[Title('Format Sumprof')]
 class SumpahPengaturan extends KomponenPetugas
@@ -57,8 +57,8 @@ class SumpahPengaturan extends KomponenPetugas
     {
         $g = $this->gelombangId ? GelombangYudisium::find($this->gelombangId) : null;
         $this->tanggalSumpah = $g?->tanggal_sumpah?->format('Y-m-d');
-        $this->nomor = OrganisasiProfesi::orderBy('singkatan')->pluck('singkatan')
-            ->mapWithKeys(fn ($s) => [$s => (string) ($g?->nomor_sumpah[$s] ?? '')])->all();
+        $this->nomor = collect(array_keys(SumpahNaskahPdf::IKRAR))
+            ->mapWithKeys(fn ($ag) => [$ag => (string) ($g?->nomor_sumpah[$ag] ?? '')])->all();
     }
 
     public function simpan(): void
@@ -91,7 +91,9 @@ class SumpahPengaturan extends KomponenPetugas
             $op->update($data);
         }
         if ($g = $this->gelombangId ? GelombangYudisium::find($this->gelombangId) : null) {
-            $g->update(['tanggal_sumpah' => $this->tanggalSumpah ?: null, 'nomor_sumpah' => array_filter(array_map('trim', $this->nomor)) ?: null]);
+            $tahun = (int) ($this->tanggalSumpah ? substr($this->tanggalSumpah, 0, 4) : $g->tanggal_lulus->format('Y'));
+            $g->update(['tanggal_sumpah' => $this->tanggalSumpah ?: null, 'nomor_sumpah' => SumpahNaskahPdf::susunNomor($this->nomor, $tahun) ?: null]);
+            $this->muatGelombang();
         }
         activity()->causedBy($this->petugas())->log('Pengaturan format sumpah profesi diubah');
         $this->reset('ttdRohaniwan', 'ttdDirektur', 'ttdOp');
