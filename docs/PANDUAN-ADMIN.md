@@ -26,7 +26,9 @@ Akun petugas asli dibuat dengan seeder (lihat §6): `php artisan db:seed --class
 | Status ijazah | ✔ | ✔ | lihat, jurusannya | – | lihat |
 | Data master | kelola | kelola | lihat | – | lihat |
 | Verifikasi draft | ✔ | ✔ | ✔ jurusannya | – | – |
-| Impor data | ✔ | ✔ | ✔ | – | – |
+| Calon wisudawan: input & ajukan | ✔ | ✔ | jurusannya | – | – |
+| Calon wisudawan: validasi | ✔ | ✔ | – | – | – |
+| Impor data (langsung ke lulusan) | ✔ | ✔ | – | – | – |
 | Cetak ijazah, ubah tahap setelah Tercetak | ✔ | ✔ | – | – | – |
 | Tanda terima | ✔ | ✔ | – | – | – |
 | Perbaikan ijazah | ✔ | ✔ | – | – | – |
@@ -48,14 +50,14 @@ Pemetaan bawaan diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga g
 
 ## 3. Alur kerja harian
 
-1. **Impor** Excel ijazah dari jurusan (menu Impor). Baca laporan impor: baris ditolak/ditandai harus diperbaiki di Excel lalu diimpor ulang.
+1. **Calon wisudawan**: admin jurusan mengisi satu per satu atau mengunggah template Excel di menu *Calon Wisudawan*, lalu memilih dan menekan *Ajukan*. Admin direktorat menyetujui ke gelombang tujuan (data menjadi lulusan) atau mengembalikan dengan catatan. **Impor** Excel langsung ke data lulusan (menu Impor Yudisium) hanya untuk direktorat. Baca laporan impor: baris ditolak/ditandai harus diperbaiki di Excel lalu diimpor ulang.
 2. **Lulusan** membuka draft (kuota 2 kali), memeriksa, lalu mengirim. Notifikasi tidak dikirim untuk ini.
 3. **Admin jurusan** memverifikasi: setujui atau kembalikan dengan catatan. Saat dikembalikan, lulusan menerima notifikasi email/WA.
 4. **Direktorat** mencetak (hanya yang lolos syarat *Siap cetak*), lalu memajukan tahap: Tercetak → TTD Kajur → TTD Direktur → **Siap diambil**. Pada *Siap diambil*, lulusan otomatis menerima email/WA.
 5. **Penyerahan** lewat menu Tanda Terima, oleh lulusan + TTD petugas, atau massal saat wisuda (wajib unggah daftar terima).
 6. **Perbaikan ijazah**: cari NIM, isi PIN baru dan baris Tertulis/Seharusnya, unduh lembar (PDF/DOCX), majukan tahapnya.
 7. **Tracer**: impor ekspor kuesioner Kemenkes, cek tab *Perlu konfirmasi*, kirim pengingat ke yang belum mengisi, unduh rekap .xlsx.
-8. **Sumpah profesi**: buat acara, pilih prodi/tahun lulus, unduh naskah per agama, berita acara, sertifikat, daftar hadir, kartu QR.
+8. **Sumpah profesi**: *Cetak draf* di menu Sumpah Profesi tersedia untuk setiap yudisium (nomor surat dikosongkan `PP.07.02/F.XXX/ … /tahun`, bertanda DRAF, tanpa gambar tanda tangan). Untuk acara: buat acara, pilih prodi/tahun lulus, unduh naskah per agama, berita acara, sertifikat, daftar hadir, kartu QR.
 9. **Buku alumni**: atur sambutan, terbitkan per tahun, unduh PDF cetak.
 
 ## 4. Notifikasi (email & WA)

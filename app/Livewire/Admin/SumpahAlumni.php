@@ -55,6 +55,7 @@ class SumpahAlumni extends KomponenPetugas
         $gelombang = GelombangYudisium::whereYear('tanggal_lulus', $this->tahun)->orderBy('tanggal_lulus')->get();
         $g = $gelombang->firstWhere('id', $this->gelombangId);
         $k = $g ? SumpahNaskahPdf::konteksGelombang($g) : null;
+        $kd = $g ? SumpahNaskahPdf::konteksGelombang($g, true) : null;
         $semua = $g ? $naskah->lulusanGelombang($g) : collect();
         $daftar = $semua
             ->when($this->prodi, fn ($c) => $c->where('prodi_id', $this->prodi))
@@ -69,6 +70,7 @@ class SumpahAlumni extends KomponenPetugas
             'konteks' => $k,
             'daftar' => $daftar,
             'kendala' => $k ? $daftar->mapWithKeys(fn ($l) => [$l->id => SumpahNaskahPdf::kendalaLulusan($l, $k)]) : collect(),
+            'bisaDraf' => $kd ? $semua->filter(fn ($l) => SumpahNaskahPdf::kendalaLulusan($l, $kd) === null)->pluck('id')->flip() : collect(),
             'jumlahSiap' => $k ? $semua->filter(fn ($l) => SumpahNaskahPdf::kendalaLulusan($l, $k) === null)->count() : 0,
             'jumlahSemua' => $semua->count(),
             'semuaProdi' => Prodi::whereIn('id', $semua->pluck('prodi_id')->unique())->orderBy('urutan')->get(),

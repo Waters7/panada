@@ -70,10 +70,12 @@ class SumpahNaskahPdf
     }
 
     /** Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor surat per agama dari gelombang. */
-    public static function konteksGelombang(GelombangYudisium $g): array
+    public static function konteksGelombang(GelombangYudisium $g, bool $draf = false): array
     {
-        return ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
-            'judul' => "Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::pengaturan();
+        $k = ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
+            'judul' => ($draf ? 'DRAF ' : '')."Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::pengaturan();
+
+        return $draf ? ['nomor' => [], 'ttd_rohaniwan' => [], 'ttd_direktur' => null, 'draf' => true] + $k : $k;
     }
 
     /** Acara lama: rohaniwan acara (bila diisi) menimpa pengaturan. */
@@ -114,7 +116,7 @@ class SumpahNaskahPdf
             ! $agama => 'agama belum diisi',
             ! isset(self::IKRAR[$agama]) => "naskah agama {$agama} belum tersedia",
             ! $l->prodi->organisasi_profesi_id || ! $l->prodi->sumpah_profesi => 'profesi/organisasi profesi prodi belum diatur di Data Master',
-            ! ($k['rohaniwan'][$agama] ?? null) => "rohaniwan {$agama} belum diisi di Pengaturan format",
+            ! ($k['rohaniwan'][$agama] ?? null) && ! ($k['draf'] ?? false) => "rohaniwan {$agama} belum diisi di Pengaturan format",
             default => null,
         };
     }
@@ -140,9 +142,10 @@ class SumpahNaskahPdf
             ])->values();
     }
 
-    public function buatGelombang(GelombangYudisium $g, ?int $prodiId = null, ?string $agama = null, ?int $lulusanId = null): string
+    /** $draf: nomor surat dikosongkan sesuai format, bertanda DRAF, tanpa gambar tanda tangan. */
+    public function buatGelombang(GelombangYudisium $g, ?int $prodiId = null, ?string $agama = null, ?int $lulusanId = null, bool $draf = false): string
     {
-        return $this->cetak($this->lulusanGelombang($g, $prodiId, $agama, $lulusanId), self::konteksGelombang($g));
+        return $this->cetak($this->lulusanGelombang($g, $prodiId, $agama, $lulusanId), self::konteksGelombang($g, $draf));
     }
 
     /** @return Collection<int, SumpahPeserta> peserta urut prodi, agama, nama */
@@ -172,6 +175,10 @@ class SumpahNaskahPdf
 
         $m = $this->mpdf();
         $m->SetTitle($k['judul']);
+        if ($k['draf'] ?? false) {
+            $m->SetWatermarkText('DRAF', 0.08);
+            $m->showWatermarkText = true;
+        }
         $direktur = Penandatangan::aktif('direktur', null, $k['tanggal']);
         foreach ($siap as $l) {
             $this->halaman($m, $k, $l, $direktur);
@@ -220,8 +227,9 @@ class SumpahNaskahPdf
         // Judul & nomor
         $this->baris($m, 'NASKAH '.strtoupper($jenis), 0, 775, 612, 14, true);
         $this->baris($m, $e($l->prodi->sumpah_judul ?: strtoupper($l->prodi->sumpah_profesi)), 0, 756, 612, 14, true);
+        // Nomor belum ada: format tetap tercetak dengan tempat kosong untuk nomor surat.
         $nomor = self::nomor($k, $agama);
-        $this->baris($m, 'Nomor:'.($nomor !== '' ? ' '.$e($nomor) : ''), 0, 738, 612, 10.3);
+        $this->baris($m, 'Nomor: '.($nomor !== '' ? $e($nomor) : 'PP.07.02/F.XXX/'.str_repeat('&nbsp;', 14).'/'.$k['tanggal']->format('Y')), 0, 738, 612, 10.3);
 
         // Isi (menyusut otomatis bila nama profesi/OP panjang, agar tidak menabrak blok tanda tangan)
         $poin = collect(self::POIN)->map(fn ($t, $i) => '<tr><td style="width: 17pt; vertical-align: top; padding: 0 0 2pt 0;">'.($i + 1).'.</td>'
@@ -258,13 +266,13 @@ class SumpahNaskahPdf
         $this->baris($m, "Rohaniwan {$agama}", 338, 150, 194, 10.1);
         $this->garis($m, 86, 268, 104);
         $this->garis($m, 344, 526, 104);
-        $this->ttd($m, $op->ttd_path, 177);
+        $this->ttd($m, ($k['draf'] ?? false) ? null : $op->ttd_path, 177);
         $this->ttd($m, $k['ttd_rohaniwan'][$agama] ?? null, 435);
         $this->ttd($m, $k['ttd_direktur'], 177, 232);   // tanda tangan direktur di atas garis namanya (khusus naskah sumprof)
         if ($op->wakil_nama) {
             $this->baris($m, $e($op->wakil_nama), 80, 89, 194, 10.1, true);
         }
-        $this->baris($m, $e($k['rohaniwan'][$agama]), 338, 89, 194, 10.1, true);
+        $this->baris($m, $e($k['rohaniwan'][$agama] ?? ''), 338, 89, 194, 10.1, true);
     }
 
     /** Satu baris teks rata tengah pada kotak [x, x+w], garis dasar di $dasar (pt dari bawah); menyusut bila terlalu panjang. */

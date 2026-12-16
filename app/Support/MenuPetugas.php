@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\TahapIjazah;
+use App\Models\CalonWisudawan;
 use App\Models\Lulusan;
 use App\Models\PerbaikanIjazah;
 use App\Models\PermintaanBantuan;
@@ -44,7 +45,7 @@ class MenuPetugas
         if (! $u) {
             return [];
         }
-        $boleh = fn (string $hak) => $u->can($hak);
+        $boleh = fn (string $hak) => $u->canAny(explode('|', $hak));   // "a|b" = salah satu
         $lencana = self::lencana($u);
 
         $grup = [
@@ -70,6 +71,7 @@ class MenuPetugas
                 [null, 'buku.rak', 'Buku Alumni', 'buku', 'wisuda angkatan foto'],
             ],
             'Data' => [
+                ['calon.input|calon.validasi', 'admin.calon', 'Calon Wisudawan', 'pengguna', 'input tambah calon yudisium wisuda validasi ajukan jurusan'],
                 ['impor.yudisium', 'admin.impor', 'Impor Yudisium', 'impor', 'excel unggah sk'],
                 ['master.lihat', 'admin.master', 'Data Master', 'master', 'prodi jurusan penandatangan gelombang'],
             ],
@@ -111,6 +113,11 @@ class MenuPetugas
             }
             if ($u->can('verifikasi.kelola')) {
                 $n['admin.verifikasi'] = $u->batasiLulusan(Lulusan::query())->where('tahap', TahapIjazah::DikirimLulusan->value)->count();
+            }
+            if ($u->can('calon.validasi')) {
+                $n['admin.calon'] = CalonWisudawan::untuk($u)->where('status', 'diajukan')->count();
+            } elseif ($u->can('calon.input')) {
+                $n['admin.calon'] = CalonWisudawan::untuk($u)->where('status', 'dikembalikan')->count();
             }
             if ($u->can('tanda_terima.kelola')) {
                 $n['admin.tanda-terima'] = Lulusan::where('tahap', TahapIjazah::SiapDiambil->value)->count();

@@ -27,7 +27,9 @@ class HakAkses
             'pin.isi' => ['Isi PIN ijazah', 'Mengisi PIN satuan maupun massal sebelum ijazah tercetak.'],
             'alumni.data' => ['Data alumni', 'Tabel data alumni per prodi.'],
             'alumni.nik' => ['Lihat NIK lengkap', 'NIK utuh di Data Alumni (untuk diisikan ke portal tracer SATUSEHAT). Tanpa ini NIK tersamar.'],
-            'impor.yudisium' => ['Impor yudisium', 'Mengunggah Excel SK yudisium / calon lulusan.'],
+            'calon.input' => ['Input calon wisudawan', 'Mengisi dan mengajukan calon wisudawan (dibatasi jurusan akun).'],
+            'calon.validasi' => ['Validasi calon wisudawan', 'Menyetujui calon menjadi lulusan atau mengembalikannya ke jurusan.'],
+            'impor.yudisium' => ['Impor yudisium', 'Mengunggah Excel SK yudisium langsung ke data lulusan (tanpa validasi calon).'],
         ],
         'Ijazah (akademik)' => [
             'status.lihat' => ['Status ijazah', 'Melihat status cetak dan tahap ijazah.'],
@@ -54,12 +56,12 @@ class HakAkses
     public const BAWAAN = [
         'admin_direktorat' => [
             'dasbor.lihat', 'jurusan.semua', 'verifikasi.kelola', 'bantuan.kelola', 'kuota.tambah', 'pin.isi', 'alumni.data',
-            'impor.yudisium', 'status.lihat', 'tahap.ubah', 'ijazah.cetak', 'tanda_terima.kelola', 'perbaikan.kelola',
+            'calon.input', 'calon.validasi', 'impor.yudisium', 'status.lihat', 'tahap.ubah', 'ijazah.cetak', 'tanda_terima.kelola', 'perbaikan.kelola',
             'tracer.kelola', 'sumpah.kelola', 'buku.kelola', 'master.lihat', 'master.ubah',
         ],
         'admin_jurusan' => [
             'dasbor.lihat', 'verifikasi.kelola', 'bantuan.kelola', 'kuota.tambah', 'pin.isi', 'alumni.data',
-            'impor.yudisium', 'status.lihat', 'master.lihat',
+            'calon.input', 'status.lihat', 'master.lihat',
         ],
         'admin_tracer' => ['tracer.kelola', 'alumni.data', 'alumni.nik'],   // modul tracer tidak dibatasi jurusan; tanpa "Semua jurusan" agar tracer + admin jurusan tetap terbatas
         'pimpinan' => ['dasbor.lihat', 'jurusan.semua', 'status.lihat', 'master.lihat'],

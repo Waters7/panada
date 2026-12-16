@@ -124,6 +124,40 @@ class YudisiumImporter
         return $laporan;
     }
 
+    /**
+     * Membaca Excel template calon wisudawan TANPA menyimpan ke data lulusan; aturan pemeriksaan baris sama dengan impor.
+     *
+     * @return array{galat: ?string, baris: array<int, array<string, mixed>>} nomor baris Excel => hasil olahBaris
+     */
+    public function bacaCalon(string $path, User $user): array
+    {
+        $this->jurusanId = $user->terbatasJurusan() ? (int) $user->jurusan_id : null;
+        $this->prodi = Prodi::all();
+        $sel = IOFactory::load($path)->getActiveSheet()->toArray(null, true, false, false);
+        [$format, $barisHeader, $peta] = $this->kenaliFormat($sel);
+        if ($format !== 'template') {
+            return ['galat' => 'Format berkas tidak dikenali. Pakai template calon dari PANADA dan jangan ubah baris judul kolom.', 'baris' => []];
+        }
+
+        $gel = new GelombangYudisium(['tanggal_lulus' => today()]);
+        $hasil = $terlihat = [];
+        foreach (array_slice($sel, $barisHeader + 1, null, true) as $i => $isi) {
+            $r = [];
+            foreach ($peta as $idx => $kunci) {
+                $r[$kunci] = $isi[$idx] ?? null;
+            }
+            if (blank($r['nim'] ?? null) && blank($r['nama'] ?? null)) {
+                continue;
+            }
+            unset($r['pin']);   // PIN tidak diisi pada tahap calon
+            $b = $this->olahBaris($r, $format, $gel, $terlihat);
+            $terlihat[$b['nim']] = true;
+            $hasil[$i + 1] = $b;
+        }
+
+        return ['galat' => $hasil ? null : 'Tidak ada data di sheet pertama. Isi sheet Data mulai baris 2.', 'baris' => $hasil];
+    }
+
     /** @return array{0: ?string, 1: int, 2: array<int, string>} */
     private function kenaliFormat(array $baris): array
     {

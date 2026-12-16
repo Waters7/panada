@@ -43,8 +43,9 @@ class SumpahController extends Controller
     public function naskahGelombang(Request $request, GelombangYudisium $gelombang, SumpahNaskahPdf $pdf): Response
     {
         $agama = $request->query('agama') ? SumpahNaskahPdf::agama($request->query('agama')) : null;
-        $isi = $pdf->buatGelombang($gelombang, $request->integer('prodi') ?: null, $agama, $request->integer('lulusan') ?: null);
-        $nama = 'naskah-sumpah-'.str($gelombang->nama)->slug().($agama ? '-'.str($agama)->slug() : '');
+        $draf = $request->boolean('draf');
+        $isi = $pdf->buatGelombang($gelombang, $request->integer('prodi') ?: null, $agama, $request->integer('lulusan') ?: null, $draf);
+        $nama = ($draf ? 'draf-' : '').'naskah-sumpah-'.str($gelombang->nama)->slug().($agama ? '-'.str($agama)->slug() : '');
 
         return response($isi, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => "inline; filename=\"{$nama}.pdf\""]);
     }

@@ -9,7 +9,7 @@
         <h2 class="font-head font-extrabold text-[18px]">Input calon yudisium / wisuda</h2>
         <ol class="list-decimal pl-5 text-[15px] text-body space-y-1">
             <li>Unduh template, isi sheet <b>Data</b> mulai baris 2 (kode prodi sudah sesuai jurusan Anda; petunjuk ada di sheet <b>Petunjuk</b>).</li>
-            <li>Pilih gelombang berlabel <b>calon (SK belum terbit)</b>, unggah berkas, lalu tekan Impor.</li>
+            <li>Admin jurusan mengunggah lewat menu <a href="{{ route('admin.calon') }}" class="underline font-semibold">Calon Wisudawan</a>, lalu divalidasi admin direktorat. Halaman ini langsung menyimpan ke data lulusan.</li>
             <li>Perbaiki baris yang ditolak/ditandai lalu unggah ulang. NIM yang sama diperbarui, tidak digandakan.</li>
             <li>Bagian akademik memeriksa, lalu mengisi nomor SK dan tanggal di Data Master. Draft ijazah dibuka setelah itu.</li>
         </ol>

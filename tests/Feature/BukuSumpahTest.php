@@ -243,6 +243,14 @@ it('mengatur format sumprof lalu mencetak naskah per gelombang dari menu alumni'
     $l = Lulusan::where('gelombang_id', $g->id)->whereHas('prodi', fn ($q) => $q->whereNotNull('organisasi_profesi_id'))->where('agama', 'Islam')->first();
     $this->get(route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id]))->assertOk();
     $this->get(route('admin.sumpah.pengaturan'))->assertOk()->assertSee('Pengaturan format sumprof');
+
+    // Draf: nomor dikosongkan walau gelombang sudah bernomor, tanpa gambar tanda tangan, dan tidak tertahan rohaniwan kosong.
+    $kd = SumpahNaskahPdf::konteksGelombang($g->fresh(), true);
+    expect(SumpahNaskahPdf::nomor($kd, 'Kristen'))->toBe('')->and($kd['ttd_direktur'])->toBeNull()->and($kd['ttd_rohaniwan'])->toBe([])
+        ->and(SumpahNaskahPdf::kendalaLulusan($l, ['rohaniwan' => []] + $kd))->toBeNull()
+        ->and(SumpahNaskahPdf::kendalaLulusan($l, ['rohaniwan' => []] + $k))->toContain('rohaniwan');
+    $this->get(route('admin.sumpah.naskah.gelombang', [$g, 'draf' => 1]))->assertOk()
+        ->assertHeader('content-disposition', 'inline; filename="draf-naskah-sumpah-'.str($g->nama)->slug().'.pdf"');
     $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.sumpah.naskah.gelombang', $g))->assertForbidden();
 });
 

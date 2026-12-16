@@ -25,9 +25,14 @@
                     <b>{{ $g->nama }}</b> · sumpah {{ \App\Support\Tanggal::indo($konteks['tanggal']) }} · {{ $jumlahSemua }} alumni, {{ $jumlahSiap }} siap cetak
                     @if ($g->tahap_sumprof)<span class="pill bg-teal-soft text-teal-ink">{{ $g->tahap_sumprof->label() }}</span>@endif
                 </p>
+                @if ($bisaDraf->isNotEmpty())
+                    <a href="{{ route('admin.sumpah.naskah.gelombang', array_filter([$g, 'prodi' => $prodi, 'agama' => $agama ?: null, 'draf' => 1])) }}" target="_blank" class="btn-outline btn-sm">
+                        Cetak draf {{ $prodi || $agama ? '(sesuai saringan)' : 'semua' }}</a>
+                @endif
                 <a href="{{ route('admin.sumpah.naskah.gelombang', array_filter([$g, 'prodi' => $prodi, 'agama' => $agama ?: null])) }}" target="_blank" class="btn-primary btn-sm">
                     Cetak naskah {{ $prodi || $agama ? '(sesuai saringan)' : 'semua' }}</a>
             </div>
+            <p class="text-[14px] text-muted">Draf: nomor surat dikosongkan (PP.07.02/F.XXX/ … /{{ $konteks['tanggal']->format('Y') }}), bertanda DRAF, tanpa gambar tanda tangan.</p>
             @if ($jumlahSiap < $jumlahSemua)
                 <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">{{ $jumlahSemua - $jumlahSiap }} alumni belum bisa dicetak; alasannya tertulis di kolom Status. Lengkapi di <a href="{{ route('admin.sumpah.pengaturan') }}" wire:navigate class="underline">Pengaturan format</a>.</p>
             @endif
@@ -46,7 +51,8 @@
                         <td>{{ $l->prodi->nama_singkat }}<br><span class="text-[13px] text-muted">{{ $l->prodi->organisasiProfesi?->singkatan }}</span></td>
                         <td>{{ $l->agama ?: '—' }}</td>
                         <td>@if ($kendala[$l->id] ?? null)<span class="text-warn-ink text-[14px]">{{ $kendala[$l->id] }}</span>@else<span class="pill bg-teal-soft text-teal-ink">Siap cetak</span>@endif</td>
-                        <td>@unless ($kendala[$l->id] ?? null)<a href="{{ route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id]) }}" target="_blank" class="btn-outline btn-sm">Cetak</a>@endunless</td>
+                        <td>@unless ($kendala[$l->id] ?? null)<a href="{{ route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id]) }}" target="_blank" class="btn-outline btn-sm">Cetak</a>@endunless
+                            @if ($bisaDraf->has($l->id))<a href="{{ route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id, 'draf' => 1]) }}" target="_blank" class="underline text-[14px] inline-flex items-center min-h-[44px] px-2">Draf</a>@endif</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="text-muted">Tidak ada alumni prodi bersumpah pada pilihan ini.</td></tr>

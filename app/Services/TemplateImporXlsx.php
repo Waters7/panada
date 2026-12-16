@@ -89,9 +89,9 @@ class TemplateImporXlsx
             '5. Kolom PIN dikosongkan; PIN diisi bagian akademik setelah terbit.',
             '6. Email dan nomor WhatsApp dipakai untuk pemberitahuan draft ijazah dan tracer study. Boleh kosong bila belum ada.',
             '',
-            'Mengunggah: PANADA → Impor Yudisium → pilih gelombang berlabel "calon (SK belum terbit)" → pilih berkas → Impor.',
-            'Baris bermasalah ditolak atau ditandai dan dapat diunduh untuk diperbaiki, lalu diunggah ulang (NIM yang sama diperbarui, bukan digandakan).',
-            'Bagian akademik memeriksa data calon, lalu mengisi nomor SK & tanggal yudisium di Data Master. Draft ijazah baru dibuka setelah itu.',
+            'Mengunggah: PANADA → Calon Wisudawan → Isi banyak lewat Excel → Unggah. Periksa hasilnya, lalu pilih dan tekan Ajukan.',
+            'Baris bermasalah ditolak atau ditandai beserta alasannya; perbaiki lalu unggah ulang (NIM yang sama diperbarui, bukan digandakan).',
+            'Admin direktorat memvalidasi: disetujui (masuk daftar lulusan) atau dikembalikan dengan catatan untuk diperbaiki jurusan.',
         ] as $i => $baris) {
             $t->setCellValue('A'.($i + 1), $baris);
         }

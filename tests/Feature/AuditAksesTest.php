@@ -28,7 +28,9 @@ const MATRIKS = [
     'admin.checklist' => 'sdjp',
     'admin.master' => 'sdjp',
     'admin.verifikasi' => 'sdj',
-    'admin.impor' => 'sdj',
+    'admin.impor' => 'sd',
+    'admin.impor.template' => 'sdj',
+    'admin.calon' => 'sdj',
     'admin.cetak.uji' => 'sd',
     'admin.cetak-ijazah' => 'sd',
     'admin.tanda-terima' => 'sd',
@@ -115,12 +117,12 @@ it('mengatur hak akses peran dari menu Hak Akses dan langsung berlaku', function
         ->assertSee('Tambah kuota tampil draft')
         ->assertSet("matriks.{$idJur}.kuota__tambah", true)
         ->set("matriks.{$idJur}.ijazah__cetak", true)
-        ->set("matriks.{$idJur}.impor__yudisium", false)
+        ->set("matriks.{$idJur}.calon__input", false)
         ->call('simpan')->assertSee('Hak akses disimpan untuk: Admin Jurusan');
 
     $jur = $jur->fresh();
     $this->actingAs($jur)->get(route('admin.cetak-draft'))->assertOk();
-    $this->actingAs($jur)->get(route('admin.impor'))->assertForbidden();
+    $this->actingAs($jur)->get(route('admin.calon'))->assertForbidden();
     expect(Activity::where('description', 'Hak akses peran diubah')->exists())->toBeTrue();
 });
 
