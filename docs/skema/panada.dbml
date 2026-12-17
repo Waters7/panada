@@ -1,0 +1,459 @@
+// PANADA: tabel data & relasi. Buka di https://dbdiagram.io (Import > DBML) untuk melihat diagramnya.
+Project PANADA {
+  database_type: 'MySQL'
+}
+
+Table bantuan_tindak_lanjut {
+  id bigint [pk, not null]
+  permintaan_bantuan_id bigint [not null, ref: > permintaan_bantuan.id]
+  status varchar(20) [not null]
+  catatan text [null]
+  user_id bigint [null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table buku_alumni {
+  id bigint [pk, not null]
+  tahun_lulus smallint [unique, not null]
+  judul varchar(255) [not null]
+  sambutan text [null]
+  terbit tinyint(1) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table calon_wisudawan {
+  id bigint [pk, not null]
+  prodi_id bigint [not null, ref: > prodi.id]
+  nim varchar(20) [unique, not null]
+  nama varchar(150) [not null]
+  tempat_lahir varchar(100) [null]
+  tanggal_lahir text [not null, note: 'terenkripsi dengan APP_KEY']
+  nik text [null, note: 'terenkripsi dengan APP_KEY']
+  jk char(1) [null]
+  agama varchar(20) [null]
+  ipk decimal(3,2) [null]
+  predikat varchar(50) [null]
+  email varchar(120) [null]
+  no_wa varchar(20) [null]
+  judul_tugas_akhir varchar(500) [null]
+  status varchar(20) [not null]
+  catatan_sistem json [null]
+  catatan_validasi varchar(500) [null]
+  diinput_oleh bigint [null, ref: > users.id]
+  diajukan_at timestamp [null]
+  divalidasi_oleh bigint [null, ref: > users.id]
+  divalidasi_at timestamp [null]
+  lulusan_id bigint [null, ref: > lulusan.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table cetak_batch {
+  id bigint [pk, not null]
+  gelombang_id bigint [null, ref: > gelombang_yudisium.id]
+  prodi_id bigint [null, ref: > prodi.id]
+  profil_printer_id bigint [null, ref: > profil_printer.id]
+  user_id bigint [not null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table cetak_ijazah {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  cetak_batch_id bigint [null, ref: > cetak_batch.id]
+  cetakan_ke tinyint [not null]
+  nomor_blanko varchar(255) [null]
+  alasan_ulang varchar(255) [null]
+  disetujui_oleh bigint [null, ref: > users.id]
+  user_id bigint [not null, ref: > users.id]
+  dicetak_at timestamp [not null]
+}
+
+Table draft_tampilan {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  ke tinyint [not null]
+  token varchar(64) [not null]
+  ip varchar(45) [null]
+  user_agent varchar(255) [null]
+  dibuka_at timestamp [not null]
+}
+
+Table gelombang_yudisium {
+  id bigint [pk, not null]
+  nama varchar(255) [not null]
+  tahun_akademik varchar(9) [not null]
+  nomor_sk varchar(255) [null]
+  tanggal_sk date [null]
+  tanggal_lulus date [not null]
+  tanggal_ijazah date [null]
+  tanggal_wisuda date [null]
+  batas_verifikasi date [null]
+  draft_dibuka tinyint(1) [not null]
+  tahap_sumprof tinyint [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  tanggal_sumpah date [null]
+  nomor_sumpah json [null]
+}
+
+Table impor_yudisium {
+  id bigint [pk, not null]
+  gelombang_id bigint [not null, ref: > gelombang_yudisium.id]
+  user_id bigint [null, ref: > users.id]
+  nama_berkas varchar(255) [not null]
+  format varchar(20) [not null]
+  jumlah_baris int [not null]
+  jumlah_masuk int [not null]
+  jumlah_diperbarui int [not null]
+  jumlah_ditolak int [not null]
+  jumlah_ditandai int [not null]
+  galat_berkas varchar(255) [null]
+  baris_bermasalah json [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table jurusan {
+  id bigint [pk, not null]
+  nama varchar(255) [unique, not null]
+  singkatan varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table lulusan {
+  id bigint [pk, not null]
+  gelombang_id bigint [not null, ref: > gelombang_yudisium.id]
+  prodi_id bigint [not null, ref: > prodi.id]
+  nim varchar(20) [unique, not null]
+  nama varchar(255) [not null]
+  tempat_lahir varchar(255) [not null]
+  tanggal_lahir text [not null, note: 'terenkripsi dengan APP_KEY']
+  nik text [null, note: 'terenkripsi dengan APP_KEY']
+  nik_hash varchar(64) [null]
+  pin text [null, note: 'terenkripsi dengan APP_KEY']
+  pin_hash varchar(64) [unique, null]
+  jk char(1) [null]
+  agama varchar(20) [null]
+  ipk decimal(3,2) [null]
+  predikat varchar(255) [null]
+  email varchar(255) [null]
+  no_wa varchar(20) [null]
+  foto_path varchar(255) [null]
+  tampilkan_tgl_lahir tinyint(1) [not null]
+  tampilkan_email tinyint(1) [not null]
+  tahap tinyint [not null]
+  kuota_draft tinyint [not null]
+  catatan_impor json [null]
+  terakhir_masuk_at timestamp [null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  judul_tugas_akhir varchar(500) [null]
+}
+
+Table masalah_ijazah {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  kategori varchar(255) [not null]
+  catatan text [not null]
+  penanggung_jawab_id bigint [null, ref: > users.id]
+  target_selesai date [null]
+  status "enum('terbuka','selesai')" [not null]
+  dibuka_oleh bigint [null, ref: > users.id]
+  diselesaikan_oleh bigint [null, ref: > users.id]
+  catatan_selesai text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table organisasi_profesi {
+  id bigint [pk, not null]
+  singkatan varchar(20) [unique, not null]
+  nama varchar(200) [not null]
+  wakil_nama varchar(150) [null]
+  ttd_path varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table penandatangan {
+  id bigint [pk, not null]
+  jabatan "enum('direktur','wadir_akademik','kajur')" [not null]
+  jurusan_id bigint [null, ref: > jurusan.id]
+  nama_gelar varchar(255) [not null]
+  nip varchar(25) [not null]
+  mulai date [not null]
+  selesai date [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table pengaturan {
+  id bigint [pk, not null]
+  kunci varchar(60) [unique, not null]
+  nilai text [null]
+  diubah_oleh bigint [null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table pengingat {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  kanal "enum('wa','email')" [not null]
+  templat varchar(255) [not null]
+  status "enum('antre','terkirim','gagal')" [not null]
+  galat text [null]
+  dikirim_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table pengisian_tanda_terima {
+  id bigint [pk, not null]
+  lulusan_id bigint [unique, not null, ref: > lulusan.id]
+  penerima "enum('sendiri','wakil')" [not null]
+  nama_wakil varchar(255) [null]
+  hubungan_wakil varchar(255) [null]
+  hp_wakil varchar(20) [null]
+  surat_kuasa_path varchar(255) [null]
+  ktp_wakil_path varchar(255) [null]
+  ttd_penerima_path varchar(255) [not null]
+  pemeriksaan_ok tinyint(1) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table perbaikan_ijazah {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  pin_lama text [null, note: 'terenkripsi dengan APP_KEY']
+  pin_baru text [not null, note: 'terenkripsi dengan APP_KEY']
+  pin_baru_hash varchar(64) [unique, not null]
+  dasar varchar(255) [not null]
+  baris json [not null]
+  tahap tinyint [not null]
+  diajukan_oleh bigint [not null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table perguruan_tinggi {
+  id bigint [pk, not null]
+  kode_pt varchar(6) [not null]
+  nama varchar(255) [not null]
+  kota varchar(255) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table permintaan_bantuan {
+  id bigint [pk, not null]
+  kode varchar(16) [unique, not null]
+  nama varchar(150) [not null]
+  nim varchar(30) [null]
+  kategori varchar(40) [not null]
+  pesan text [not null]
+  no_wa varchar(20) [null]
+  email varchar(150) [null]
+  lulusan_id bigint [null, ref: > lulusan.id]
+  prodi_id bigint [null, ref: > prodi.id]
+  jurusan_id bigint [null, ref: > jurusan.id]
+  status varchar(12) [not null]
+  tanggapan text [null]
+  ditangani_oleh bigint [null, ref: > users.id]
+  selesai_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table prodi {
+  id bigint [pk, not null]
+  jurusan_id bigint [not null, ref: > jurusan.id]
+  kode_prodi varchar(5) [null]
+  nama_singkat varchar(255) [not null]
+  nama_resmi varchar(255) [not null]
+  jenjang "enum('D3','STr','Profesi')" [not null]
+  kelas "enum('Reguler','RPL')" [not null]
+  gelar varchar(255) [not null]
+  label_rekap_tracer varchar(255) [null]
+  label_tracer_kuesioner varchar(255) [null]
+  wajib_sumpah tinyint(1) [not null]
+  template_ijazah varchar(255) [not null]
+  urutan smallint [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  organisasi_profesi_id bigint [null, ref: > organisasi_profesi.id]
+  sumpah_judul varchar(120) [null]
+  sumpah_profesi varchar(120) [null]
+}
+
+Table profil_printer {
+  id bigint [pk, not null]
+  nama varchar(255) [not null]
+  offset_x_mm decimal(5,2) [not null]
+  offset_y_mm decimal(5,2) [not null]
+  skala decimal(5,4) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table reset_kuota {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  diajukan_oleh bigint [null, ref: > users.id]
+  disetujui_oleh bigint [null, ref: > users.id]
+  tambahan tinyint [not null]
+  alasan text [not null]
+  status "enum('diajukan','disetujui','ditolak')" [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table riwayat_proses {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  kejadian varchar(255) [not null]
+  tahap_dari tinyint [null]
+  tahap_ke tinyint [null]
+  oleh_tipe varchar(20) [not null]
+  oleh_id bigint [null]
+  oleh_nama varchar(255) [null]
+  data json [null]
+  ip varchar(45) [null]
+  terjadi_at timestamp [not null]
+}
+
+Table sumpah_acara {
+  id bigint [pk, not null]
+  nama varchar(255) [not null]
+  waktu datetime [not null]
+  tempat varchar(255) [not null]
+  pejabat varchar(255) [not null]
+  rohaniawan json [null]
+  prodi_ids json [null]
+  tahun_lulus smallint [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  nomor_naskah json [null]
+  rohaniawan_ttd json [null]
+}
+
+Table sumpah_peserta {
+  id bigint [pk, not null]
+  sumpah_acara_id bigint [not null, ref: > sumpah_acara.id]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  hadir_at timestamp [null]
+}
+
+Table tanda_terima_ijazah {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  cetak_ijazah_id bigint [null, ref: > cetak_ijazah.id]
+  diisi_oleh "enum('lulusan','admin')" [not null]
+  cara "enum('loket','wisuda')" [not null]
+  diterima_at datetime [not null]
+  alasan_koreksi_tanggal varchar(255) [null]
+  penerima "enum('sendiri','wakil')" [not null]
+  nama_wakil varchar(255) [null]
+  hubungan_wakil varchar(255) [null]
+  hp_wakil varchar(20) [null]
+  surat_kuasa_path varchar(255) [null]
+  ktp_wakil_path varchar(255) [null]
+  acara_wisuda varchar(255) [null]
+  bukti_wisuda_path varchar(255) [null]
+  dokumen_diterima json [not null]
+  pemeriksaan_ok tinyint(1) [not null]
+  ttd_penerima_path varchar(255) [null]
+  ttd_petugas_path varchar(255) [not null]
+  petugas_id bigint [not null, ref: > users.id]
+  foto_path varchar(255) [null]
+  kode_qr varchar(20) [unique, not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table tracer_import {
+  id bigint [pk, not null]
+  nama_berkas varchar(255) [not null]
+  cakupan_per date [not null]
+  jumlah_baris int [not null]
+  user_id bigint [not null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table tracer_jawaban {
+  id bigint [pk, not null]
+  tracer_import_id bigint [not null, ref: > tracer_import.id]
+  lulusan_id bigint [null, ref: > lulusan.id]
+  cara_cocok "enum('nim','nim_bersih','nama','manual')" [null]
+  perlu_konfirmasi tinyint(1) [not null]
+  nim_mentah varchar(255) [null]
+  nama_mentah varchar(255) [null]
+  prodi_mentah varchar(255) [null]
+  tanggal_lulus date [null]
+  ada_jawaban tinyint(1) [not null]
+  bekerja tinyint(1) [null]
+  jenis_tempat_kerja varchar(255) [null]
+  tgl_kerja_pertama date [null]
+  negara_kerja varchar(255) [null]
+  lanjut_studi tinyint(1) [null]
+  wa varchar(255) [null]
+  email varchar(255) [null]
+  data json [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table users {
+  id bigint [pk, not null]
+  name varchar(255) [not null]
+  nip varchar(18) [unique, null]
+  email varchar(255) [unique, null]
+  jurusan_id bigint [null, ref: > jurusan.id]
+  email_verified_at timestamp [null]
+  password varchar(255) [not null]
+  wajib_ganti_sandi tinyint(1) [not null]
+  two_factor_secret text [null]
+  two_factor_recovery_codes text [null]
+  two_factor_confirmed_at timestamp [null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table verifikasi_jurusan {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  user_id bigint [not null, ref: > users.id]
+  keputusan "enum('setuju','kembalikan')" [not null]
+  catatan text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table verifikasi_lulusan {
+  id bigint [pk, not null]
+  lulusan_id bigint [not null, ref: > lulusan.id]
+  nama_ok tinyint(1) [not null]
+  nim_ok tinyint(1) [not null]
+  ttl_ok tinyint(1) [not null]
+  nik_status varchar(10) [null]
+  koreksi json [null]
+  ttd_nama_path varchar(255) [not null]
+  ttd_nim_path varchar(255) [not null]
+  ttd_ttl_path varchar(255) [not null]
+  pernyataan_at timestamp [not null]
+  kode_verifikasi varchar(20) [unique, not null]
+  lembar_diterima_at timestamp [null]
+  lembar_diterima_oleh bigint [null, ref: > users.id]
+  ip varchar(45) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}

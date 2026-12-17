@@ -157,3 +157,7 @@ PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya me
 | `DemoSeeder` | lulusan/akun fiktif @panada.test | hanya `APP_ENV=local` |
 
 `PetugasSeeder` aman dijalankan ulang: akun yang ada hanya diperbarui nama/peran/jurusan, kata sandinya tidak diubah. Untuk menambah petugas, tambahkan baris di `PetugasSeeder::DAFTAR` (pola nama → peran, jurusan) atau buat lewat menu Pengguna.
+
+## Skema dan integrasi
+
+Struktur basis data untuk pengembang aplikasi lain ada di `docs/skema/`: `panada-skema.sql` (DDL MySQL tanpa data), `panada.dbml` (diagram di dbdiagram.io), dan `integrasi-views.sql` (rancangan view baca-saja tanpa NIK, PIN, tanggal lahir, dan kontak; belum dipasang di produksi).
