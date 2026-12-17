@@ -1,5 +1,5 @@
 -- PANADA: struktur basis data lengkap (tanpa data). MySQL 8.4, utf8mb4.
--- Dihasilkan dari migrasi sampai 2026_12_17_000024. Sumber kebenaran tetap database/migrations.
+-- Dihasilkan dari migrasi sampai 2026_12_17_000025. Sumber kebenaran tetap database/migrations.
 
 SET FOREIGN_KEY_CHECKS = 0;
 
@@ -612,6 +612,40 @@ CREATE TABLE `verifikasi_lulusan` (
   KEY `verifikasi_lulusan_lembar_diterima_oleh_foreign` (`lembar_diterima_oleh`),
   CONSTRAINT `verifikasi_lulusan_lembar_diterima_oleh_foreign` FOREIGN KEY (`lembar_diterima_oleh`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `verifikasi_lulusan_lulusan_id_foreign` FOREIGN KEY (`lulusan_id`) REFERENCES `lulusan` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `klien_integrasi` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `nama` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `penanggung_jawab` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token_hash` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token_awal` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `izin` json NOT NULL,
+  `alamat_ip` json DEFAULT NULL,
+  `aktif` tinyint(1) NOT NULL DEFAULT '1',
+  `kedaluwarsa_at` date DEFAULT NULL,
+  `terakhir_dipakai_at` timestamp NULL DEFAULT NULL,
+  `dibuat_oleh` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `klien_integrasi_nama_unique` (`nama`),
+  UNIQUE KEY `klien_integrasi_token_hash_unique` (`token_hash`),
+  KEY `klien_integrasi_dibuat_oleh_foreign` (`dibuat_oleh`),
+  CONSTRAINT `klien_integrasi_dibuat_oleh_foreign` FOREIGN KEY (`dibuat_oleh`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `log_integrasi` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `klien_id` bigint unsigned NOT NULL,
+  `alamat` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_jawaban` smallint unsigned NOT NULL,
+  `ip` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `terjadi_at` timestamp NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `log_integrasi_klien_id_foreign` (`klien_id`),
+  KEY `log_integrasi_terjadi_at_index` (`terjadi_at`),
+  CONSTRAINT `log_integrasi_klien_id_foreign` FOREIGN KEY (`klien_id`) REFERENCES `klien_integrasi` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ===== TABEL KERANGKA KERJA (Laravel, hak akses, log aktivitas) =====

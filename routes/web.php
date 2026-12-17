@@ -138,6 +138,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
 
     Route::livewire('/pengguna', Admin\Pengguna::class)->middleware('permission:pengguna.kelola')->name('pengguna');
     Route::livewire('/hak-akses', Admin\HakAkses::class)->middleware('permission:hakakses.atur')->name('hak-akses');
+    Route::livewire('/integrasi', Admin\Integrasi::class)->middleware('permission:integrasi.kelola')->name('integrasi');
     Route::livewire('/pengaturan-notifikasi', Admin\PengaturanNotifikasi::class)->middleware('permission:notifikasi.atur')->name('notifikasi');
 });
 

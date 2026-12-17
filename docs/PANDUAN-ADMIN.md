@@ -36,7 +36,7 @@ Akun petugas asli dibuat dengan seeder (lihat §6): `php artisan db:seed --class
 | Tracer study | ✔ | ✔ | – | ✔ | – |
 | Buku alumni | kelola | kelola | baca | baca | baca |
 | Tambah kuota tampil draft | ✔ | ✔ | ✔ jurusannya | – | – |
-| Pengguna, Hak Akses & Peran | ✔ | – | – | – | – |
+| Pengguna, Hak Akses & Peran, Integrasi Aplikasi | ✔ | – | – | – | – |
 
 Tabel di atas adalah pengaturan **bawaan**. Super admin bisa mengubahnya di menu **Pengaturan → Hak Akses & Peran**:
 
@@ -159,5 +159,7 @@ PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya me
 `PetugasSeeder` aman dijalankan ulang: akun yang ada hanya diperbarui nama/peran/jurusan, kata sandinya tidak diubah. Untuk menambah petugas, tambahkan baris di `PetugasSeeder::DAFTAR` (pola nama → peran, jurusan) atau buat lewat menu Pengguna.
 
 ## Skema dan integrasi
+
+Aplikasi lain membaca data lewat API (`docs/API-INTEGRASI.md`). Super admin mendaftarkan aplikasi di **Pengaturan → Integrasi Aplikasi** lalu menyerahkan tokennya ke tim IT. Bila token bocor, tekan *Ganti token* atau *Matikan*.
 
 Struktur basis data untuk pengembang aplikasi lain ada di `docs/skema/`: `panada-skema.sql` (DDL MySQL tanpa data), `panada.dbml` (diagram di dbdiagram.io), dan `integrasi-views.sql` (rancangan view baca-saja tanpa NIK, PIN, tanggal lahir, dan kontak; belum dipasang di produksi).

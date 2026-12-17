@@ -49,6 +49,7 @@ class HakAkses
             'pengguna.kelola' => ['Pengguna', 'Membuat akun petugas, memberi peran, setel ulang kata sandi.'],
             'hakakses.atur' => ['Hak akses & peran', 'Mengatur peran dan hak aksesnya (halaman ini).'],
             'notifikasi.atur' => ['Notifikasi email & WA', 'Pengaturan SMTP dan gateway WhatsApp.'],
+            'integrasi.kelola' => ['Integrasi aplikasi', 'Membuat dan mematikan token API untuk aplikasi lain.'],
         ],
     ];
 

@@ -79,6 +79,7 @@ class MenuPetugas
                 ['pengguna.kelola', 'admin.pengguna', 'Pengguna', 'pengguna', 'akun petugas peran nip'],
                 ['hakakses.atur', 'admin.hak-akses', 'Hak Akses & Peran', 'kunci', 'izin role peran permission akses atur'],
                 ['notifikasi.atur', 'admin.notifikasi', 'Notifikasi Email & WA', 'notifikasi', 'smtp token wa fonnte gmail'],
+                ['integrasi.kelola', 'admin.integrasi', 'Integrasi Aplikasi', 'kunci', 'api token aplikasi lain it siakad sambungan'],
                 [null, 'security.edit', 'Ganti Kata Sandi', 'sandi', 'password sandi ubah ganti 2fa'],
                 [null, 'profile.edit', 'Profil Akun', 'akun', 'profil nama email'],
             ],

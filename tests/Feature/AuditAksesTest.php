@@ -38,6 +38,7 @@ const MATRIKS = [
     'admin.sumpah' => 'sd',
     'admin.tracer' => 'sdt',
     'admin.pengguna' => 's',
+    'admin.integrasi' => 's',
 ];
 
 const PERAN = ['s' => 'super_admin', 'd' => 'admin_direktorat', 'j' => 'admin_jurusan', 't' => 'admin_tracer', 'p' => 'pimpinan'];
