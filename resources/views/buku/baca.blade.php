@@ -66,6 +66,8 @@
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const judul = @js($judul);
         const sambutan = @js($sambutan);
+        const direktur = @js($direktur);
+        const pengelola = @js((bool) auth('web')->user()?->can('buku.kelola'));
         const logo = @js(asset('img/kemenkes-poltekkes.png'));
         const logoPanada = @js(asset('img/panada.svg'));
         const logoBib = @js(asset('img/slogan-bbb.png'));
@@ -138,8 +140,12 @@
                     <div class="mt-auto w-full flex items-end justify-between gap-[4cqw]">
                         <div class="text-left"><p class="m-0 text-[2.2cqw] bredup">powered by</p><img src="${logoPanada}" alt="PANADA" class="h-[7cqw] w-auto mt-[0.8cqw]"></div>
                         <img src="${logoBib}" alt="Bergerak, Inovatif, Berdampak" class="h-[10cqw] w-auto"></div></div>`;
-                if (h.jenis === 'sambutan') return `<div class="absolute inset-0 px-[9cqw] py-[10cqw]">${this.judulHal('Sambutan Direktur')}
-                    <div class="text-[2.6cqw] leading-relaxed bteks whitespace-pre-line text-justify">${esc(sambutan)}</div>${this.kaki(no)}</div>`;
+                if (h.jenis === 'sambutan') { const huruf = (sambutan || '').length > 1400 ? 'text-[2.1cqw] leading-snug' : (sambutan || '').length > 800 ? 'text-[2.35cqw] leading-normal' : 'text-[2.6cqw] leading-relaxed';
+                    return `<div class="absolute inset-0 px-[9cqw] pt-[8cqw] pb-[10cqw] flex flex-col">${this.judulHal('Sambutan Direktur')}
+                    <div class="flex-1 min-h-0 overflow-y-auto">
+                    ${direktur.foto ? `<img src="${direktur.foto}" alt="Foto ${esc(direktur.nama)}" class="float-right w-[25cqw] aspect-[3/4] object-cover rounded-[1.2cqw] ml-[3.5cqw] mb-[2cqw]">` : ''}
+                    <div class="${huruf} bteks whitespace-pre-line text-justify">${sambutan ? esc(sambutan) : (pengelola ? '<i class="text-muted">Teks sambutan belum diisi. Isi di halaman Buku Alumni → Pengaturan buku.</i>' : '')}</div></div>
+                    <div class="pt-[3cqw] text-right"><p class="m-0 font-bold text-[2.8cqw] text-navy">${esc(direktur.nama ?? '')}</p><p class="m-0 text-[2.4cqw] bteks">${esc(direktur.jabatan)}</p></div>${this.kaki(no)}</div>`; }
                 if (h.jenis === 'daftar_isi') { const rapat = h.isi.length > 9 ? 'py-[0.7cqw] text-[2.9cqw]' : 'py-[1.6cqw] text-[3.2cqw]';
                     return `<div class="absolute inset-0 px-[9cqw] pt-[8cqw] pb-[11cqw] flex flex-col">${this.judulHal('Daftar Isi')}<div class="flex-1 min-h-0 overflow-hidden">
                     ${h.isi.map((t, k) => `${k === 0 || h.isi[k - 1].gelombang !== t.gelombang ? `<p class="mt-[3cqw] mb-[0.5cqw] text-[2.4cqw] font-head font-bold uppercase tracking-wide text-teal">${esc(t.gelombang)}</p>` : ''}<button type="button" data-ke="${t.halaman - 1}" class="flex w-full items-baseline gap-[1.5cqw] ${rapat} text-left font-head font-semibold text-navy cursor-pointer">

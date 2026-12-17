@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BukuAlumni;
 use App\Models\Lulusan;
+use App\Models\Pengaturan;
 use App\Services\BukuAlumniPdf;
 use App\Services\BukuAlumniService;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,9 @@ class BukuAlumniController extends Controller
         return view('buku.rak', [
             'rak' => $this->buku->rak(),
             'pengelola' => $this->pengelola(),
+            'direktur' => BukuAlumniService::direktur(),
+            'namaDirektur' => Pengaturan::ambil('buku_direktur_nama'),
+            'jabatanDirektur' => Pengaturan::ambil('buku_direktur_jabatan'),
         ]);
     }
 
@@ -83,6 +87,42 @@ class BukuAlumniController extends Controller
         ]);
 
         return back()->with('pesan', "Pengaturan buku {$tahun} disimpan.");
+    }
+
+    /** Foto, nama, dan jabatan direktur untuk halaman sambutan (berlaku di semua buku): akademik saja. */
+    public function simpanDirektur(Request $request): RedirectResponse
+    {
+        abort_unless($this->pengelola(), 403);
+        $data = $request->validate([
+            'nama' => ['nullable', 'string', 'max:150'],
+            'jabatan' => ['nullable', 'string', 'max:150'],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,png', 'max:4096'],
+            'hapus_foto' => ['boolean'],
+        ], [], ['foto' => 'foto direktur']);
+        $oleh = auth('web')->id();
+        Pengaturan::simpan('buku_direktur_nama', $data['nama'] ?? null, $oleh);
+        Pengaturan::simpan('buku_direktur_jabatan', $data['jabatan'] ?? null, $oleh);
+        if ($request->boolean('hapus_foto')) {
+            Storage::disk('local')->delete(BukuAlumniService::FOTO_DIREKTUR);
+        } elseif ($request->file('foto')) {
+            // Disimpan ulang sebagai JPEG agar mPDF dan peramban sama-sama bisa memakainya.
+            $gambar = imagecreatefromstring((string) file_get_contents($request->file('foto')->getRealPath()));
+            abort_if($gambar === false, 422, 'Foto tidak bisa dibaca.');
+            ob_start();
+            imagejpeg($gambar, null, 90);
+            Storage::disk('local')->put(BukuAlumniService::FOTO_DIREKTUR, (string) ob_get_clean());
+        }
+        activity()->causedBy($oleh)->withProperties(['nama' => $data['nama'] ?? null, 'foto' => $request->hasFile('foto'), 'hapus_foto' => $request->boolean('hapus_foto')])
+            ->log('Mengubah halaman sambutan direktur buku alumni');
+
+        return back()->with('pesan', 'Halaman sambutan direktur disimpan.');
+    }
+
+    public function fotoDirektur(): StreamedResponse
+    {
+        abort_unless(Storage::disk('local')->exists(BukuAlumniService::FOTO_DIREKTUR), 404);
+
+        return Storage::disk('local')->response(BukuAlumniService::FOTO_DIREKTUR, 'foto-direktur.jpg', ['Cache-Control' => 'private, max-age=86400']);
     }
 
     /** Lulusan memilih menampilkan/menyembunyikan tanggal lahir dan email di buku (hanya kolom yang dikirim). */

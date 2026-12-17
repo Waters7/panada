@@ -56,6 +56,8 @@ Route::middleware(['auth:web,lulusan', 'wajibGantiSandi', 'wajib2fa'])->prefix('
     Route::get('/{tahun}/{gel}/cetak.pdf', [BukuAlumniController::class, 'pdf'])->whereNumber(['tahun', 'gel'])->middleware('throttle:6,1')->name('pdf.gelombang');
     Route::get('/foto/{lulusan}', [BukuAlumniController::class, 'foto'])->name('foto');
     Route::post('/{tahun}/pengaturan', [BukuAlumniController::class, 'simpan'])->whereNumber('tahun')->name('simpan');
+    Route::get('/foto-direktur', [BukuAlumniController::class, 'fotoDirektur'])->name('foto-direktur');
+    Route::post('/direktur', [BukuAlumniController::class, 'simpanDirektur'])->name('direktur');
 });
 Route::post('/lulusan/privasi-buku', [BukuAlumniController::class, 'privasi'])->middleware('auth:lulusan')->name('lulusan.privasi');
 

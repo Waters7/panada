@@ -46,12 +46,36 @@
 @if ($pengelola)
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 space-y-4">
         <h2 class="font-head font-extrabold text-[20px]">Pengaturan buku (Bagian Akademik)</h2>
+        <form method="POST" action="{{ route('buku.direktur') }}" enctype="multipart/form-data" class="card p-5 space-y-3">
+            @csrf
+            <h3 class="font-head font-bold">Halaman sambutan direktur (semua buku)</h3>
+            <p class="text-[14px] text-muted">Tampil setelah sampul: foto direktur, teks sambutan (diisi per buku di bawah), lalu nama dan jabatan.</p>
+            <div class="flex flex-wrap gap-4 items-start">
+                @if ($direktur['foto'])
+                    <img src="{{ $direktur['foto'] }}" alt="Foto direktur" class="w-[96px] aspect-[3/4] object-cover rounded-lg border border-line">
+                @else
+                    <div class="w-[96px] aspect-[3/4] rounded-lg bg-cream flex items-center justify-center text-[13px] text-muted text-center p-2">Belum ada foto</div>
+                @endif
+                <div class="flex-1 min-w-[220px] space-y-3">
+                    <div><label for="fDir" class="lbl">Foto direktur (JPG/PNG, tegak 3:4)</label><input id="fDir" type="file" name="foto" accept="image/jpeg,image/png" class="text-[14px] w-full"></div>
+                    @error('foto') <p class="err">{{ $message }}</p> @enderror
+                    @if ($direktur['foto'])
+                        <label class="flex gap-3 items-center min-h-[44px]"><input type="hidden" name="hapus_foto" value="0"><input type="checkbox" name="hapus_foto" value="1" class="w-5 h-5 accent-teal"> Hapus foto</label>
+                    @endif
+                </div>
+            </div>
+            <div><label for="nDir" class="lbl">Nama direktur</label><input id="nDir" name="nama" class="field" value="{{ $namaDirektur }}" placeholder="{{ $direktur['nama'] ?? 'mis. Dr. Nama Direktur, M.Si.' }}">
+                <p class="text-[13px] text-muted mt-1">Kosongkan untuk memakai penanda tangan direktur aktif di Data Master.</p></div>
+            <div><label for="jDir" class="lbl">Jabatan</label><input id="jDir" name="jabatan" class="field" value="{{ $jabatanDirektur }}" placeholder="Direktur Poltekkes Kemenkes Manado"></div>
+            @error('nama') <p class="err">{{ $message }}</p> @enderror
+            <button class="btn-primary btn-sm">Simpan</button>
+        </form>
         @foreach ($rak->where('jumlah', '>', 0)->unique('tahun') as $b)
             <form method="POST" action="{{ route('buku.simpan', $b['tahun']) }}" class="card p-5 space-y-3">
                 @csrf
                 <h3 class="font-head font-bold">Lulusan {{ $b['tahun'] }}</h3>
                 <div><label for="j{{ $b['tahun'] }}" class="lbl">Judul</label><input id="j{{ $b['tahun'] }}" name="judul" class="field" value="{{ $b['buku']?->judul ?? 'Buku Alumni Lulusan '.$b['tahun'] }}"></div>
-                <div><label for="s{{ $b['tahun'] }}" class="lbl">Sambutan direktur (opsional, tampil setelah sampul)</label><textarea id="s{{ $b['tahun'] }}" name="sambutan" rows="5" maxlength="2500" class="field">{{ $b['buku']?->sambutan }}</textarea></div>
+                <div><label for="s{{ $b['tahun'] }}" class="lbl">Teks sambutan direktur (tampil di halaman sambutan bersama foto direktur)</label><textarea id="s{{ $b['tahun'] }}" name="sambutan" rows="5" maxlength="2500" class="field">{{ $b['buku']?->sambutan }}</textarea></div>
                 <label class="flex gap-3 items-center"><input type="hidden" name="terbit" value="0"><input type="checkbox" name="terbit" value="1" class="w-5 h-5 accent-teal" @checked(! $b['buku'] || $b['buku']->terbit)> Terbit (bisa dibuka alumni)</label>
                 @error('sambutan') <p class="err">{{ $message }}</p> @enderror
                 <button class="btn-primary btn-sm">Simpan</button>

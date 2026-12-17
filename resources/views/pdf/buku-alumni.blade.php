@@ -49,7 +49,14 @@
     @if ($h['jenis'] === 'sambutan')
         <p class="serif" style="font-size: 24pt; font-weight: bold; color: #0D3F6E; margin: 6mm 0 2mm;">Sambutan Direktur</p>
         <div style="height: 0.6mm; background: #0AA899; margin-bottom: 6mm;"></div>
-        <div style="font-size: 11pt; line-height: 1.6; text-align: justify;">{!! nl2br(e($sambutan)) !!}</div>
+        @if ($direktur['foto'])
+            <img src="{{ $direktur['foto'] }}" style="float: right; width: 48mm; height: 64mm; margin: 1mm 0 4mm 7mm; border: 0.3mm solid #E6DFCC;">
+        @endif
+        <div style="font-size: 11pt; line-height: 1.55; text-align: justify; min-height: 70mm;">{!! nl2br(e($sambutan)) !!}</div>
+        <div style="clear: both; margin-top: 12mm; text-align: right;">
+            <p style="margin: 0; font-size: 11pt; font-weight: bold; color: #0D3F6E;">{{ $direktur['nama'] }}</p>
+            <p style="margin: 1mm 0 0; font-size: 10pt;">{{ $direktur['jabatan'] }}</p>
+        </div>
     @elseif ($h['jenis'] === 'daftar_isi')
         <p class="serif" style="font-size: 24pt; font-weight: bold; color: #0D3F6E; margin: 6mm 0 2mm;">Daftar Isi</p>
         <div style="height: 0.6mm; background: #0AA899; margin-bottom: 6mm;"></div>

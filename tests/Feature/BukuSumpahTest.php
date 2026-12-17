@@ -58,7 +58,8 @@ it('menyusun buku 2 alumni per halaman, urut prodi lalu nama A–Z, dengan dafta
     $alumni = $hal->where('jenis', 'alumni');
 
     expect($hal->first()['jenis'])->toBe('sampul')
-        ->and($hal[1]['jenis'])->toBe('daftar_isi')
+        ->and($hal[1]['jenis'])->toBe('sambutan')
+        ->and($hal[2]['jenis'])->toBe('daftar_isi')
         ->and($alumni->every(fn ($h) => count($h['alumni']) >= 1 && count($h['alumni']) <= BukuAlumniService::PER_HALAMAN))->toBeTrue()
         ->and($alumni->sum(fn ($h) => count($h['alumni'])))->toBe(Lulusan::count());
 
@@ -85,6 +86,38 @@ it('membuat PDF buku A4 tegak dengan jumlah halaman sesuai 2 alumni per halaman'
     $isi = $pdf->getContent();
     expect(preg_match_all('/\/Type\s*\/Page[^s]/', $isi))->toBe(count($b['halaman']))
         ->and($isi)->toMatch('/MediaBox \[0 0 595\.2\d* 841\.8\d*\]/');   // 210 × 297 mm
+});
+
+it('menampilkan halaman sambutan direktur dengan foto, nama, dan jabatan yang diatur akademik', function () {
+    Storage::fake('local');
+    $akademik = petugas('admin_direktorat');
+
+    // Alumni dan admin jurusan tidak boleh mengubah.
+    $this->actingAs($this->l, 'lulusan')->post(route('buku.direktur'), ['nama' => 'X'])->assertForbidden();
+    $this->actingAs(petugas('admin_jurusan', 'Gizi'), 'web')->post(route('buku.direktur'), ['nama' => 'X'])->assertForbidden();
+
+    $this->actingAs($akademik, 'web')->post(route('buku.direktur'), [
+        'nama' => 'Dr. Direktur Uji, S.Kp., M.Si.',
+        'foto' => UploadedFile::fake()->image('direktur.png', 300, 400),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    Storage::disk('local')->assertExists(BukuAlumniService::FOTO_DIREKTUR);
+    expect(Pengaturan::ambil('buku_direktur_nama'))->toBe('Dr. Direktur Uji, S.Kp., M.Si.')
+        ->and(BukuAlumniService::direktur()['jabatan'])->toBe('Direktur Poltekkes Kemenkes Manado');
+
+    $this->get(route('buku.foto-direktur'))->assertOk();
+    $this->actingAs($this->l, 'lulusan')->get(route('buku.foto-direktur'))->assertOk();
+    $this->get(route('buku.baca', 2026))->assertOk()->assertSee('Dr. Direktur Uji, S.Kp., M.Si.')->assertSee('foto-direktur?v=', false);
+
+    // PDF memuat halaman sambutan walau teks sambutan belum diisi.
+    $b = app(BukuAlumniService::class)->susun(2026, untukCetak: true);
+    expect($b['direktur']['foto'])->toEndWith('foto-direktur.jpg');
+    $pdf = $this->get(route('buku.pdf', 2026))->assertOk()->getContent();
+    expect(preg_match_all('/\/Type\s*\/Page[^s]/', $pdf))->toBe(count($b['halaman']));
+
+    $this->actingAs($akademik, 'web')->post(route('buku.direktur'), ['hapus_foto' => '1'])->assertRedirect();
+    Storage::disk('local')->assertMissing(BukuAlumniService::FOTO_DIREKTUR);
+    $this->get(route('buku.foto-direktur'))->assertNotFound();
 });
 
 it('menghormati pilihan alumni menyembunyikan tanggal lahir', function () {

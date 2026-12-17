@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\BukuAlumni;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
+use App\Models\Penandatangan;
+use App\Models\Pengaturan;
 use App\Support\Tanggal;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -12,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Buku alumni per angkatan (SPEC Modul 5): sampul → (sambutan) → daftar isi → halaman prodi,
+ * Buku alumni per angkatan (SPEC Modul 5): sampul → sambutan direktur (foto + nama) → daftar isi → halaman prodi,
  * 2 alumni per halaman (kartu memuat predikat & judul KTI; tanggal wisuda di kepala halaman), urut prodi, predikat (Pujian dulu), lalu nama A–Z (bawaan) atau NIM / urutan SK.
  */
 class BukuAlumniService
@@ -137,10 +139,29 @@ class BukuAlumniService
             ->values();
     }
 
+    /** Berkas foto direktur untuk halaman sambutan (disk local, satu untuk semua buku). */
+    public const FOTO_DIREKTUR = 'buku/foto-direktur.jpg';
+
+    /**
+     * Identitas direktur di halaman sambutan: nama dari pengaturan buku, bawaan penanda tangan direktur aktif di Data Master.
+     *
+     * @return array{nama: ?string, jabatan: string, foto: ?string}
+     */
+    public static function direktur(bool $untukCetak = false): array
+    {
+        $ada = \Storage::disk('local')->exists(self::FOTO_DIREKTUR);
+
+        return [
+            'nama' => Pengaturan::ambil('buku_direktur_nama') ?: Penandatangan::aktif('direktur', null, now())?->nama_gelar,
+            'jabatan' => Pengaturan::ambil('buku_direktur_jabatan') ?: 'Direktur Poltekkes Kemenkes Manado',
+            'foto' => $ada ? ($untukCetak ? \Storage::disk('local')->path(self::FOTO_DIREKTUR) : route('buku.foto-direktur', ['v' => \Storage::disk('local')->lastModified(self::FOTO_DIREKTUR)])) : null,
+        ];
+    }
+
     /**
      * Daftar halaman buku. Nomor halaman = indeks + 1.
      *
-     * @return array{judul: string, tahun: int, sambutan: ?string, halaman: list<array>, daftar_isi: list<array{prodi: string, jurusan: string, halaman: int, jumlah: int}>, jumlah: int}
+     * @return array{judul: string, tahun: int, sambutan: ?string, direktur: array{nama: ?string, jabatan: string, foto: ?string}, halaman: list<array>, daftar_isi: list<array{prodi: string, jurusan: string, halaman: int, jumlah: int}>, jumlah: int}
      */
     public function susun(int $tahun, string $urut = 'nama', bool $untukCetak = false, ?int $gel = null): array
     {
@@ -150,10 +171,8 @@ class BukuAlumniService
         $alumni = $this->alumni($tahun, $urut, $wDipilih?->ids);
         $nomorW = $this->nomorWisuda($tahun);
 
-        $halaman = [['jenis' => 'sampul']];
-        if ($buku?->sambutan) {
-            $halaman[] = ['jenis' => 'sambutan'];
-        }
+        // Halaman sambutan direktur selalu ada (foto + nama direktur), walau teksnya belum diisi.
+        $halaman = [['jenis' => 'sampul'], ['jenis' => 'sambutan']];
         $iDaftar = count($halaman);
         $halaman[] = ['jenis' => 'daftar_isi'];
         $daftar = [];
@@ -192,6 +211,7 @@ class BukuAlumniService
             'gelombang' => $wDipilih ? "Gelombang {$gel} · ".self::labelWisuda($wDipilih) : ($semuaW->count() === 1 ? self::labelWisuda($semuaW[0]) : null),
             'tahunAkademik' => ($wDipilih ? collect([$wDipilih]) : $semuaW)->pluck('tahun_akademik')->filter()->unique()->implode(' & '),
             'sambutan' => $buku?->sambutan,
+            'direktur' => self::direktur($untukCetak),
             'halaman' => $halaman,
             'daftar_isi' => $daftar,
             'jumlah' => $alumni->count(),
