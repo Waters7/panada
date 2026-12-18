@@ -7,6 +7,7 @@ use App\Livewire\Admin\Impor;
 use App\Livewire\Admin\IsiPin;
 use App\Livewire\Admin\LulusanDetail;
 use App\Livewire\Admin\Verifikasi;
+use App\Models\DokumenSk;
 use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Lulusan;
@@ -430,4 +431,35 @@ it('mengingatkan lulusan belum ada PIN per gelombang dengan periode sebelumnya d
     // Setelah PIN gelombang lama lengkap, tanda periode sebelumnya hilang.
     $tertinggal->update(['gelombang_id' => $this->gelombang->id]);
     $this->get(route('admin.dasbor'))->assertDontSee('dari periode sebelumnya');
+});
+
+it('menyimpan dokumen SK lulusan di Data Master; berkas privat hanya untuk petugas data master', function () {
+    Storage::fake('local');
+    $g = GelombangYudisium::create(['nama' => 'Tahap II', 'tahun_akademik' => '2025/2026', 'tanggal_lulus' => '2026-12-07']);
+    $akademik = petugas('admin_direktorat');
+    $pdf = UploadedFile::fake()->create('SK LULUSAN Tahap II.pdf', 900, 'application/pdf');
+
+    Livewire\Livewire::actingAs(petugas('admin_jurusan', 'Gizi'))->test(DataMaster::class)->set('tab', 'sk')
+        ->assertDontSee('Unggah dokumen SK')->call('simpanSk')->assertForbidden();
+
+    Livewire\Livewire::actingAs($akademik)->test(DataMaster::class)->set('tab', 'sk')
+        ->call('simpanSk')->assertHasErrors(['sk.nomor', 'sk.tanggal', 'sk.perihal', 'berkasSk'])
+        ->set('sk', ['gelombang_id' => $g->id, 'jenis' => 'lulusan', 'nomor' => 'HK.02.03/F.XXX/3834/2026', 'tanggal' => '2026-12-17', 'perihal' => 'Penetapan Lulusan Tahap II'])
+        ->set('berkasSk', UploadedFile::fake()->create('bukan.docx', 10))->call('simpanSk')->assertHasErrors('berkasSk')
+        ->set('berkasSk', $pdf)->call('simpanSk')->assertHasNoErrors()
+        ->assertSee('HK.02.03/F.XXX/3834/2026')->assertSee('SK Lulusan')->assertSee('Tahap II · 2026');
+
+    $d = DokumenSk::sole();
+    expect($d->gelombang_id)->toBe($g->id)->and($d->tanggal->toDateString())->toBe('2026-12-17');
+    Storage::disk('local')->assertExists($d->path);
+
+    $this->actingAs($akademik)->get(route('admin.dokumen-sk', $d))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $this->actingAs(petugas('admin_jurusan', 'Gizi'))->get(route('admin.dokumen-sk', $d))->assertOk();     // master.lihat
+    $this->actingAs(petugas('admin_tracer'))->get(route('admin.dokumen-sk', $d))->assertForbidden();
+    auth('web')->logout();
+    $this->get(route('admin.dokumen-sk', $d))->assertRedirect();
+
+    Livewire\Livewire::actingAs($akademik)->test(DataMaster::class)->set('tab', 'sk')->call('hapusSk', $d->id);
+    expect(DokumenSk::count())->toBe(0);
+    Storage::disk('local')->assertMissing($d->path);
 });

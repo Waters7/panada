@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BerkasController;
 use App\Http\Controllers\Admin\CariCepatController;
 use App\Http\Controllers\Admin\CetakDraftController;
 use App\Http\Controllers\Admin\CetakIjazahController;
+use App\Http\Controllers\Admin\DokumenSkController;
 use App\Http\Controllers\Admin\PerbaikanController;
 use App\Http\Controllers\Admin\SumpahController;
 use App\Http\Controllers\Admin\TandaTerimaController;
@@ -77,6 +78,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
     Route::livewire('/monitoring-tanda-terima', Admin\MonitoringTandaTerima::class)->middleware('permission:status.lihat')->name('monitoring-tanda-terima');
     Route::livewire('/status-ijazah', Admin\StatusIjazah::class)->middleware('permission:status.lihat')->name('status');
     Route::livewire('/master', Admin\DataMaster::class)->middleware('permission:master.lihat')->name('master');
+    Route::get('/dokumen-sk/{dokumenSk}', DokumenSkController::class)->middleware('permission:master.lihat')->name('dokumen-sk');
 
     Route::livewire('/bantuan', Admin\Bantuan::class)->middleware('permission:bantuan.kelola')->name('bantuan');
     Route::livewire('/isi-pin', Admin\IsiPin::class)->middleware('permission:pin.isi')->name('isi-pin');

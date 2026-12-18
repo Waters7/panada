@@ -6,7 +6,7 @@
     </div>
 
     <nav class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Bagian data master">
-        @foreach (['gelombang' => 'Gelombang yudisium', 'prodi' => 'Program studi', 'ttd' => 'Penandatangan', 'printer' => 'Profil printer'] as $k => $lbl)
+        @foreach (['gelombang' => 'Gelombang yudisium', 'prodi' => 'Program studi', 'ttd' => 'Penandatangan', 'printer' => 'Profil printer', 'sk' => 'Dokumen SK'] as $k => $lbl)
             <a href="#" wire:click.prevent="$set('tab', '{{ $k }}')" @if ($tab === $k) aria-current="page" @endif>{{ $lbl }}</a>
         @endforeach
     </nav>
@@ -168,6 +168,46 @@
             @empty
                 <p class="text-muted">Belum ada profil printer. Tanpa profil, cetak memakai posisi asli tanpa geser.</p>
             @endforelse
+        </div>
+    @endif
+
+    @if ($tab === 'sk')
+        @if ($boleh)
+            <form wire:submit="simpanSk" class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <h2 class="font-head font-bold text-[18px]">Unggah dokumen SK</h2>
+                    <p class="text-[14px] text-muted">Arsip PDF SK yudisium, SK lulusan, SK wisuda, dan lainnya. Berkas disimpan privat dan hanya bisa dibuka petugas yang boleh melihat data master.</p>
+                </div>
+                <div><label class="lbl" for="skJenis">Jenis SK</label>
+                    <select id="skJenis" wire:model="sk.jenis" class="field">@foreach (\App\Models\DokumenSk::JENIS as $k => $lbl)<option value="{{ $k }}">{{ $lbl }}</option>@endforeach</select></div>
+                <div><label class="lbl" for="skGel">Gelombang</label>
+                    <select id="skGel" wire:model="sk.gelombang_id" class="field"><option value="">— tidak terkait gelombang —</option>@foreach ($gelombang as $g)<option value="{{ $g->id }}">{{ $g->label() }}</option>@endforeach</select></div>
+                <div><label class="lbl" for="skNomor">Nomor SK</label><input id="skNomor" wire:model="sk.nomor" class="field" placeholder="HK.02.03/F.XXX/3834/2026">@error('sk.nomor')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div><label class="lbl" for="skTgl">Tanggal SK</label><input id="skTgl" type="date" wire:model="sk.tanggal" class="field">@error('sk.tanggal')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2"><label class="lbl" for="skPerihal">Tentang</label><input id="skPerihal" wire:model="sk.perihal" class="field" placeholder="Penetapan Lulusan Tahap II ...">@error('sk.perihal')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2"><label class="lbl" for="skBerkas">Berkas PDF (maks. 12 MB)</label><input id="skBerkas" type="file" wire:model="berkasSk" accept="application/pdf" class="field py-2.5">
+                    <p wire:loading wire:target="berkasSk" class="text-[14px] text-muted mt-1">Mengunggah…</p>@error('berkasSk')<p class="err mt-1">{{ $message }}</p>@enderror</div>
+                <div class="sm:col-span-2 lg:col-span-4"><button class="btn-primary btn-sm" wire:loading.attr="disabled" wire:target="berkasSk,simpanSk">Simpan dokumen</button></div>
+            </form>
+        @endif
+        <div class="card p-5 relative overflow-x-auto">
+            <table class="tbl min-w-[860px]">
+                <thead><tr><th>Jenis</th><th>Nomor &amp; tentang</th><th>Tanggal</th><th>Gelombang</th><th>Berkas</th><th></th></tr></thead>
+                <tbody>
+                @forelse ($dokumenSk as $d)
+                    <tr wire:key="sk{{ $d->id }}">
+                        <td class="whitespace-nowrap">{{ $d->jenisLabel() }}</td>
+                        <td><span class="font-semibold">{{ $d->nomor }}</span><br><span class="text-[14px] text-muted">{{ $d->perihal }}</span></td>
+                        <td class="whitespace-nowrap">{{ Tanggal::indo($d->tanggal) }}</td>
+                        <td class="whitespace-nowrap">{{ $d->gelombang?->label() ?? '–' }}</td>
+                        <td><a href="{{ route('admin.dokumen-sk', $d) }}" target="_blank" class="underline inline-flex min-h-[44px] items-center">Buka PDF</a><br><span class="text-[13px] text-muted">{{ number_format($d->ukuran / 1048576, 1, ',', '.') }} MB · diunggah {{ $d->pengunggah?->name ?? '–' }}</span></td>
+                        <td>@if ($boleh)<button type="button" wire:click="hapusSk({{ $d->id }})" wire:confirm="Hapus dokumen SK {{ $d->nomor }}? Berkasnya ikut terhapus." class="underline text-[14px] min-h-[44px]">Hapus</button>@endif</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="text-muted">Belum ada dokumen SK.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
     @endif
 </div>

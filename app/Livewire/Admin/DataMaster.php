@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\TahapSumprof;
+use App\Models\DokumenSk;
 use App\Models\GelombangYudisium;
 use App\Models\Jurusan;
 use App\Models\Penandatangan;
@@ -11,16 +12,21 @@ use App\Models\Prodi;
 use App\Models\ProfilPrinter;
 use App\Support\Tanggal;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\WithFileUploads;
 
 /** Data master (M1). Kelola: super admin & admin direktorat. Lihat: admin jurusan & pimpinan. */
 #[Layout('layouts::panada', ['petugas' => true])]
 #[Title('Data Master')]
 class DataMaster extends KomponenPetugas
 {
+    use WithFileUploads;
+
     #[Url]
     public string $tab = 'gelombang';
 
@@ -39,6 +45,10 @@ class DataMaster extends KomponenPetugas
     public array $printer = ['nama' => '', 'offset_x_mm' => 0, 'offset_y_mm' => 0, 'skala' => 1];
 
     public ?int $printerId = null;
+
+    public array $sk = ['gelombang_id' => '', 'jenis' => 'lulusan', 'nomor' => '', 'tanggal' => null, 'perihal' => ''];
+
+    public $berkasSk = null;
 
     public function mount(): void
     {
@@ -230,6 +240,50 @@ class DataMaster extends KomponenPetugas
         session()->flash('pesan', 'Profil printer disimpan.');
     }
 
+    // ---------- Dokumen SK ----------
+    public function simpanSk(): void
+    {
+        $this->bolehKelola();
+        $data = $this->validate([
+            'sk.gelombang_id' => ['nullable', Rule::exists('gelombang_yudisium', 'id')],
+            'sk.jenis' => ['required', Rule::in(array_keys(DokumenSk::JENIS))],
+            'sk.nomor' => 'required|string|max:100',
+            'sk.tanggal' => 'required|date',
+            'sk.perihal' => 'required|string|max:255',
+            'berkasSk' => 'required|file|mimes:pdf|max:12288',
+        ], [
+            'sk.nomor.required' => 'Nomor SK wajib diisi.',
+            'sk.tanggal.required' => 'Tanggal SK wajib diisi.',
+            'sk.perihal.required' => 'Perihal (tentang) wajib diisi.',
+            'berkasSk.required' => 'Pilih berkas PDF SK.',
+            'berkasSk.mimes' => 'Berkas SK harus PDF.',
+            'berkasSk.max' => 'Berkas SK maksimal 12 MB.',
+        ]);
+        $path = $this->berkasSk->storeAs('dokumen-sk', Str::uuid().'.pdf', 'local');
+        $d = DokumenSk::create([
+            ...$data['sk'],
+            'gelombang_id' => $data['sk']['gelombang_id'] ?: null,
+            'path' => $path,
+            'nama_berkas' => Str::limit($this->berkasSk->getClientOriginalName(), 250, ''),
+            'ukuran' => $this->berkasSk->getSize(),
+            'diunggah_oleh' => $this->petugas()->id,
+        ]);
+        activity()->causedBy($this->petugas())->performedOn($d)->withProperties($d->only(['jenis', 'nomor', 'tanggal']))->log('Unggah dokumen SK');
+        $this->reset('berkasSk');
+        $this->sk = ['gelombang_id' => '', 'jenis' => 'lulusan', 'nomor' => '', 'tanggal' => null, 'perihal' => ''];
+        session()->flash('pesan', 'Dokumen SK disimpan.');
+    }
+
+    public function hapusSk(int $id): void
+    {
+        $this->bolehKelola();
+        $d = DokumenSk::findOrFail($id);
+        Storage::disk('local')->delete($d->path);
+        activity()->causedBy($this->petugas())->withProperties($d->only(['jenis', 'nomor', 'tanggal', 'nama_berkas']))->log('Hapus dokumen SK');
+        $d->delete();
+        session()->flash('pesan', 'Dokumen SK dihapus.');
+    }
+
     public function render()
     {
         return view('livewire.admin.data-master', [
@@ -240,6 +294,7 @@ class DataMaster extends KomponenPetugas
             'penandatangan' => Penandatangan::with('jurusan')->orderBy('jabatan')->orderByDesc('mulai')->get(),
             'jurusan' => Jurusan::orderBy('id')->get(),
             'semuaPrinter' => ProfilPrinter::orderBy('nama')->get(),
+            'dokumenSk' => $this->tab === 'sk' ? DokumenSk::with('gelombang', 'pengunggah')->orderByDesc('tanggal')->orderByDesc('id')->get() : collect(),
         ]);
     }
 }
