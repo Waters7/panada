@@ -61,6 +61,7 @@ class MenuPetugas
                 ['ijazah.cetak', 'admin.cetak-ijazah', 'Cetak Ijazah', 'cetak', 'print ijazah blanko massal siap cetak a4 landscape'],
                 ['ijazah.cetak', 'admin.cetak-draft', 'Cetak Draft', 'cetak', 'print draft ijazah watermark gelombang'],
                 ['tanda_terima.kelola', 'admin.tanda-terima', 'Tanda Terima', 'terima', 'serah ambil wisuda'],
+                ['status.lihat', 'admin.monitoring-tanda-terima', 'Monitoring Tanda Terima', 'terima', 'pantau rekap sudah belum tanda tangan ttd diterima gelombang tahun'],
                 ['perbaikan.kelola', 'admin.perbaikan', 'Perbaikan Ijazah', 'perbaikan', 'salah ralat pin baru'],
             ],
             'Alumni' => [

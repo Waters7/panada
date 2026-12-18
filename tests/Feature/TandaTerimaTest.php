@@ -2,6 +2,7 @@
 
 use App\Enums\TahapIjazah;
 use App\Livewire\Admin\Dasbor;
+use App\Livewire\Admin\MonitoringTandaTerima;
 use App\Livewire\Admin\StatusIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
@@ -265,4 +266,36 @@ it('menampilkan lembar QR isi tanda terima untuk lulusan siap diambil', function
     $this->actingAs($this->akademik)->get(route('admin.tanda-terima.qr'))->assertOk()
         ->assertSee($this->l->nama)->assertSee('QR umum loket');
     $this->actingAs(petugas('admin_jurusan'))->get(route('admin.tanda-terima.qr'))->assertForbidden();
+});
+
+it('memantau siapa yang sudah dan belum tanda tangan tanda terima per tahun dan gelombang', function () {
+    Mail::fake();
+    $this->actingAs($this->akademik)->post(route('admin.tanda-terima.simpan', $this->l), isianLoket())->assertSessionHasNoErrors();
+
+    $lain = Lulusan::where('id', '!=', $this->l->id)->orderBy('id')->get();
+    $isi = $lain[0];
+    $isi->forceFill(['tahap' => TahapIjazah::SiapDiambil])->save();
+    $isi->pengisianTandaTerima()->create(['penerima' => 'sendiri', 'ttd_penerima_path' => 'x.png', 'pemeriksaan_ok' => true]);
+    $siap = $lain[1];
+    $siap->forceFill(['tahap' => TahapIjazah::SiapDiambil])->save();
+    $n = Lulusan::count();
+
+    $this->get(route('admin.monitoring-tanda-terima'))->assertOk()->assertSee('Monitoring tanda terima');
+
+    $uji = Livewire::actingAs($this->akademik)->test(MonitoringTandaTerima::class)
+        ->assertSet('tahun', '2026')
+        ->assertViewHas('total', fn ($t) => $t['n'] === $n && $t['sudah'] === 2 && $t['belum'] === $n - 2
+            && $t['per']['loket'] === 1 && $t['per']['isian'] === 1 && $t['per']['siap'] === 1)
+        ->assertSee('Tahap II')->assertSee('PDF tanda terima');
+
+    $uji->set('status', 'sudah')->assertViewHas('daftar', fn ($d) => $d->pluck('l.id')->sort()->values()->all() === collect([$this->l->id, $isi->id])->sort()->values()->all());
+    $uji->set('status', 'siap')->assertViewHas('daftar', fn ($d) => $d->pluck('l.id')->all() === [$siap->id])->assertSee('Catat penyerahan');
+    $uji->set('status', 'belum')->assertViewHas('daftar', fn ($d) => $d->count() === $n - 2);
+
+    // Admin jurusan hanya melihat jurusannya; tanpa hak tanda terima tidak ada tautan PDF.
+    $kep = petugas('admin_jurusan', 'Keperawatan');
+    $jumlah = Lulusan::whereHas('prodi.jurusan', fn ($q) => $q->where('nama', 'Keperawatan'))->count();
+    Livewire::actingAs($kep)->test(MonitoringTandaTerima::class)
+        ->assertViewHas('total', fn ($t) => $t['n'] === $jumlah)->assertDontSee('PDF tanda terima');
+    $this->actingAs(petugas('admin_tracer'))->get(route('admin.monitoring-tanda-terima'))->assertForbidden();
 });
