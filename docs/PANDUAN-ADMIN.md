@@ -158,6 +158,15 @@ PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya me
 
 `PetugasSeeder` aman dijalankan ulang: akun yang ada hanya diperbarui nama/peran/jurusan, kata sandinya tidak diubah. Untuk menambah petugas, tambahkan baris di `PetugasSeeder::DAFTAR` (pola nama → peran, jurusan) atau buat lewat menu Pengguna.
 
+## Tahun data dan arsip
+
+Menu **Data → Tahun Data**. Tidak ada data yang dihapus; tahun lama tetap dibuka lewat pilihan tahun/gelombang.
+
+1. **Yang belum selesai**: daftar lulusan per sisa pekerjaan. *Unduh rekap Excel* berisi semua lulusan tahun itu (tanpa NIK, PIN, tanggal lahir).
+2. **Buat arsip**: salinan permanen basis data + berkas di `storage/app/private/arsip/{tahun}` (perintah: `php artisan panada:cadangan --arsip=2026`). Salin juga ke luar server.
+3. **Siapkan wadah**: membuat gelombang tahun berikutnya dengan tanggal perkiraan. Admin jurusan sudah bisa memasukkan calon wisudawan. Setelah tanggal yudisium ditetapkan, isi di Data Master dan hapus centang *Tanggal lulus masih perkiraan*.
+4. **Jadikan tahun aktif** setelah pekerjaan tahun berjalan selesai: dasbor, beranda, dan pilihan bawaan pindah ke tahun itu.
+
 ## Survei mitra luar negeri
 
 Menu **Alumni → Survei Mitra**. Instansi mengisi `/survei-mitra` tanpa akun, dalam bahasa Inggris (bawaan), Indonesia, atau Jepang (tautan langsung: `?bahasa=id|en|ja`). Formulir bawaan **ditutup**; tekan *Buka survei* setelah instrumen disahkan pengelola mutu.

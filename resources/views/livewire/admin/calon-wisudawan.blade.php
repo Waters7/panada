@@ -105,7 +105,7 @@
             <div class="card p-5 grid lg:grid-cols-2 gap-5">
                 <div class="space-y-3">
                     <div><label for="cwGel" class="lbl">Setujui ke gelombang yudisium</label>
-                        <select id="cwGel" wire:model="gelombangId" class="field"><option value="">Pilih…</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->calon() ? 'SK belum terbit' : 'yudisium '.Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select>
+                        <select id="cwGel" wire:model="gelombangId" class="field"><option value="">Pilih…</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->calon() ? $g->tanggal_lulus->year.', SK belum terbit' : 'yudisium '.Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select>
                         @error('gelombangId')<p class="err mt-2">{{ $message }}</p>@enderror
                         <p class="text-[13px] text-muted mt-1">Gelombang baru dibuat di <a href="{{ route('admin.master') }}" class="underline">Data Master</a>.</p></div>
                     <button type="button" wire:click="setujui" wire:confirm="Setujui {{ count($pilih) }} calon? Data langsung masuk daftar lulusan gelombang yang dipilih." class="btn-primary" @disabled(! $pilih)>Setujui {{ count($pilih) }} terpilih</button>

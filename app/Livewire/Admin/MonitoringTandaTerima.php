@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\TahapIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
+use App\Support\TahunAktif;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -84,7 +85,7 @@ class MonitoringTandaTerima extends KomponenPetugas
             ->orderByDesc('tanggal_lulus')->orderByDesc('id')->get();
         $daftarTahun = $semuaGelombang->map(fn ($g) => self::tahunGelombang($g))->unique()->sortDesc()->values();
         if ($this->tahun === '' || ! $daftarTahun->contains((int) $this->tahun)) {
-            $this->tahun = (string) ($daftarTahun->first() ?? '');
+            $this->tahun = (string) ($daftarTahun->first(fn ($t) => $t === TahunAktif::ambil()) ?? $daftarTahun->first() ?? '');
         }
         $gelombangTahun = $semuaGelombang->filter(fn ($g) => (string) self::tahunGelombang($g) === $this->tahun)->values();
         if ($this->gelombang !== '' && ! $gelombangTahun->contains('id', (int) $this->gelombang)) {

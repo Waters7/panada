@@ -73,6 +73,7 @@ class SumpahNaskahPdf
     public static function konteksGelombang(GelombangYudisium $g, bool $draf = false): array
     {
         $k = ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
+            'tanpa_tanggal' => $g->tanggal_sementara && ! $g->tanggal_sumpah,
             'judul' => ($draf ? 'DRAF ' : '')."Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::pengaturan();
 
         return $draf ? ['nomor' => [], 'ttd_rohaniwan' => [], 'ttd_direktur' => null, 'draf' => true] + $k : $k;
@@ -113,6 +114,7 @@ class SumpahNaskahPdf
         $agama = self::agama($l->agama);
 
         return match (true) {
+            $k['tanpa_tanggal'] ?? false => 'tanggal yudisium belum ditetapkan',
             ! $agama => 'agama belum diisi',
             ! isset(self::IKRAR[$agama]) => "naskah agama {$agama} belum tersedia",
             ! $l->prodi->organisasi_profesi_id || ! $l->prodi->sumpah_profesi => 'profesi/organisasi profesi prodi belum diatur di Data Master',

@@ -30,6 +30,11 @@
                     <input type="checkbox" wire:model="gel.draft_dibuka" class="w-5 h-5 mt-0.5 accent-teal shrink-0">
                     <span><span class="font-semibold">Buka draft ijazah untuk lulusan gelombang ini</span><br><span class="text-[14px] text-muted">Selama belum dicentang, lulusan melihat "Draft ijazah belum dibuka" dan kesempatan membuka draft tidak terpakai.</span></span>
                 </label>
+                <label class="sm:col-span-2 lg:col-span-4 flex gap-3 items-start rounded-xl border border-line p-3 min-h-[44px]">
+                    <input type="checkbox" wire:model="gel.tanggal_sementara" class="w-5 h-5 mt-0.5 accent-teal shrink-0">
+                    <span><span class="font-semibold">Tanggal lulus masih perkiraan</span><br><span class="text-[14px] text-muted">Untuk wadah tahun berikutnya. Hapus centang setelah tanggal yudisium ditetapkan; nomor SK, tanggal ijazah, dan draft baru bisa diisi sesudahnya.</span></span>
+                </label>
+                @error('gel.tanggal_sementara')<p class="err sm:col-span-2 lg:col-span-4">{{ $message }}</p>@enderror
                 <div class="sm:col-span-2"><label class="lbl" for="gSp">Tahap sumpah profesi (naskah)</label>
                     <select id="gSp" wire:model="gel.tahap_sumprof" class="field">
                         <option value="">— belum ada —</option>
@@ -48,7 +53,7 @@
                     <tr>
                         <td class="font-semibold">{{ $g->nama }}<div class="text-[13px] text-muted">{{ $g->tahun_akademik }}</div></td>
                         <td>{{ $g->nomor_sk ?? '—' }}</td>
-                        <td>{{ Tanggal::indo($g->tanggal_lulus) }}</td>
+                        <td>{{ $g->ketTanggal() }}</td>
                         <td>{{ Tanggal::indo($g->tanggal_ijazah) ?: '—' }}</td>
                         <td>{{ Tanggal::indo($g->tanggal_wisuda) ?: '—' }}</td>
                         <td>@if ($g->draftSiap())<span class="pill bg-teal-soft text-teal-ink">Dibuka</span>@elseif (! $g->tanggal_ijazah)<span class="pill bg-warn-bg text-warn-ink">Isi tanggal ijazah</span>@else<span class="pill bg-cream">Ditutup</span>@endif</td>

@@ -8,6 +8,7 @@ use App\Models\Lulusan;
 use App\Models\PerbaikanIjazah;
 use App\Models\Prodi;
 use App\Rules\PinIjazah;
+use App\Support\TahunAktif;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -48,7 +49,7 @@ class IsiPin extends KomponenPetugas
     {
         // Mulai dari gelombang terlama yang masih ada lulusan belum ber-PIN (periode sebelumnya didahulukan).
         $this->gelombangId ??= $this->pengingatPin()->first()['gelombang']->id
-            ?? GelombangYudisium::orderByDesc('tanggal_lulus')->value('id');
+            ?? TahunAktif::gelombangId();
     }
 
     private function query()

@@ -9,7 +9,7 @@
             @endif
         </div>
         <div class="flex-1 min-w-[220px]">
-            <p class="text-[14px] text-muted">{{ $l->prodi->nama_singkat }} · Jurusan {{ $l->prodi->jurusan->nama }} · {{ $l->gelombang->nama }}</p>
+            <p class="text-[14px] text-muted">{{ $l->prodi->nama_singkat }} · Jurusan {{ $l->prodi->jurusan->nama }} · {{ $l->gelombang->label() }}</p>
             <h1 class="font-serif font-bold text-[30px] sm:text-[34px] leading-tight">{{ $l->nama }}</h1>
             <p class="text-body">NIM {{ $l->nim }}</p>
         </div>

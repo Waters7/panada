@@ -12,7 +12,7 @@ use App\Services\RekapTracer;
 use App\Services\RekapTracerExcel;
 use App\Services\TracerImporter;
 use App\Support\Normalisasi;
-use Illuminate\Support\Facades\DB;
+use App\Support\TahunAktif;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -55,7 +55,7 @@ class Tracer extends KomponenPetugas
 
     public function mount(PengingatTracer $p): void
     {
-        $this->tahun ??= (int) (GelombangYudisium::max(DB::raw('YEAR(tanggal_lulus)')) ?: now()->year);
+        $this->tahun ??= TahunAktif::ambil();
         $this->templat = $p->templat();
     }
 

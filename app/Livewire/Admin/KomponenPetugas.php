@@ -8,6 +8,7 @@ use App\Models\Jurusan;
 use App\Models\Lulusan;
 use App\Models\Prodi;
 use App\Models\User;
+use App\Support\TahunAktif;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -43,7 +44,7 @@ abstract class KomponenPetugas extends Component
             return collect();
         }
 
-        $terbaru = GelombangYudisium::orderByDesc('tanggal_lulus')->orderByDesc('id')->value('id');
+        $terbaru = TahunAktif::gelombangId();
         $gelombang = GelombangYudisium::whereIn('id', $baris->pluck('gelombang_id')->unique())->get()->keyBy('id');
         $prodi = Prodi::whereIn('id', $baris->pluck('prodi_id')->unique())->get(['id', 'nama_singkat', 'kelas', 'urutan'])->keyBy('id');
 

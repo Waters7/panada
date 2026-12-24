@@ -93,7 +93,7 @@ class IntegrasiController extends Controller
     {
         return [
             'id' => $g->id, 'nama' => $g->nama, 'tahun_akademik' => $g->tahun_akademik, 'nomor_sk' => $g->nomor_sk ?: null,
-            'tanggal_sk' => $g->tanggal_sk?->toDateString(), 'tanggal_lulus' => $g->tanggal_lulus?->toDateString(),
+            'tanggal_sk' => $g->tanggal_sk?->toDateString(), 'tanggal_lulus' => $g->tanggal_sementara ? null : $g->tanggal_lulus?->toDateString(),
             'tanggal_ijazah' => $g->tanggal_ijazah?->toDateString(), 'tanggal_wisuda' => $g->tanggal_wisuda?->toDateString(),
         ];
     }

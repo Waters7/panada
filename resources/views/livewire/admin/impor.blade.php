@@ -21,7 +21,7 @@
             <label for="gel" class="lbl">Gelombang yudisium</label>
             <select id="gel" wire:model="gelombangId" class="field">
                 <option value="">Pilih…</option>
-                @foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->calon() ? 'calon (SK belum terbit)' : 'lulus '.Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach
+                @foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->calon() ? $g->tanggal_lulus->year.', calon (SK belum terbit)' : 'lulus '.Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach
             </select>
             @error('gelombangId') <p class="err mt-2">{{ $message }}</p> @enderror
             <p class="text-[13px] text-muted mt-1">Gelombang baru dibuat di <a class="underline" href="{{ route('admin.master') }}">Data Master</a>.</p>

@@ -24,7 +24,7 @@
             <section class="card p-5 space-y-3">
                 <h2 class="font-head font-extrabold text-[18px]">Tanggal & nomor naskah per gelombang</h2>
                 <div><label for="pGel" class="lbl">Gelombang</label>
-                    <select id="pGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $x)<option value="{{ $x->id }}">{{ $x->nama }} · yudisium {{ \App\Support\Tanggal::indo($x->tanggal_lulus) }}</option>@endforeach</select></div>
+                    <select id="pGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $x)<option value="{{ $x->id }}">{{ $x->nama }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select></div>
                 <div><label for="pTgl" class="lbl">Tanggal pengambilan sumpah</label>
                     <input id="pTgl" type="date" wire:model="tanggalSumpah" class="field">
                     <p class="text-[13px] text-muted mt-1">Kosongkan bila sama dengan tanggal yudisium ({{ \App\Support\Tanggal::indo($gelombang?->tanggal_lulus) }}).</p>

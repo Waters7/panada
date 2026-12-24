@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\TahapIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Prodi;
+use App\Support\TahunAktif;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -35,7 +36,7 @@ class CetakDraft extends KomponenPetugas
 
     public function mount(): void
     {
-        $this->gelombangId ??= GelombangYudisium::orderByDesc('tanggal_lulus')->value('id');
+        $this->gelombangId ??= TahunAktif::gelombangId();
     }
 
     public function render()

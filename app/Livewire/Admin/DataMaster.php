@@ -64,7 +64,7 @@ class DataMaster extends KomponenPetugas
     public function kosongkanGel(): void
     {
         $this->gelId = null;
-        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null, 'draft_dibuka' => false, 'tahap_sumprof' => ''];
+        $this->gel = ['nama' => '', 'tahun_akademik' => '', 'nomor_sk' => '', 'tanggal_sk' => null, 'tanggal_lulus' => null, 'tanggal_sementara' => false, 'tanggal_ijazah' => null, 'tanggal_wisuda' => null, 'batas_verifikasi' => null, 'draft_dibuka' => false, 'tahap_sumprof' => ''];
     }
 
     public function ubahGel(int $id): void
@@ -91,6 +91,11 @@ class DataMaster extends KomponenPetugas
             'gel.tanggal_wisuda' => 'nullable|date',
             'gel.batas_verifikasi' => 'nullable|date',
             'gel.draft_dibuka' => 'boolean',
+            'gel.tanggal_sementara' => ['boolean', function ($a, $v, $gagal) {
+                if ($v && (filled($this->gel['nomor_sk'] ?? null) || filled($this->gel['tanggal_ijazah'] ?? null) || ($this->gel['draft_dibuka'] ?? false))) {
+                    $gagal('Tetapkan tanggal lulus dulu (hapus centang perkiraan) sebelum mengisi nomor SK, tanggal ijazah, atau membuka draft.');
+                }
+            }],
             'gel.tahap_sumprof' => ['nullable', Rule::enum(TahapSumprof::class)],
         ], [
             'gel.tanggal_ijazah.required_if' => 'Isi tanggal ijazah sebelum membuka draft untuk lulusan.',
@@ -100,6 +105,7 @@ class DataMaster extends KomponenPetugas
         ])['gel'];
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
         $data['draft_dibuka'] = (bool) ($data['draft_dibuka'] ?? false);
+        $data['tanggal_sementara'] = (bool) ($data['tanggal_sementara'] ?? false);
         $g = GelombangYudisium::updateOrCreate(['id' => $this->gelId], $data);
         if ($g->wasChanged('tahap_sumprof') || ($g->wasRecentlyCreated && $g->tahap_sumprof)) {
             activity()->causedBy($this->petugas())->performedOn($g)

@@ -63,8 +63,8 @@ class CalonWisudawan extends KomponenPetugas
         if (! isset(Calon::STATUS[$this->status])) {
             $this->status = $this->petugas()->can('calon.validasi') ? 'diajukan' : 'draf';
         }
-        // Bawaan: gelombang yang SK-nya belum terbit.
-        $this->gelombangId = GelombangYudisium::orderByDesc('tanggal_lulus')->get()->first(fn ($g) => $g->calon())?->id;
+        // Bawaan: gelombang terdekat yang SK-nya belum terbit.
+        $this->gelombangId = GelombangYudisium::orderBy('tanggal_lulus')->get()->first(fn ($g) => $g->calon())?->id;
     }
 
     public function updated(string $prop): void

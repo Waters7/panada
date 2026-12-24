@@ -13,7 +13,7 @@
 
     <form method="GET" class="card p-4 flex flex-wrap gap-3 items-end">
         <div><label for="mGel" class="lbl text-[13px]">Gelombang</label>
-            <select id="mGel" name="gel" class="field min-h-[44px] w-auto pr-8" onchange="this.form.submit()">@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}" @selected($gel?->id === $g->id)>{{ $g->nama }} · wisuda {{ Tanggal::indo($g->tanggal_wisuda) }}</option>@endforeach</select></div>
+            <select id="mGel" name="gel" class="field min-h-[44px] w-auto pr-8" onchange="this.form.submit()">@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}" @selected($gel?->id === $g->id)>{{ $g->nama }} · {{ $g->tanggal_wisuda ? 'wisuda '.Tanggal::indo($g->tanggal_wisuda) : $g->tanggal_lulus->year.', wisuda belum dijadwalkan' }}</option>@endforeach</select></div>
         <div><label for="mProdi" class="lbl text-[13px]">Program studi</label>
             <select id="mProdi" name="prodi" class="field min-h-[44px] w-auto pr-8" onchange="this.form.submit()"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}" @selected($prodi === $p->id)>{{ $p->nama_singkat }}</option>@endforeach</select></div>
         <p class="text-[15px] ml-auto"><b>{{ $bisa->count() }}</b> siap dicatat · <b>{{ $tidak->count() }}</b> belum bisa · <b>{{ $sudah }}</b> sudah diterima</p>

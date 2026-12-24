@@ -82,6 +82,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
     Route::livewire('/checklist', Admin\ChecklistGelombang::class)->middleware('permission:status.lihat')->name('checklist');
     Route::livewire('/monitoring-tanda-terima', Admin\MonitoringTandaTerima::class)->middleware('permission:status.lihat')->name('monitoring-tanda-terima');
     Route::livewire('/status-ijazah', Admin\StatusIjazah::class)->middleware('permission:status.lihat')->name('status');
+    Route::livewire('/tahun-data', Admin\TahunData::class)->middleware('permission:master.lihat')->name('tahun-data');
     Route::livewire('/master', Admin\DataMaster::class)->middleware('permission:master.lihat')->name('master');
     Route::get('/dokumen-sk/{dokumenSk}', DokumenSkController::class)->middleware('permission:master.lihat')->name('dokumen-sk');
 

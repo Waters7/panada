@@ -6,6 +6,7 @@ use App\Enums\TahapIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Services\IjazahMerge;
+use App\Support\TahunAktif;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -82,7 +83,7 @@ class ChecklistGelombang extends KomponenPetugas
     {
         $per = $this->lulusan()->toBase()->selectRaw('gelombang_id, count(*) n, sum(tahap = ?) selesai', [TahapIjazah::Diterima->value])->groupBy('gelombang_id')->get()->keyBy('gelombang_id');
         $semuaGelombang = GelombangYudisium::whereIn('id', $per->keys())->orderByDesc('tanggal_lulus')->get();
-        $gelombang = $semuaGelombang->firstWhere('id', $this->gelombangId) ?? $semuaGelombang->first();
+        $gelombang = $semuaGelombang->firstWhere('id', $this->gelombangId) ?? $semuaGelombang->first(fn ($g) => $g->tanggal_lulus->year === TahunAktif::ambil()) ?? $semuaGelombang->first();
         $this->gelombangId = $gelombang?->id;
 
         $semua = $this->lulusan()->with('prodi.jurusan', 'gelombang')->where('gelombang_id', $this->gelombangId)

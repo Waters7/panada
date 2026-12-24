@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\GelombangYudisium;
 use App\Models\ImporYudisium;
 use App\Services\YudisiumImporter;
+use App\Support\TahunAktif;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -26,7 +27,7 @@ class Impor extends KomponenPetugas
 
     public function mount(): void
     {
-        $this->gelombangId = GelombangYudisium::latest('tanggal_lulus')->value('id');
+        $this->gelombangId = TahunAktif::gelombangId();
     }
 
     public function impor(YudisiumImporter $importer): void

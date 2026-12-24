@@ -7,6 +7,7 @@ use App\Models\Lulusan;
 use App\Models\Prodi;
 use App\Models\TracerImport;
 use App\Models\TracerJawaban;
+use App\Support\TahunAktif;
 use App\Support\Tanggal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -43,7 +44,7 @@ class DataAlumni extends KomponenPetugas
 
     public function mount(): void
     {
-        $this->tahun ??= (int) (GelombangYudisium::max('tanggal_lulus') ? substr((string) GelombangYudisium::max('tanggal_lulus'), 0, 4) : now()->year);
+        $this->tahun ??= TahunAktif::ambil();
         if ($this->nikLengkap()) {
             activity()->causedBy($this->petugas())->withProperties(['tahun' => $this->tahun])->log('Membuka Data Alumni dengan NIK lengkap');
         }

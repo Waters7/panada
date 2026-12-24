@@ -27,6 +27,7 @@ const MATRIKS = [
     'admin.status' => 'sdjp',
     'admin.checklist' => 'sdjp',
     'admin.master' => 'sdjp',
+    'admin.tahun-data' => 'sdjp',
     'admin.verifikasi' => 'sdj',
     'admin.impor' => 'sd',
     'admin.impor.template' => 'sdj',

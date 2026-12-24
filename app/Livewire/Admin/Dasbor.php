@@ -7,8 +7,8 @@ use App\Models\Jurusan;
 use App\Models\Prodi;
 use App\Services\RekapDasbor;
 use App\Support\MenuPetugas;
+use App\Support\TahunAktif;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -42,7 +42,7 @@ class Dasbor extends KomponenPetugas
 
             return;
         }
-        $this->tahun ??= (int) (GelombangYudisium::max(DB::raw('YEAR(tanggal_lulus)')) ?: now()->year);
+        $this->tahun ??= TahunAktif::ambil();
         $this->jurusan = $this->jurusanTerkunci() ?? $this->jurusan;
     }
 

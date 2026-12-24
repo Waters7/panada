@@ -6,6 +6,7 @@ use App\Enums\TahapIjazah;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Support\Normalisasi;
+use App\Support\TahunAktif;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -13,8 +14,8 @@ class BerandaController extends Controller
 {
     public function index(): View
     {
-        $gelombang = GelombangYudisium::latest('tanggal_lulus')->first();
-        $tahun = $gelombang?->tanggal_lulus?->year ?? now()->year;
+        $tahun = TahunAktif::ambil();
+        $gelombang = GelombangYudisium::whereYear('tanggal_lulus', $tahun)->where('tanggal_sementara', false)->latest('tanggal_lulus')->first();
 
         $angka = [
             'lulusan' => Lulusan::whereHas('gelombang', fn ($g) => $g->whereYear('tanggal_lulus', $tahun))->count(),
@@ -28,7 +29,7 @@ class BerandaController extends Controller
             'gelombang' => $gelombang,
             'tahun' => $tahun,
             'angka' => $angka,
-            'semuaGelombang' => GelombangYudisium::orderByDesc('tanggal_lulus')->take(3)->get(),
+            'semuaGelombang' => GelombangYudisium::where('tanggal_sementara', false)->orderByDesc('tanggal_lulus')->take(3)->get(),
         ]);
     }
 

@@ -8,6 +8,7 @@ use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Models\Prodi;
 use App\Services\TandaTerimaService;
+use App\Support\TahunAktif;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,8 @@ class TandaTerimaMassalController extends Controller
 
     public function form(Request $r): View
     {
-        $gel = GelombangYudisium::find($r->integer('gel')) ?? GelombangYudisium::orderBy('tanggal_lulus')->first();
+        $gel = GelombangYudisium::find($r->integer('gel')) ?? GelombangYudisium::whereYear('tanggal_lulus', TahunAktif::ambil())->orderBy('tanggal_lulus')->first()
+            ?? GelombangYudisium::orderBy('tanggal_lulus')->first();
         $semua = $gel ? Lulusan::with('prodi')->where('gelombang_id', $gel->id)
             ->when($r->integer('prodi'), fn ($q, $p) => $q->where('prodi_id', $p))->get()
             ->sortBy([fn ($a, $b) => $a->prodi->urutan <=> $b->prodi->urutan, fn ($a, $b) => strcmp($a->nama, $b->nama)])->values() : collect();

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\GelombangYudisium;
 use App\Models\Prodi;
 use App\Services\SumpahNaskahPdf;
+use App\Support\TahunAktif;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -31,8 +32,7 @@ class SumpahAlumni extends KomponenPetugas
 
     public function mount(): void
     {
-        $terbaru = GelombangYudisium::orderByDesc('tanggal_lulus')->first();
-        $this->tahun ??= $terbaru ? (int) $terbaru->tanggal_lulus->format('Y') : (int) now()->format('Y');
+        $this->tahun ??= TahunAktif::ambil();
         $this->pilihGelombangBawaan();
     }
 

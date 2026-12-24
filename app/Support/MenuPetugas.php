@@ -75,6 +75,7 @@ class MenuPetugas
             'Data' => [
                 ['calon.input|calon.validasi', 'admin.calon', 'Calon Wisudawan', 'pengguna', 'input tambah calon yudisium wisuda validasi ajukan jurusan'],
                 ['impor.yudisium', 'admin.impor', 'Impor Yudisium', 'impor', 'excel unggah sk'],
+                ['master.lihat', 'admin.tahun-data', 'Tahun Data', 'buku', 'arsip tahun aktif 2026 2027 wadah beres sisa rekap'],
                 ['master.lihat', 'admin.master', 'Data Master', 'master', 'prodi jurusan penandatangan gelombang'],
             ],
             'Pengaturan' => [

@@ -12,7 +12,8 @@ use Symfony\Component\Process\Process;
  */
 class Cadangan extends Command
 {
-    protected $signature = 'panada:cadangan {--berkas : Sertakan berkas privat (tanda tangan, foto, bukti, tanda terima)}';
+    protected $signature = 'panada:cadangan {--berkas : Sertakan berkas privat (tanda tangan, foto, bukti, tanda terima)}
+        {--arsip= : Tahun; simpan permanen di folder arsip tahun itu, lengkap dengan berkas, tanpa memangkas cadangan lama}';
 
     protected $description = 'Cadangkan basis data PANADA (dan berkas privat) lalu hapus cadangan lama';
 
@@ -24,7 +25,14 @@ class Cadangan extends Command
 
             return self::FAILURE;
         }
-        $folder = rtrim(config('panada.cadangan.folder'), '/\\');
+        $arsip = (string) $this->option('arsip');
+        if ($arsip !== '' && ! preg_match('/^20\d{2}$/', $arsip)) {
+            $this->error('Tahun arsip harus 4 angka, mis. --arsip=2026.');
+
+            return self::FAILURE;
+        }
+        $cadangan = rtrim(config('panada.cadangan.folder'), '/\\');
+        $folder = $arsip !== '' ? rtrim(config('panada.cadangan.arsip'), '/\\')."/{$arsip}" : $cadangan;
         if (! is_dir($folder) && ! mkdir($folder, 0700, true)) {
             $this->error("Folder cadangan tidak bisa dibuat: {$folder}");
 
@@ -57,10 +65,16 @@ class Cadangan extends Command
         }
         $this->info('Basis data: '.basename($sql).' ('.number_format(filesize($sql) / 1024, 0, ',', '.').' KB)');
 
-        if ($this->option('berkas')) {
+        if ($this->option('berkas') || $arsip !== '') {
             $zip = "{$folder}/panada-berkas-{$cap}.zip";
-            $n = $this->arsipkan(storage_path('app/private'), $zip, [$folder, storage_path('app/private/import')]);
+            $n = $this->arsipkan(storage_path('app/private'), $zip, [$cadangan, config('panada.cadangan.arsip'), storage_path('app/private/import')]);
             $this->info("Berkas privat: {$n} berkas → ".basename($zip));
+        }
+
+        if ($arsip !== '') {
+            Log::info('Arsip PANADA selesai', ['tahun' => $arsip, 'berkas' => basename($sql)]);
+
+            return self::SUCCESS;
         }
 
         $hapus = 0;

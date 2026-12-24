@@ -7,6 +7,7 @@ use App\Models\OrganisasiProfesi;
 use App\Models\Penandatangan;
 use App\Models\Pengaturan;
 use App\Services\SumpahNaskahPdf;
+use App\Support\TahunAktif;
 use App\Support\TandaTangan;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -44,7 +45,7 @@ class SumpahPengaturan extends KomponenPetugas
             $this->rohaniwan[$ag] = (string) Pengaturan::ambil("sumprof_rohaniwan_{$ag}");
         }
         $this->wakilOp = OrganisasiProfesi::pluck('wakil_nama', 'id')->map(fn ($n) => (string) $n)->all();
-        $this->gelombangId ??= GelombangYudisium::orderByDesc('tanggal_lulus')->value('id');
+        $this->gelombangId ??= TahunAktif::gelombangId();
         $this->muatGelombang();
     }
 

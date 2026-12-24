@@ -34,7 +34,7 @@ class IjazahMerge
             'NIM' => $l->nim,
             'TEMPAT_LAHIR' => $l->tempat_lahir,
             'TGL_LAHIR' => Tanggal::indo($l->tanggalLahir()),
-            'TGL_LULUS' => Tanggal::indo($g->tanggal_lulus),
+            'TGL_LULUS' => $g->tanggal_sementara ? null : Tanggal::indo($g->tanggal_lulus),
             'PRODI_RESMI' => $p->nama_resmi,
             'GELAR' => $p->gelar,
             'KOTA' => $pt?->kota,

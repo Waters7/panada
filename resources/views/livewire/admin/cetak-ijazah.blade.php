@@ -18,7 +18,7 @@
 
     <section class="card p-5 grid sm:grid-cols-3 gap-3">
         <div><label for="ciGel" class="lbl">Gelombang</label>
-            <select id="ciGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ \App\Support\Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select></div>
+            <select id="ciGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->ketTanggal() }}</option>@endforeach</select></div>
         <div><label for="ciProdi" class="lbl">Program studi</label>
             <select id="ciProdi" wire:model.live="prodi" class="field"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}">{{ $p->nama_singkat }}</option>@endforeach</select></div>
         <div><label for="ciCari" class="lbl">Cari nama atau NIM</label><input id="ciCari" wire:model.live.debounce.300ms="cari" class="field"></div>

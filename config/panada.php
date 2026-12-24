@@ -36,6 +36,8 @@ return [
     'cadangan' => [
         'mysqldump' => env('PANADA_MYSQLDUMP', 'mysqldump'),
         'simpan_hari' => (int) env('PANADA_CADANGAN_HARI', 14),
+        // Arsip permanen per tahun (panada:cadangan --arsip=2026); tidak ikut dipangkas.
+        'arsip' => env('PANADA_ARSIP_DIR', storage_path('app/private/arsip')),
         'folder' => env('PANADA_CADANGAN_DIR', storage_path('app/private/cadangan')),
     ],
 

@@ -29,7 +29,7 @@ class BukuAlumniService
         $jumlah = Lulusan::join('gelombang_yudisium as g', 'g.id', '=', 'lulusan.gelombang_id')
             ->selectRaw('YEAR(g.tanggal_lulus) as tahun, count(*) as n')->groupBy('tahun')->pluck('n', 'tahun');
         $buku = BukuAlumni::all()->keyBy('tahun_lulus');
-        $tahun = collect(GelombangYudisium::selectRaw('distinct YEAR(tanggal_lulus) as t')->pluck('t'))
+        $tahun = collect(GelombangYudisium::where(fn ($q) => $q->where('tanggal_sementara', false)->orHas('lulusan'))->selectRaw('distinct YEAR(tanggal_lulus) as t')->pluck('t'))
             ->merge($buku->keys())->map(fn ($t) => (int) $t)->unique()->sortDesc()->values();
 
         $perGel = Lulusan::selectRaw('gelombang_id, count(*) as n')->groupBy('gelombang_id')->pluck('n', 'gelombang_id');

@@ -2,15 +2,14 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\GelombangYudisium;
 use App\Models\OrganisasiProfesi;
 use App\Models\Prodi;
 use App\Models\SumpahAcara;
 use App\Models\SumpahPeserta;
 use App\Services\SumpahNaskahPdf;
 use App\Services\SumpahService;
+use App\Support\TahunAktif;
 use App\Support\TandaTangan;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -52,7 +51,7 @@ class Sumpah extends KomponenPetugas
             'waktu' => now()->addMonth()->setTime(9, 0)->format('Y-m-d\TH:i'),
             'tempat' => 'Aula Poltekkes Kemenkes Manado',
             'pejabat' => '',
-            'tahun_lulus' => (int) (GelombangYudisium::max(DB::raw('YEAR(tanggal_lulus)')) ?: now()->year),
+            'tahun_lulus' => TahunAktif::ambil(),
             'prodi_ids' => Prodi::where('wajib_sumpah', true)->orWhereNotNull('organisasi_profesi_id')->pluck('id')->map(fn ($i) => (string) $i)->all(),
             'rohaniawan' => array_fill_keys(SumpahService::AGAMA, ''),
             'nomor_naskah' => array_fill_keys(array_keys(SumpahNaskahPdf::IKRAR), ''),

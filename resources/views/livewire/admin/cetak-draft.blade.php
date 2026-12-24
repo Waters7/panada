@@ -7,7 +7,7 @@
 
     <section class="card p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div><label for="cGel" class="lbl">Gelombang</label>
-            <select id="cGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ \App\Support\Tanggal::indo($g->tanggal_lulus) }}</option>@endforeach</select></div>
+            <select id="cGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->ketTanggal() }}</option>@endforeach</select></div>
         <div><label for="cProdi" class="lbl">Program studi</label>
             <select id="cProdi" wire:model.live="prodi" class="field"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}">{{ $p->nama_singkat }}</option>@endforeach</select></div>
         <div><label for="cStatus" class="lbl">Status verifikasi</label>
