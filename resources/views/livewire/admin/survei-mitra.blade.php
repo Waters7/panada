@@ -14,6 +14,7 @@
             <p class="text-[15px] break-all">{{ $tautan }}</p>
             <div class="flex flex-wrap gap-2.5">
                 <button type="button" class="btn-outline btn-sm" x-on:click="navigator.clipboard.writeText(@js($tautan)).then(() => { disalin = true; setTimeout(() => disalin = false, 2000) })"><span x-text="disalin ? 'Tersalin' : 'Salin tautan'">Salin tautan</span></button>
+                <a href="{{ route('admin.survei.qr') }}" target="_blank" class="btn-outline btn-sm">Cetak / unduh QR</a>
                 @if ($dibuka || $kelola)<a href="{{ $tautan }}" target="_blank" class="btn-outline btn-sm">{{ $dibuka ? 'Buka formulir' : 'Pratinjau formulir' }}</a>@endif
                 @if ($kelola)<button type="button" wire:click="ubahStatus" class="{{ $dibuka ? 'btn-outline' : 'btn-primary' }} btn-sm" @if ($dibuka) wire:confirm="Tutup survei? Instansi tidak bisa mengirim jawaban sampai dibuka lagi." @endif>{{ $dibuka ? 'Tutup survei' : 'Buka survei' }}</button>@endif
             </div>

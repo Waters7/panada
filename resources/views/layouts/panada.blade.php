@@ -2,6 +2,7 @@
 @php
     $staf = auth('web')->user();
     $lulusan = auth('lulusan')->user();
+    $menuSurvei = ! $lulusan && \App\Models\SurveiMitra::dibuka();   // untuk instansi mitra, selama survei dibuka
     // Menu samping kiri untuk petugas di halaman kerja petugas (dan buku alumni).
     $samping = $staf && ($petugas || request()->routeIs('buku.*'));
     // Menu samping lulusan di halaman lulusan, buku alumni, dan cek status miliknya.
@@ -39,6 +40,7 @@
             <a href="{{ route('beranda') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Beranda</a>
             <a href="{{ route('cek-status') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Cek Status</a>
             <a href="{{ route('bantuan') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Bantuan</a>
+            @if ($menuSurvei)<a href="{{ route('survei-mitra') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Survei Mitra</a>@endif
             @if ($staf)
                 <a href="{{ route('admin.dasbor') }}" class="px-3 py-2.5 rounded-lg hover:bg-cream">Ruang Petugas</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-outline btn-sm ml-2">Keluar</button></form>
@@ -64,6 +66,7 @@
         <a href="{{ route('beranda') }}" class="block py-3 border-b border-line">Beranda</a>
         <a href="{{ route('cek-status') }}" class="block py-3 border-b border-line">Cek Status Ijazah</a>
         <a href="{{ route('bantuan') }}" class="block py-3 border-b border-line">Bantuan</a>
+        @if ($menuSurvei)<a href="{{ route('survei-mitra') }}" class="block py-3 border-b border-line">Survei Mitra <span lang="en" class="font-normal text-muted">/ Partner Survey</span></a>@endif
         @if ($staf)
             <p class="pt-3 pb-1 text-[13px] text-muted">Petugas · {{ $staf->name }}</p>
             <button type="button" x-on:click="buka = false; $dispatch('buka-cari')" class="w-full min-h-[48px] flex items-center gap-2 px-3 my-1 rounded-xl border border-line bg-field text-muted font-sans font-normal">

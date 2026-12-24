@@ -162,6 +162,7 @@ PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya me
 
 Menu **Alumni → Survei Mitra**. Instansi mengisi `/survei-mitra` tanpa akun, dalam bahasa Inggris (bawaan), Indonesia, atau Jepang (tautan langsung: `?bahasa=id|en|ja`). Formulir bawaan **ditutup**; tekan *Buka survei* setelah instrumen disahkan pengelola mutu.
 
+- Poster A4 dan PNG QR: tombol *Cetak / unduh QR*. Selama survei dibuka, menu **Survei Mitra** tampil di menu utama dan beranda.
 - Indeks Kepuasan = jumlah skor valid butir 1–11 ÷ (5 × jawaban valid) × 100%. Butir 12 dilaporkan terpisah. N/A tidak dihitung.
 - Hak `survei.lihat`: lihat hasil (admin jurusan hanya prodi jurusannya). Hak `survei.kelola`: buka/tutup dan hapus jawaban.
 

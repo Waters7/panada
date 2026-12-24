@@ -42,6 +42,7 @@ return [
         'saran' => '4. Please share suggestions and recommendations for improving educational quality and readiness for international employment.',
     ],
     'kirim' => 'Submit response',
+    'pindai' => 'Scan to take the survey. No account needed.',
     'galat' => [
         'periksa' => 'Please check the highlighted fields below.',
         'tutup' => 'The survey is currently closed. Your response was not saved.',

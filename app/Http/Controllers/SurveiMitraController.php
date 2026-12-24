@@ -40,6 +40,19 @@ class SurveiMitraController extends Controller
         ]);
     }
 
+    /** Poster A4 berisi QR formulir untuk dicetak atau diunduh petugas. */
+    public function qr(Request $r): View
+    {
+        $b = $r->query('bahasa');
+        $b = is_string($b) && isset(SurveiMitra::BAHASA[$b]) ? $b : '';
+
+        return view('admin.survei-mitra-qr', [
+            'bahasa' => $b,
+            'tautan' => route('survei-mitra', array_filter(['bahasa' => $b])),
+            'dibuka' => SurveiMitra::dibuka(),
+        ]);
+    }
+
     public function kirim(Request $r): RedirectResponse
     {
         $bahasa = $this->bahasa($r);

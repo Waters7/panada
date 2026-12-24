@@ -99,6 +99,29 @@
         </div>
     </section>
 
+    @if (\App\Models\SurveiMitra::dibuka())
+        <section class="max-w-[1240px] mx-auto px-4 sm:px-6 pt-12" aria-labelledby="surveiMitra">
+            <div class="card p-5 sm:p-8 flex flex-wrap items-center gap-5 sm:gap-8">
+                <figure class="mx-auto sm:mx-0 text-center">
+                    <img src="{{ \App\Support\Qr::dataUri(route('survei-mitra'), 180) }}" alt="QR menuju survei institusi mitra" class="w-[180px] h-[180px] bg-white rounded-xl p-2">
+                    <figcaption class="mt-2 text-[14px] text-muted">Pindai <span lang="en">/ Scan</span></figcaption>
+                </figure>
+                <div class="flex-[1_1_320px] space-y-4">
+                    <div>
+                        <h2 id="surveiMitra" class="h2">Survei institusi mitra</h2>
+                    <p class="mt-2 text-body">Untuk institusi luar negeri yang menerima mahasiswa magang atau mempekerjakan lulusan kami. Tanpa akun.</p>
+                    <p lang="en" class="mt-1 text-body">For overseas institutions hosting our interns or employing our graduates. No account needed.</p>
+                    </div>
+                    <div class="grid sm:flex sm:flex-wrap gap-2.5">
+                    <a href="{{ route('survei-mitra') }}" lang="en" class="btn-primary">Take the survey</a>
+                        <a href="{{ route('survei-mitra', ['bahasa' => 'ja']) }}" lang="ja" class="btn-outline">日本語</a>
+                    <a href="{{ route('survei-mitra', ['bahasa' => 'id']) }}" class="btn-outline">Indonesia</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
     <section class="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
         <h2 class="h2 mb-5">Pengumuman</h2>
         <div class="grid md:grid-cols-3 gap-4">

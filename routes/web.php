@@ -88,6 +88,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
     Route::livewire('/bantuan', Admin\Bantuan::class)->middleware('permission:bantuan.kelola')->name('bantuan');
     Route::livewire('/isi-pin', Admin\IsiPin::class)->middleware('permission:pin.isi')->name('isi-pin');
     Route::livewire('/survei-mitra', Admin\SurveiMitra::class)->middleware('permission:survei.lihat')->name('survei');
+    Route::get('/survei-mitra/qr', [SurveiMitraController::class, 'qr'])->middleware('permission:survei.lihat')->name('survei.qr');
     Route::livewire('/data-alumni', Admin\DataAlumni::class)->middleware('permission:alumni.data')->name('data-alumni');
     Route::livewire('/calon-wisudawan', Admin\CalonWisudawan::class)->middleware('permission:calon.input|calon.validasi')->name('calon');
     Route::get('/impor/template-calon.xlsx', [BerkasController::class, 'templateImpor'])->middleware('permission:impor.yudisium|calon.input')->name('impor.template');

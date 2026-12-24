@@ -4,6 +4,7 @@ use App\Livewire\Admin\SurveiMitra as Halaman;
 use App\Models\Pengaturan;
 use App\Models\Prodi;
 use App\Models\SurveiMitra;
+use App\Support\Qr;
 use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -125,4 +126,18 @@ it('menampilkan formulir dalam bahasa Indonesia, Inggris, dan Jepang dengan bawa
 
     $kunci = fn ($b) => array_keys(Arr::dot(require lang_path("$b/survei.php")));
     expect($kunci('en'))->toBe($kunci('id'))->and($kunci('ja'))->toBe($kunci('id'));
+});
+
+it('menampilkan menu survei hanya selama dibuka dan menyediakan poster QR per bahasa', function () {
+    $this->get(route('beranda'))->assertOk()->assertDontSee('Survei Mitra')->assertDontSee('Take the survey');
+    bukaSurvei();
+    $this->get(route('beranda'))->assertSee('Survei Mitra')->assertSee('Take the survey')
+        ->assertSee(Qr::dataUri(route('survei-mitra'), 180), false);
+
+    $this->get(route('admin.survei.qr'))->assertRedirect(route('login'));
+    $this->actingAs(petugas('pimpinan'));
+    $this->get(route('admin.survei.qr'))->assertOk()->assertSee('No account needed')->assertSee('アカウント登録は不要です')
+        ->assertSee(Qr::dataUri(route('survei-mitra'), 600), false);
+    $this->get(route('admin.survei.qr', ['bahasa' => 'ja']))->assertDontSee('No account needed')
+        ->assertSee(Qr::dataUri(route('survei-mitra', ['bahasa' => 'ja']), 600), false);
 });

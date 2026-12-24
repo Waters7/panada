@@ -42,6 +42,7 @@ return [
         'saran' => '4. Saran dan rekomendasi untuk peningkatan kualitas pendidikan dan kesiapan kerja internasional.',
     ],
     'kirim' => 'Kirim jawaban',
+    'pindai' => 'Pindai untuk mengisi survei. Tanpa akun.',
     'galat' => [
         'periksa' => 'Periksa kembali isian yang ditandai di bawah.',
         'tutup' => 'Survei sedang ditutup. Jawaban belum tersimpan.',
