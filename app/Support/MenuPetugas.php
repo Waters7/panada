@@ -66,6 +66,7 @@ class MenuPetugas
             ],
             'Alumni' => [
                 ['tracer.kelola', 'admin.tracer', 'Tracer Study', 'tracer', 'kuesioner pengingat rekap'],
+                ['survei.lihat', 'admin.survei', 'Survei Mitra', 'tracer', 'kepuasan pengguna lulusan magang luar negeri instansi institusi kuesioner'],
                 ['alumni.data', 'admin.data-alumni', 'Data Alumni', 'pengguna', 'daftar lulusan nik kontak whatsapp email tracer yudisium wisuda'],
                 ['sumpah.kelola', 'admin.sumpah', 'Sumpah Profesi', 'sumpah', 'naskah cetak alumni gelombang'],
                 ['sumpah.kelola', 'admin.sumpah.pengaturan', 'Format Sumprof', 'master', 'pengaturan rohaniwan organisasi profesi tanda tangan direktur nomor'],

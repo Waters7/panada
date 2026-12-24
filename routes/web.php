@@ -16,6 +16,7 @@ use App\Http\Controllers\GantiSandiController;
 use App\Http\Controllers\Lulusan\AuthController;
 use App\Http\Controllers\Lulusan\DraftController;
 use App\Http\Controllers\Lulusan\TandaTerimaLulusanController;
+use App\Http\Controllers\SurveiMitraController;
 use App\Livewire\Admin;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,10 @@ Route::get('/cek-status', [BerandaController::class, 'cekStatus'])->middleware('
 Route::get('/bantuan', [BantuanController::class, 'form'])->name('bantuan');
 Route::post('/bantuan', [BantuanController::class, 'kirim'])->middleware('throttle:5,10')->name('bantuan.kirim');
 Route::post('/bantuan/cek', [BantuanController::class, 'cek'])->middleware('throttle:10,10')->name('bantuan.cek');
+
+// Survei kepuasan institusi mitra luar negeri: diisi instansi tanpa akun.
+Route::get('/survei-mitra', [SurveiMitraController::class, 'form'])->name('survei-mitra');
+Route::post('/survei-mitra', [SurveiMitraController::class, 'kirim'])->middleware('throttle:10,10')->name('survei-mitra.kirim');
 
 // ---------------- Lulusan (guard "lulusan") ----------------
 // Tautan/QR isi tanda terima: /terima/{nim} membuka halaman masuk dengan NIM terisi, lalu formulir tanda terima.
@@ -82,6 +87,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
 
     Route::livewire('/bantuan', Admin\Bantuan::class)->middleware('permission:bantuan.kelola')->name('bantuan');
     Route::livewire('/isi-pin', Admin\IsiPin::class)->middleware('permission:pin.isi')->name('isi-pin');
+    Route::livewire('/survei-mitra', Admin\SurveiMitra::class)->middleware('permission:survei.lihat')->name('survei');
     Route::livewire('/data-alumni', Admin\DataAlumni::class)->middleware('permission:alumni.data')->name('data-alumni');
     Route::livewire('/calon-wisudawan', Admin\CalonWisudawan::class)->middleware('permission:calon.input|calon.validasi')->name('calon');
     Route::get('/impor/template-calon.xlsx', [BerkasController::class, 'templateImpor'])->middleware('permission:impor.yudisium|calon.input')->name('impor.template');

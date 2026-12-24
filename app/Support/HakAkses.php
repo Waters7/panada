@@ -40,6 +40,8 @@ class HakAkses
         ],
         'Alumni' => [
             'tracer.kelola' => ['Tracer study', 'Rekap, konfirmasi, dan pengingat tracer study.'],
+            'survei.lihat' => ['Survei mitra', 'Melihat hasil survei kepuasan institusi mitra luar negeri.'],
+            'survei.kelola' => ['Kelola survei mitra', 'Membuka/menutup survei dan menghapus jawaban; melihat semua jurusan.'],
             'sumpah.kelola' => ['Sumpah profesi', 'Acara, naskah, dan format sumpah profesi.'],
             'buku.kelola' => ['Kelola buku alumni', 'Mengatur tampilan dan isi buku alumni.'],
         ],
@@ -58,14 +60,14 @@ class HakAkses
         'admin_direktorat' => [
             'dasbor.lihat', 'jurusan.semua', 'verifikasi.kelola', 'bantuan.kelola', 'kuota.tambah', 'pin.isi', 'alumni.data',
             'calon.input', 'calon.validasi', 'impor.yudisium', 'status.lihat', 'tahap.ubah', 'ijazah.cetak', 'tanda_terima.kelola', 'perbaikan.kelola',
-            'tracer.kelola', 'sumpah.kelola', 'buku.kelola', 'master.lihat', 'master.ubah',
+            'tracer.kelola', 'survei.lihat', 'survei.kelola', 'sumpah.kelola', 'buku.kelola', 'master.lihat', 'master.ubah',
         ],
         'admin_jurusan' => [
             'dasbor.lihat', 'verifikasi.kelola', 'bantuan.kelola', 'kuota.tambah', 'pin.isi', 'alumni.data',
-            'calon.input', 'status.lihat', 'master.lihat',
+            'calon.input', 'status.lihat', 'survei.lihat', 'master.lihat',
         ],
-        'admin_tracer' => ['tracer.kelola', 'alumni.data', 'alumni.nik'],   // modul tracer tidak dibatasi jurusan; tanpa "Semua jurusan" agar tracer + admin jurusan tetap terbatas
-        'pimpinan' => ['dasbor.lihat', 'jurusan.semua', 'status.lihat', 'master.lihat'],
+        'admin_tracer' => ['tracer.kelola', 'survei.lihat', 'survei.kelola', 'alumni.data', 'alumni.nik'],   // modul tracer tidak dibatasi jurusan; tanpa "Semua jurusan" agar tracer + admin jurusan tetap terbatas
+        'pimpinan' => ['dasbor.lihat', 'jurusan.semua', 'status.lihat', 'survei.lihat', 'master.lihat'],
     ];
 
     /** @return array<string, string> kunci => label */

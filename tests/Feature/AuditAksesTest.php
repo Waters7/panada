@@ -37,6 +37,7 @@ const MATRIKS = [
     'admin.perbaikan' => 'sd',
     'admin.sumpah' => 'sd',
     'admin.tracer' => 'sdt',
+    'admin.survei' => 'sdjtp',
     'admin.pengguna' => 's',
     'admin.integrasi' => 's',
 ];

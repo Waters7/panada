@@ -158,6 +158,13 @@ PANADA bisa dipasang di HP ("Tambahkan ke layar utama"). Service worker hanya me
 
 `PetugasSeeder` aman dijalankan ulang: akun yang ada hanya diperbarui nama/peran/jurusan, kata sandinya tidak diubah. Untuk menambah petugas, tambahkan baris di `PetugasSeeder::DAFTAR` (pola nama → peran, jurusan) atau buat lewat menu Pengguna.
 
+## Survei mitra luar negeri
+
+Menu **Alumni → Survei Mitra**. Instansi mengisi `/survei-mitra` tanpa akun, dalam bahasa Inggris (bawaan), Indonesia, atau Jepang (tautan langsung: `?bahasa=id|en|ja`). Formulir bawaan **ditutup**; tekan *Buka survei* setelah instrumen disahkan pengelola mutu.
+
+- Indeks Kepuasan = jumlah skor valid butir 1–11 ÷ (5 × jawaban valid) × 100%. Butir 12 dilaporkan terpisah. N/A tidak dihitung.
+- Hak `survei.lihat`: lihat hasil (admin jurusan hanya prodi jurusannya). Hak `survei.kelola`: buka/tutup dan hapus jawaban.
+
 ## Skema dan integrasi
 
 Aplikasi lain membaca data lewat API (`docs/API-INTEGRASI.md`). Super admin mendaftarkan aplikasi di **Pengaturan → Integrasi Aplikasi** lalu menyerahkan tokennya ke tim IT. Bila token bocor, tekan *Ganti token* atau *Matikan*.
