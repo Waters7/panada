@@ -44,6 +44,10 @@ class Tracer extends KomponenPetugas
     #[Url]
     public string $kontak = '';
 
+    /** Kelompok angkatan yang dibuka di tab konfirmasi: tahun, atau 'lain' (NIM tidak sesuai format). */
+    #[Url]
+    public string $angkatan = '';
+
     public $berkas;
 
     public string $cakupan = '';
@@ -109,6 +113,13 @@ class Tracer extends KomponenPetugas
         $j->update(['lulusan_id' => $l->id, 'cara_cocok' => 'manual', 'perlu_konfirmasi' => false]);
         unset($this->nimManual[$id]);
         session()->flash('pesan', "Jawaban {$j->nama_mentah} dicocokkan ke {$l->nama} ({$l->nim}).");
+    }
+
+    public function bukaAngkatan(string $kunci): void
+    {
+        $this->angkatan = $this->angkatan === $kunci ? '' : $kunci;
+        $this->nimManual = [];
+        $this->resetErrorBag();
     }
 
     public function simpanTemplat(PengingatTracer $p): void
@@ -177,8 +188,12 @@ class Tracer extends KomponenPetugas
             $data['gateway'] = (bool) config('panada.wa.gateway');
         }
         if ($this->tab === 'konfirmasi' && $impor) {
-            $data['antre'] = TracerJawaban::with('lulusan.prodi', 'lulusan.gelombang')->where('tracer_import_id', $impor->id)->where('perlu_konfirmasi', true)->get();
-            $data['takCocok'] = TracerJawaban::where('tracer_import_id', $impor->id)->whereNull('lulusan_id')->where('ada_jawaban', true)->get();
+            $data['antre'] = TracerJawaban::with('lulusan.prodi', 'lulusan.gelombang')->where('tracer_import_id', $impor->id)->where('perlu_konfirmasi', true)->get()
+                ->groupBy(fn ($j) => Normalisasi::angkatan($j->lulusan->nim) ?? 'lain')
+                ->sortByDesc(fn ($isi, $kunci) => (int) $kunci);
+            $data['takCocok'] = TracerJawaban::where('tracer_import_id', $impor->id)->whereNull('lulusan_id')->where('ada_jawaban', true)->orderBy('prodi_mentah')->orderBy('nama_mentah')->get()
+                ->groupBy(fn ($j) => Normalisasi::angkatan($j->nim_mentah) ?? 'lain')
+                ->sortByDesc(fn ($isi, $kunci) => (int) $kunci);
         }
 
         return view('livewire.admin.tracer', $data);

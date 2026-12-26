@@ -52,6 +52,15 @@ final class Normalisasi
         return preg_replace('/\D/', '', $s);
     }
 
+    /** Tahun angkatan = digit ke-8 dan ke-9 NIM 12 digit (711430122003 → 2022). Null bila NIM tidak sesuai format. */
+    public static function angkatan(mixed $nim): ?int
+    {
+        $n = self::nim($nim);
+        $tahun = 2000 + (int) substr($n, 7, 2);
+
+        return strlen($n) === 12 && $tahun <= (int) date('Y') ? $tahun : null;
+    }
+
     /** "Belum ada PIN", "-", kosong → null. Angka 21 digit dipertahankan apa adanya. */
     public static function pin(mixed $v): ?string
     {

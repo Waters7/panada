@@ -56,7 +56,7 @@ Pemetaan bawaan diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga g
 4. **Direktorat** mencetak (hanya yang lolos syarat *Siap cetak*), lalu memajukan tahap: Tercetak → TTD Kajur → TTD Direktur → **Siap diambil**. Pada *Siap diambil*, lulusan otomatis menerima email/WA.
 5. **Penyerahan** lewat menu Tanda Terima, oleh lulusan + TTD petugas, atau massal saat wisuda (wajib unggah daftar terima).
 6. **Perbaikan ijazah**: cari NIM, isi PIN baru dan baris Tertulis/Seharusnya, unduh lembar (PDF/DOCX), majukan tahapnya.
-7. **Tracer**: impor ekspor kuesioner Kemenkes, cek tab *Perlu konfirmasi*, kirim pengingat ke yang belum mengisi, unduh rekap .xlsx.
+7. **Tracer**: impor ekspor kuesioner Kemenkes, cek tab *Perlu konfirmasi* (dikelompokkan per tahun angkatan dari digit ke-8 dan 9 NIM), kirim pengingat ke yang belum mengisi, unduh rekap .xlsx.
 8. **Sumpah profesi**: *Cetak draf* di menu Sumpah Profesi tersedia untuk setiap yudisium (nomor surat dikosongkan `PP.07.02/F.XXX/ … /tahun`, bertanda DRAF, tanpa gambar tanda tangan). Untuk acara: buat acara, pilih prodi/tahun lulus, unduh naskah per agama, berita acara, sertifikat, daftar hadir, kartu QR.
 9. **Buku alumni**: atur sambutan, terbitkan per tahun, unduh PDF cetak.
 

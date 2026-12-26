@@ -12,6 +12,7 @@ use App\Services\RekapTracer;
 use App\Services\RekapTracerExcel;
 use App\Services\TracerImporter;
 use App\Services\TracerMatcher;
+use App\Support\Normalisasi;
 use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,6 +94,28 @@ it('tidak menghitung kecocokan lewat nama sampai dikonfirmasi', function () {
         ->set('tab', 'konfirmasi')->assertSee('YOHANA NATALIA PANGEMANAN')
         ->call('konfirmasi', $j->id, true);
     expect($d4()['isi_ya'])->toBe(6);
+});
+
+it('mengelompokkan jawaban yang belum cocok per tahun angkatan dari digit ke-8 dan 9 NIM', function () {
+    expect(Normalisasi::angkatan('711430122003.0'))->toBe(2022)
+        ->and(Normalisasi::angkatan('71143011900312'))->toBeNull()
+        ->and(Normalisasi::angkatan('711430199003'))->toBeNull()
+        ->and(Normalisasi::angkatan(null))->toBeNull();
+
+    $i = imporTracer($this);
+    $i->jawaban()->whereNull('lulusan_id')->delete();
+    foreach (['711430119001' => 'Contoh Satu', '711430122901' => 'Contoh Dua', '123' => 'Contoh Tiga'] as $nim => $nama) {
+        $j = $i->jawaban()->first()->replicate();
+        $j->fill(['nim_mentah' => (string) $nim, 'nama_mentah' => $nama, 'lulusan_id' => null, 'cara_cocok' => null, 'ada_jawaban' => true])->save();
+    }
+
+    Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)->set('tab', 'konfirmasi')
+        ->assertSee('Jawaban belum cocok · 3')
+        ->assertSeeInOrder(['Angkatan 2022', 'Angkatan 2019', 'NIM tidak sesuai format'])
+        ->assertDontSee('Contoh Satu')
+        ->call('bukaAngkatan', '2019')->assertSee('Contoh Satu')->assertDontSee('Contoh Dua')
+        ->call('bukaAngkatan', 'lain')->assertSee('Contoh Tiga')->assertDontSee('Contoh Satu')
+        ->call('bukaAngkatan', 'lain')->assertDontSee('Contoh Tiga');
 });
 
 it('mengunduh rekap .xlsx sesuai format dengan rumus hidup dan sheet belum mengisi', function () {

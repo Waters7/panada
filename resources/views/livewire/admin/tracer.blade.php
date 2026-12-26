@@ -192,7 +192,9 @@
         <section class="card p-5 space-y-3">
             <h2 class="font-head font-extrabold text-[18px]">Cocok lewat nama + prodi + tahun</h2>
             <p class="text-[14px] text-muted">NIM di akun tracer tidak ditemukan, tetapi nama, prodi, dan tahun lulus sama. Belum dihitung sampai dikonfirmasi.</p>
-            @forelse ($antre ?? [] as $j)
+            @forelse ($antre ?? [] as $kunci => $isi)
+                <h3 wire:key="ka{{ $kunci }}" class="font-semibold pt-1">{{ $kunci === 'lain' ? 'NIM tidak sesuai format' : 'Angkatan '.$kunci }} · {{ $isi->count() }}</h3>
+                @foreach ($isi as $j)
                 <div wire:key="k{{ $j->id }}" class="rounded-xl border border-line p-4 flex flex-wrap items-center gap-3">
                     <div class="flex-[1_1_280px] text-[14px]">
                         <p><span class="text-muted">Tracer:</span> <b>{{ $j->nama_mentah }}</b> · NIM {{ $j->nim_mentah ?: '–' }} · {{ $j->prodi_mentah }} · lulus {{ $j->tanggal_lulus ? \App\Support\Tanggal::indo($j->tanggal_lulus) : '–' }}</p>
@@ -201,23 +203,42 @@
                     <button wire:click="konfirmasi({{ $j->id }}, true)" class="btn-primary btn-sm">Benar, orang yang sama</button>
                     <button wire:click="konfirmasi({{ $j->id }}, false)" class="btn-outline btn-sm">Bukan</button>
                 </div>
+                @endforeach
             @empty
                 <p class="text-muted">Tidak ada yang menunggu konfirmasi.</p>
             @endforelse
         </section>
 
         <section class="card p-5 space-y-3">
-            <h2 class="font-head font-extrabold text-[18px]">Jawaban belum cocok · {{ count($takCocok ?? []) }}</h2>
-            <p class="text-[14px] text-muted">Isi NIM yang benar bila Anda mengenali lulusannya. Jawaban lulusan tahun lain biasanya memang tidak cocok dengan SK tahun ini.</p>
-            @forelse ($takCocok ?? [] as $j)
-                <div wire:key="t{{ $j->id }}" class="rounded-xl border border-line p-4 flex flex-wrap items-end gap-3">
-                    <p class="flex-[1_1_280px] text-[14px]"><b>{{ $j->nama_mentah }}</b> · NIM {{ $j->nim_mentah ?: '–' }} · {{ $j->prodi_mentah }}</p>
-                    <div>
-                        <label for="nm{{ $j->id }}" class="lbl text-[13px]">NIM lulusan</label>
-                        <input id="nm{{ $j->id }}" wire:model="nimManual.{{ $j->id }}" inputmode="numeric" class="field min-h-[44px] w-[200px]">
-                        @error("nimManual.$j->id") <p class="err mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <button wire:click="cocokkanManual({{ $j->id }})" class="btn-outline min-h-[44px]">Cocokkan</button>
+            <h2 class="font-head font-extrabold text-[18px]">Jawaban belum cocok · {{ collect($takCocok ?? [])->flatten(1)->count() }}</h2>
+            <p class="text-[14px] text-muted">Dikelompokkan per tahun angkatan (digit ke-8 dan 9 NIM di akun tracer). Buka satu angkatan, lalu isi NIM yang benar bila Anda mengenali lulusannya. Jawaban lulusan tahun lain biasanya memang tidak cocok dengan SK tahun ini.</p>
+            @forelse ($takCocok ?? [] as $kunci => $isi)
+                @php
+                    $buka = $angkatan === (string) $kunci;
+                    $thnLulus = $isi->map(fn ($j) => $j->tanggal_lulus?->year)->filter()->unique()->sort()->implode(', ');
+                @endphp
+                <div wire:key="g{{ $kunci }}" class="rounded-xl border border-line overflow-hidden">
+                    <button type="button" wire:click="bukaAngkatan('{{ $kunci }}')" aria-expanded="{{ $buka ? 'true' : 'false' }}" class="w-full min-h-[52px] px-4 py-2 flex flex-wrap items-center gap-x-3 text-left {{ $buka ? 'bg-cream' : 'hover:bg-cream' }}">
+                        <span class="font-semibold flex-1">{{ $kunci === 'lain' ? 'NIM tidak sesuai format' : 'Angkatan '.$kunci }}</span>
+                        @if ($thnLulus) <span class="text-[13px] text-muted">lulus {{ $thnLulus }}</span> @endif
+                        <span class="tabular-nums">{{ $isi->count() }} jawaban</span>
+                        <span aria-hidden="true">{{ $buka ? '−' : '+' }}</span>
+                    </button>
+                    @if ($buka)
+                        <div class="p-3 space-y-3 border-t border-line">
+                            @foreach ($isi as $j)
+                                <div wire:key="t{{ $j->id }}" class="rounded-xl border border-line p-4 flex flex-wrap items-end gap-3">
+                                    <p class="flex-[1_1_280px] text-[14px]"><b>{{ $j->nama_mentah }}</b> · NIM {{ $j->nim_mentah ?: '–' }} · {{ $j->prodi_mentah }}</p>
+                                    <div>
+                                        <label for="nm{{ $j->id }}" class="lbl text-[13px]">NIM lulusan</label>
+                                        <input id="nm{{ $j->id }}" wire:model="nimManual.{{ $j->id }}" inputmode="numeric" class="field min-h-[44px] w-[200px]">
+                                        @error("nimManual.$j->id") <p class="err mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                    <button wire:click="cocokkanManual({{ $j->id }})" class="btn-outline min-h-[44px]">Cocokkan</button>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             @empty
                 <p class="text-muted">Semua jawaban sudah cocok dengan lulusan.</p>
