@@ -4,6 +4,7 @@
             <p class="text-[14px] font-semibold text-teal-ink">Admin Tracer</p>
             <h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Tracer study lulusan {{ $tahun }}</h1>
             <p class="text-body mt-1">{{ $impor ? 'Cakupan per '.\App\Support\Tanggal::indo($impor->cakupan_per).' · '.$impor->nama_berkas : 'Belum ada ekspor tracer yang diimpor.' }}</p>
+            @if ($impor)<p class="text-[14px] text-muted">Diperbarui {{ \App\Support\Tanggal::indo($impor->created_at) }} pukul {{ $impor->created_at->format('H.i') }} WITA oleh {{ $impor->petugas->name }} · {{ number_format($impor->jumlah_baris, 0, ',', '.') }} baris</p>@endif
         </div>
         <div>
             <label for="trTahun" class="lbl text-[13px]">Tahun lulus</label>
@@ -79,12 +80,13 @@
                 </button>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[980px] text-[13px] border-collapse text-center">
+                <table class="w-full min-w-[1180px] text-[13px] border-collapse text-center">
                     <thead class="bg-cream">
                         <tr>
                             <th rowspan="2" class="border border-line p-2">Jurusan</th><th rowspan="2" class="border border-line p-2">Prodi</th><th rowspan="2" class="border border-line p-2">Jml lulusan</th>
                             <th colspan="2" class="border border-line p-2">Mengisi tracer</th><th colspan="2" class="border border-line p-2">Bekerja</th><th colspan="2" class="border border-line p-2">Bekerja di fasyankes</th>
                             <th colspan="4" class="border border-line p-2">Masa tunggu (fasyankes)</th><th rowspan="2" class="border border-line p-2">Luar negeri</th><th rowspan="2" class="border border-line p-2">Lanjut studi</th>
+                            <th rowspan="2" class="border border-line p-2">Pengisi baru{{ $sebelum ? ' sejak '.$sebelum->cakupan_per->format('d/m/Y') : '' }}</th><th rowspan="2" class="border border-line p-2">Data per</th>
                         </tr>
                         <tr>
                             @foreach (['Ya', 'Tidak', 'Ya', 'Tidak', 'Ya', 'Tidak', '< 3 bln', '3–6 bln', '7–12 bln', '> 1 thn'] as $h) <th class="border border-line p-1.5 font-semibold">{{ $h }}</th> @endforeach
@@ -97,6 +99,9 @@
                                 @foreach (['jml', 'isi_ya', 'isi_tidak', 'kerja_ya', 'kerja_tidak', 'fasy_ya', 'fasy_tidak', 'tunggu_lt3', 'tunggu_3_6', 'tunggu_7_12', 'tunggu_gt12', 'luar_negeri', 'lanjut_studi'] as $k)
                                     <td class="border border-line p-1.5 tabular-nums">{{ $b[$k] }}</td>
                                 @endforeach
+                                @php $baru = $isiLama ? $b['isi_ya'] - ($isiLama[$b['jurusan'].'|'.$b['prodi']] ?? 0) : null; @endphp
+                                <td class="border border-line p-1.5 tabular-nums {{ $baru ? 'font-semibold text-teal-ink' : '' }}">{{ $baru === null ? '–' : ($baru > 0 ? '+'.$baru : $baru) }}</td>
+                                <td class="border border-line p-1.5 whitespace-nowrap">{{ $impor ? $impor->cakupan_per->format('d/m/Y') : '–' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -106,12 +111,16 @@
                             @foreach (['jml', 'isi_ya', 'isi_tidak', 'kerja_ya', 'kerja_tidak', 'fasy_ya', 'fasy_tidak', 'tunggu_lt3', 'tunggu_3_6', 'tunggu_7_12', 'tunggu_gt12', 'luar_negeri', 'lanjut_studi'] as $k)
                                 <td class="border border-line p-1.5 tabular-nums">{{ $t[$k] }}</td>
                             @endforeach
+                            @php $baru = $isiLama ? $t['isi_ya'] - $isiLama->sum() : null; @endphp
+                            <td class="border border-line p-1.5 tabular-nums">{{ $baru === null ? '–' : ($baru > 0 ? '+'.$baru : $baru) }}</td>
+                            <td class="border border-line p-1.5 whitespace-nowrap">{{ $impor ? $impor->cakupan_per->format('d/m/Y') : '–' }}</td>
                         </tr>
                         <tr>
                             <td colspan="3" class="border border-line p-1.5 text-left">Persentase thd. lulusan</td>
                             @foreach (['isi_ya', 'isi_tidak', 'kerja_ya', 'kerja_tidak', 'fasy_ya', 'fasy_tidak', 'tunggu_lt3', 'tunggu_3_6', 'tunggu_7_12', 'tunggu_gt12', 'luar_negeri', 'lanjut_studi'] as $k)
                                 <td class="border border-line p-1.5 tabular-nums">{{ $pct($t[$k], $t['jml']) }}</td>
                             @endforeach
+                            <td colspan="2" class="border border-line p-1.5"></td>
                         </tr>
                     </tfoot>
                 </table>

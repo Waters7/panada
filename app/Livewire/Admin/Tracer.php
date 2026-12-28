@@ -171,6 +171,8 @@ class Tracer extends KomponenPetugas
         $data['rekap'] = $rekap->hitung($this->tahun, $impor);
         if ($this->tab === 'rekap') {
             $data['tren'] = $rekap->tren($this->tahun);
+            $data['sebelum'] = $impor?->sebelumnya();
+            $data['isiLama'] = $data['sebelum'] ? collect($rekap->hitung($this->tahun, $data['sebelum'])['baris'])->mapWithKeys(fn ($b) => [$b['jurusan'].'|'.$b['prodi'] => $b['isi_ya']]) : null;
         }
         if ($this->tab === 'belum') {
             $data['belum'] = $rekap->belumMengisi($this->tahun, $impor, $this->prodiId)

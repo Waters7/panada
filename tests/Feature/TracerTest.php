@@ -118,6 +118,20 @@ it('mengelompokkan jawaban yang belum cocok per tahun angkatan dari digit ke-8 d
         ->call('bukaAngkatan', 'lain')->assertDontSee('Contoh Tiga');
 });
 
+it('menampilkan kapan data tracer diperbarui dan pengisi baru sejak impor sebelumnya', function () {
+    $this->travelTo('2026-12-10 08:15:00');
+    $lama = imporTracer($this);
+    $buka = fn () => Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class);
+    $buka()->assertSee('Diperbarui 10 Desember 2026 pukul 08.15 WITA')->assertViewHas('isiLama', null);
+
+    // Dua lulusan belum tercatat mengisi pada impor lama, lalu sudah mengisi pada impor baru.
+    $lama->jawaban()->terhitung()->where('ada_jawaban', true)->whereNotNull('lulusan_id')->limit(2)->update(['ada_jawaban' => false]);
+    $this->travelTo('2026-12-28 22:10:00');
+    $baru = app(TracerImporter::class)->impor(base_path('tests/fixtures/tracer_contoh.xls'), 'Tracer_Poltekkes__28-12-2026.xls', $this->tracer);
+    expect($baru->sebelumnya()->is($lama))->toBeTrue()->and($lama->sebelumnya())->toBeNull();
+    $buka()->assertSee('Diperbarui 28 Desember 2026 pukul 22.10 WITA')->assertSee('Pengisi baru sejak 09/12/2026')->assertSee('+2')->assertSee('28/12/2026');
+});
+
 it('mengunduh rekap .xlsx sesuai format dengan rumus hidup dan sheet belum mengisi', function () {
     imporTracer($this);
     $rt = app(RekapTracer::class);
