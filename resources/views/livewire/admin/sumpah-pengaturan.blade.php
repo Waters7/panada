@@ -2,10 +2,34 @@
     <div>
         <p class="text-[14px] font-semibold text-teal-ink">Admin Direktorat · Bagian Akademik</p>
         <h1 class="font-serif font-bold text-[30px] sm:text-[38px] leading-tight">Pengaturan format sumprof</h1>
-        <p class="text-body mt-1 max-w-[760px]">Isian naskah sumpah/janji profesi. Judul, isi ikrar, dan tata letak mengikuti naskah resmi; yang diatur di sini hanya nama dan tanda tangan penanda tangan, tanggal, serta nomor naskah.</p>
+        <p class="text-body mt-1 max-w-[760px]">Isian naskah sumpah/janji profesi. Judul, isi ikrar, dan tata letak mengikuti naskah resmi; yang diatur di sini nama dan tanda tangan, organisasi profesi, tanggal, serta nomor surat. Setiap gelombang menyimpan formatnya sendiri, jadi naskah tahun lama tetap bisa dicetak ulang.</p>
     </div>
     <x-tab-sumpah aktif="admin.sumpah.pengaturan" />
     @if (session('pesan')) <p class="ok" role="status">{{ session('pesan') }}</p> @endif
+
+    <section class="card p-5 space-y-4">
+        <div class="grid lg:grid-cols-2 gap-5 items-end">
+            <div><label for="pGel" class="lbl">Format untuk gelombang</label>
+                <select id="pGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $x)<option value="{{ $x->id }}">{{ $x->label() }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select></div>
+            @if ($gelombang && $sumberSalin->isNotEmpty())
+                <div><label for="pSalin" class="lbl">Salin dari gelombang lain</label>
+                    <div class="flex gap-2">
+                        <select id="pSalin" wire:model="salinDari" class="field"><option value="">Pilih gelombang</option>@foreach ($sumberSalin as $x)<option value="{{ $x->id }}">{{ $x->label() }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select>
+                        <button type="button" wire:click="salin" wire:confirm="Isian rohaniwan, organisasi profesi, dan tanda tangan {{ $gelombang->label() }} diganti dengan salinan gelombang yang dipilih. Lanjutkan?" class="btn-outline shrink-0">Salin</button>
+                    </div>
+                    @error('salinDari') <p class="err mt-1">{{ $message }}</p> @enderror</div>
+            @endif
+        </div>
+        @if ($gelombang)
+            @if (! $gelombang->format_sumpah)
+                <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">Format {{ $gelombang->label() }} belum diatur. Isi di bawah, atau salin dari gelombang lain lalu ganti nama yang berbeda.</p>
+            @elseif (! ($format['diperiksa'] ?? false))
+                <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">Isian {{ $gelombang->label() }} masih salinan dari {{ $format['asal'] }}. Periksa nama dan tanda tangannya, lalu simpan.</p>
+            @else
+                <p class="text-[14px] text-muted">Format {{ $gelombang->label() }} sudah dipastikan. Perubahan di sini hanya berlaku untuk gelombang ini.</p>
+            @endif
+        @endif
+    </section>
 
     <form wire:submit="simpan" class="space-y-5">
         <div class="grid lg:grid-cols-2 gap-5 items-start">
@@ -14,17 +38,15 @@
                 <p class="text-[15px]"><b>{{ $direktur?->nama_gelar ?? 'Belum ada direktur aktif di Data Master' }}</b>@if ($direktur)<br><span class="text-muted">NIP. {{ preg_replace('/\D/', '', $direktur->nip) }} · nama & NIP diambil dari Data Master → Penanda tangan</span>@endif</p>
                 <div class="space-y-1">
                     <label for="tDir" class="lbl">Tanda tangan direktur (hanya untuk naskah sumprof)
-                        @if ($adaTtdDirektur)<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
+                        @if ($format['ttd_direktur'])<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
                     <input id="tDir" type="file" accept="image/png,image/jpeg" wire:model="ttdDirektur" class="text-[14px] w-full">
                     @error('ttdDirektur') <p class="err">{{ $message }}</p> @enderror
-                    @if ($adaTtdDirektur)<button type="button" wire:click="hapusTtd('direktur')" wire:confirm="Hapus tanda tangan direktur?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
+                    @if ($format['ttd_direktur'])<button type="button" wire:click="hapusTtd('direktur')" wire:confirm="Hapus tanda tangan direktur?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
                 </div>
             </section>
 
             <section class="card p-5 space-y-3">
-                <h2 class="font-head font-extrabold text-[18px]">Tanggal & nomor naskah per gelombang</h2>
-                <div><label for="pGel" class="lbl">Gelombang</label>
-                    <select id="pGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $x)<option value="{{ $x->id }}">{{ $x->nama }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select></div>
+                <h2 class="font-head font-extrabold text-[18px]">Tanggal & nomor surat {{ $gelombang?->label() }}</h2>
                 <div><label for="pTgl" class="lbl">Tanggal pengambilan sumpah</label>
                     <input id="pTgl" type="date" wire:model="tanggalSumpah" class="field">
                     <p class="text-[13px] text-muted mt-1">Kosongkan bila sama dengan tanggal yudisium ({{ \App\Support\Tanggal::indo($gelombang?->tanggal_lulus) }}).</p>
@@ -46,10 +68,10 @@
                     <div class="space-y-1" wire:key="r{{ $ag }}">
                         <label for="r{{ $ag }}" class="lbl">Rohaniwan {{ $ag }}</label>
                         <input id="r{{ $ag }}" wire:model="rohaniwan.{{ $ag }}" class="field min-h-[44px]">
-                        <label for="rt{{ $ag }}" class="block text-[13px] text-muted">Tanda tangan @if ($adaTtdRohaniwan[$ag])<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
+                        <label for="rt{{ $ag }}" class="block text-[13px] text-muted">Tanda tangan @if ($format['rohaniwan'][$ag]['ttd'])<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
                         <input id="rt{{ $ag }}" type="file" accept="image/png,image/jpeg" wire:model="ttdRohaniwan.{{ $ag }}" class="text-[13px] w-full">
                         @error("ttdRohaniwan.$ag") <p class="err">{{ $message }}</p> @enderror
-                        @if ($adaTtdRohaniwan[$ag])<button type="button" wire:click="hapusTtd('rohaniwan:{{ $ag }}')" wire:confirm="Hapus tanda tangan rohaniwan {{ $ag }}?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
+                        @if ($format['rohaniwan'][$ag]['ttd'])<button type="button" wire:click="hapusTtd('rohaniwan:{{ $ag }}')" wire:confirm="Hapus tanda tangan rohaniwan {{ $ag }}?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
                     </div>
                 @endforeach
             </div>
@@ -57,22 +79,54 @@
 
         <section class="card p-5 space-y-3">
             <h2 class="font-head font-extrabold text-[18px]">Organisasi profesi (saksi kiri)</h2>
-            <p class="text-[14px] text-muted">Organisasi profesi dan nama profesi setiap prodi diatur di Data Master → Program studi.</p>
+            <p class="text-[14px] text-muted">Ganti nama wakil, atau nama organisasinya bila berubah pada gelombang ini. Bila nama wakil diganti, tanda tangan lama dilepas dan perlu diunggah lagi.</p>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                @foreach ($organisasi as $o)
-                    <div class="space-y-1" wire:key="o{{ $o->id }}">
-                        <label for="w{{ $o->id }}" class="lbl">{{ $o->singkatan }}</label>
-                        <input id="w{{ $o->id }}" wire:model="wakilOp.{{ $o->id }}" class="field min-h-[44px]" placeholder="Nama wakil">
-                        <label for="wt{{ $o->id }}" class="block text-[13px] text-muted">Tanda tangan @if ($o->ttd_path)<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
-                        <input id="wt{{ $o->id }}" type="file" accept="image/png,image/jpeg" wire:model="ttdOp.{{ $o->id }}" class="text-[13px] w-full">
-                        @error("ttdOp.{$o->id}") <p class="err">{{ $message }}</p> @enderror
-                        @if ($o->ttd_path)<button type="button" wire:click="hapusTtd('op:{{ $o->id }}')" wire:confirm="Hapus tanda tangan {{ $o->singkatan }}?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
+                @foreach ($op as $k => $o)
+                    @php $ttd = $format['op'][$k]['ttd'] ?? null; @endphp
+                    <div class="space-y-1" wire:key="o{{ $k }}">
+                        <label for="os{{ $k }}" class="lbl">Singkatan</label>
+                        <input id="os{{ $k }}" wire:model="op.{{ $k }}.singkatan" class="field min-h-[44px]">
+                        @error("op.$k.singkatan") <p class="err">{{ $message }}</p> @enderror
+                        <label for="on{{ $k }}" class="lbl">Nama organisasi</label>
+                        <textarea id="on{{ $k }}" wire:model="op.{{ $k }}.nama" rows="2" class="field"></textarea>
+                        @error("op.$k.nama") <p class="err">{{ $message }}</p> @enderror
+                        <label for="w{{ $k }}" class="lbl">Nama wakil</label>
+                        <input id="w{{ $k }}" wire:model="op.{{ $k }}.wakil" class="field min-h-[44px]">
+                        <label for="wt{{ $k }}" class="block text-[13px] text-muted">Tanda tangan @if ($ttd)<span class="pill bg-teal-soft text-teal-ink">ada</span>@else<span class="pill bg-warn-bg text-warn-ink">belum ada</span>@endif</label>
+                        <input id="wt{{ $k }}" type="file" accept="image/png,image/jpeg" wire:model="ttdOp.{{ $k }}" class="text-[13px] w-full">
+                        @error("ttdOp.$k") <p class="err">{{ $message }}</p> @enderror
+                        @if ($ttd)<button type="button" wire:click="hapusTtd('op:{{ $k }}')" wire:confirm="Hapus tanda tangan {{ $o['singkatan'] }}?" class="text-[13px] underline text-muted min-h-[44px]">Hapus tanda tangan</button>@endif
                     </div>
                 @endforeach
             </div>
+            <button type="button" wire:click="tambahOp" class="btn-outline btn-sm">Tambah organisasi</button>
+            <details class="border-t border-line pt-3">
+                <summary class="min-h-[44px] flex items-center font-head font-bold cursor-pointer">Organisasi dan nama profesi per program studi</summary>
+                <div class="overflow-x-auto">
+                    <table class="tbl min-w-[860px]">
+                        <thead><tr><th>Program studi</th><th>Organisasi saksi</th><th>Judul naskah</th><th>Nama profesi</th></tr></thead>
+                        <tbody>
+                            @foreach ($namaProdi as $k => $n)
+                                <tr wire:key="{{ $k }}">
+                                    <td>{{ $n }}</td>
+                                    <td><select aria-label="Organisasi saksi {{ $n }}" wire:model="prodi.{{ $k }}.op" class="field"><option value="">Tidak bersumpah</option>@foreach ($op as $ko => $o)<option value="{{ $ko }}">{{ $o['singkatan'] ?: 'Organisasi baru' }}</option>@endforeach</select></td>
+                                    <td><input aria-label="Judul naskah {{ $n }}" wire:model="prodi.{{ $k }}.judul" class="field"></td>
+                                    <td><input aria-label="Nama profesi {{ $n }}" wire:model="prodi.{{ $k }}.profesi" class="field"></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[13px] text-muted mt-2">Isian awal diambil dari Data Master. Setelah disimpan, perubahan di Data Master tidak mengubah gelombang ini.</p>
+            </details>
         </section>
 
-        <div class="flex gap-3"><button class="btn-primary">Simpan pengaturan</button>
+        @if ($sewisuda->isNotEmpty())
+            <label class="card p-5 flex items-start gap-3 min-h-[44px]"><input type="checkbox" wire:model="samakan" class="w-5 h-5 mt-0.5 accent-teal">
+                <span><b>Terapkan juga ke yudisium yang diwisuda bersama</b> ({{ \App\Support\Tanggal::indo($gelombang->tanggal_wisuda) }}): {{ $sewisuda->map->label()->implode(', ') }}.<br><span class="text-[14px] text-muted">Rohaniwan, organisasi profesi, dan tanda tangan disamakan. Tanggal sumpah dan nomor surat tetap masing-masing.</span></span></label>
+        @endif
+
+        <div class="flex gap-3"><button class="btn-primary">Simpan format {{ $gelombang?->label() }}</button>
             <a href="{{ route('admin.sumpah') }}" wire:navigate class="btn-outline">Ke daftar alumni</a></div>
     </form>
 </div>

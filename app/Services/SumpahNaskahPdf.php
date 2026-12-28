@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
 use App\Models\Penandatangan;
-use App\Models\Pengaturan;
 use App\Models\SumpahAcara;
 use App\Models\SumpahPeserta;
 use App\Support\Tanggal;
@@ -52,41 +51,43 @@ class SumpahNaskahPdf
     }
 
     /**
-     * Isian naskah dari Pengaturan format sumprof (rohaniwan, tanda tangan direktur & rohaniwan).
-     *
-     * @return array{tanggal: \DateTimeInterface, nomor: array, rohaniwan: array, ttd_rohaniwan: array, ttd_direktur: ?string, pejabat: ?string, judul: string}
+     * Isian naskah satu gelombang: format milik gelombang itu sendiri, sehingga cetak ulang tidak berubah oleh gelombang lain.
+     * Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor surat per agama dari gelombang.
      */
-    public static function pengaturan(): array
-    {
-        $p = Pengaturan::semua();
-        $nama = $ttd = [];
-        foreach (array_keys(self::IKRAR) as $ag) {
-            $nama[$ag] = $p["sumprof_rohaniwan_{$ag}"] ?? null;
-            $ttd[$ag] = $p["sumprof_ttd_rohaniwan_{$ag}"] ?? null;
-        }
-
-        return ['tanggal' => now(), 'nomor' => [], 'rohaniwan' => array_filter($nama), 'ttd_rohaniwan' => array_filter($ttd),
-            'ttd_direktur' => $p['sumprof_ttd_direktur'] ?? null, 'pejabat' => null, 'judul' => 'Naskah Sumpah/Janji Profesi'];
-    }
-
-    /** Tanggal sumpah = tanggal sumpah gelombang (bila diisi) atau tanggal yudisium; nomor surat per agama dari gelombang. */
     public static function konteksGelombang(GelombangYudisium $g, bool $draf = false): array
     {
-        $k = ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [],
+        $k = ['tanggal' => $g->tanggal_sumpah ?? $g->tanggal_lulus, 'nomor' => $g->nomor_sumpah ?? [], 'pejabat' => null,
             'tanpa_tanggal' => $g->tanggal_sementara && ! $g->tanggal_sumpah,
-            'judul' => ($draf ? 'DRAF ' : '')."Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::pengaturan();
+            'judul' => ($draf ? 'DRAF ' : '')."Naskah Sumpah/Janji Profesi - {$g->nama}"] + self::saksi(FormatSumprof::untuk($g));
 
         return $draf ? ['nomor' => [], 'ttd_rohaniwan' => [], 'ttd_direktur' => null, 'draf' => true] + $k : $k;
     }
 
-    /** Acara lama: rohaniwan acara (bila diisi) menimpa pengaturan. */
+    /** @return array{format: array, rohaniwan: array<string, string>, ttd_rohaniwan: array<string, string>, ttd_direktur: ?string} */
+    private static function saksi(array $format): array
+    {
+        return ['format' => $format, 'rohaniwan' => array_filter(array_map(fn ($r) => $r['nama'], $format['rohaniwan'])),
+            'ttd_rohaniwan' => array_filter(array_map(fn ($r) => $r['ttd'], $format['rohaniwan'])), 'ttd_direktur' => $format['ttd_direktur'] ?? null];
+    }
+
+    /** Acara: rohaniwan acara (bila diisi) menimpa format gelombang tiap peserta. */
     public static function konteksAcara(SumpahAcara $a): array
     {
-        $k = self::pengaturan();
-
         return ['tanggal' => $a->waktu, 'nomor' => $a->nomor_naskah ?? [], 'pejabat' => $a->pejabat, 'judul' => "Naskah Sumpah/Janji Profesi - {$a->nama}",
-            'rohaniwan' => array_merge($k['rohaniwan'], array_filter($a->rohaniawan ?? [])),
-            'ttd_rohaniwan' => array_merge($k['ttd_rohaniwan'], array_filter($a->rohaniawan_ttd ?? []))] + $k;
+            'rohaniwan' => array_filter($a->rohaniawan ?? []), 'ttd_rohaniwan' => array_filter($a->rohaniawan_ttd ?? []),
+            'per_gelombang' => GelombangYudisium::whereIn('id', Lulusan::whereIn('id', $a->peserta()->select('lulusan_id'))->select('gelombang_id'))->get()
+                ->mapWithKeys(fn ($g) => [$g->id => self::saksi(FormatSumprof::untuk($g))])->all()];
+    }
+
+    /** Konteks untuk satu lulusan (pada acara, format mengikuti gelombang lulusan itu). */
+    private static function konteksLulusan(array $k, Lulusan $l): array
+    {
+        if (! $s = $k['per_gelombang'][$l->gelombang_id] ?? null) {
+            return $k;
+        }
+
+        return ['rohaniwan' => $k['rohaniwan'] + $s['rohaniwan'],
+            'ttd_rohaniwan' => $k['ttd_rohaniwan'] + array_diff_key($s['ttd_rohaniwan'], $k['rohaniwan'])] + $k + $s;
     }
 
     /** Nomor surat sumpah/janji profesi: satu nomor per agama (bukan per organisasi profesi), '' bila belum diisi. */
@@ -112,12 +113,13 @@ class SumpahNaskahPdf
     public static function kendalaLulusan(Lulusan $l, array $k): ?string
     {
         $agama = self::agama($l->agama);
+        $k = self::konteksLulusan($k, $l);
 
         return match (true) {
             $k['tanpa_tanggal'] ?? false => 'tanggal yudisium belum ditetapkan',
             ! $agama => 'agama belum diisi',
             ! isset(self::IKRAR[$agama]) => "naskah agama {$agama} belum tersedia",
-            ! $l->prodi->organisasi_profesi_id || ! $l->prodi->sumpah_profesi => 'profesi/organisasi profesi prodi belum diatur di Data Master',
+            ! FormatSumprof::prodi($k['format'], $l->prodi_id) => 'profesi/organisasi profesi prodi belum diatur di Pengaturan format atau Data Master',
             ! ($k['rohaniwan'][$agama] ?? null) && ! ($k['draf'] ?? false) => "rohaniwan {$agama} belum diisi di Pengaturan format",
             default => null,
         };
@@ -131,8 +133,8 @@ class SumpahNaskahPdf
     /** @return Collection<int, Lulusan> lulusan gelombang yang prodinya bersumpah profesi (punya organisasi profesi), urut prodi, agama, nama */
     public function lulusanGelombang(GelombangYudisium $g, ?int $prodiId = null, ?string $agama = null, ?int $lulusanId = null): Collection
     {
-        return Lulusan::with('prodi.organisasiProfesi')->where('gelombang_id', $g->id)
-            ->whereHas('prodi', fn ($q) => $q->whereNotNull('organisasi_profesi_id'))
+        return Lulusan::with('prodi')->where('gelombang_id', $g->id)
+            ->whereIn('prodi_id', FormatSumprof::prodiIds(FormatSumprof::untuk($g)))
             ->when($prodiId, fn ($q) => $q->where('prodi_id', $prodiId))
             ->when($lulusanId, fn ($q) => $q->whereKey($lulusanId))
             ->get()
@@ -153,7 +155,7 @@ class SumpahNaskahPdf
     /** @return Collection<int, SumpahPeserta> peserta urut prodi, agama, nama */
     public function peserta(SumpahAcara $a, ?int $prodiId = null, ?string $agama = null, ?int $pesertaId = null): Collection
     {
-        return $a->peserta()->with('lulusan.prodi.organisasiProfesi')->get()
+        return $a->peserta()->with('lulusan.prodi')->get()
             ->when($pesertaId, fn ($c) => $c->where('id', $pesertaId))
             ->when($prodiId, fn ($c) => $c->filter(fn ($p) => $p->lulusan->prodi_id === $prodiId))
             ->when($agama, fn ($c) => $c->filter(fn ($p) => self::agama($p->lulusan->agama) === $agama))
@@ -183,7 +185,7 @@ class SumpahNaskahPdf
         }
         $direktur = Penandatangan::aktif('direktur', null, $k['tanggal']);
         foreach ($siap as $l) {
-            $this->halaman($m, $k, $l, $direktur);
+            $this->halaman($m, self::konteksLulusan($k, $l), $l, $direktur);
         }
 
         return $m->Output('', 'S');
@@ -216,7 +218,7 @@ class SumpahNaskahPdf
         $agama = self::agama($l->agama);
         [$jenis, $pembuka, $penutup] = self::IKRAR[$agama];
         $Jenis = ucfirst($jenis);
-        $op = $l->prodi->organisasiProfesi;
+        ['judul' => $judul, 'profesi' => $profesi, 'op' => $op] = FormatSumprof::prodi($k['format'], $l->prodi_id);
         $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES);
         $sumber = resource_path('sumpah');
 
@@ -228,7 +230,7 @@ class SumpahNaskahPdf
 
         // Judul & nomor
         $this->baris($m, 'NASKAH '.strtoupper($jenis), 0, 775, 612, 14, true);
-        $this->baris($m, $e($l->prodi->sumpah_judul ?: strtoupper($l->prodi->sumpah_profesi)), 0, 756, 612, 14, true);
+        $this->baris($m, $e($judul), 0, 756, 612, 14, true);
         // Nomor belum ada: format tetap tercetak dengan tempat kosong untuk nomor surat.
         $nomor = self::nomor($k, $agama);
         $this->baris($m, 'Nomor: '.($nomor !== '' ? $e($nomor) : 'PP.07.02/F.XXX/'.str_repeat('&nbsp;', 14).'/'.$k['tanggal']->format('Y')), 0, 738, 612, 10.3);
@@ -238,8 +240,8 @@ class SumpahNaskahPdf
             .'<td style="vertical-align: top; padding: 0 0 2pt 0;">'.$t.'</td></tr>')->implode('');
         $isi = '<div style="font-family: '.$this->huruf.'; font-size: 10.8pt; line-height: 14.4pt; color: #000;">'
             .'<p style="margin: 0; text-align: justify;">Dengan memanjatkan syukur ke hadirat Tuhan Yang Maha Esa, atas segala Rahmat dan Karunia-Nya, pada '
-            .Tanggal::kalimat($k['tanggal']).", saya mengucapkan {$jenis} Profesi ".$e($l->prodi->sumpah_profesi)
-            .' yang dipandu oleh Direktur Politeknik Kesehatan Kemenkes Manado dan disaksikan oleh perwakilan '.$e($op->nama).' ('.$e($op->singkatan).')'
+            .Tanggal::kalimat($k['tanggal']).", saya mengucapkan {$jenis} Profesi ".$e($profesi)
+            .' yang dipandu oleh Direktur Politeknik Kesehatan Kemenkes Manado dan disaksikan oleh perwakilan '.$e($op['nama']).' ('.$e($op['singkatan']).')'
             ." Provinsi Sulawesi Utara bersama Rohaniwan Agama {$agama}, dengan pernyataan sebagai berikut:</p>"
             ."<p style=\"margin: 7pt 0 0 0;\">“{$pembuka}”</p>"
             .'<p style="margin: 2pt 0 2pt 0;">Bahwa saya:</p>'
@@ -264,15 +266,15 @@ class SumpahNaskahPdf
         $this->baris($m, 'NIM. '.$e($l->nim), 338, 199, 194, 10.1);
 
         $this->baris($m, 'Saksi-saksi', 0, 167, 612, 10.1, true);
-        $this->baris($m, 'Perwakilan '.$e($op->singkatan).' Provinsi Sulawesi Utara', 40, 150, 274, 10.1);
+        $this->baris($m, 'Perwakilan '.$e($op['singkatan']).' Provinsi Sulawesi Utara', 40, 150, 274, 10.1);
         $this->baris($m, "Rohaniwan {$agama}", 338, 150, 194, 10.1);
         $this->garis($m, 86, 268, 104);
         $this->garis($m, 344, 526, 104);
-        $this->ttd($m, ($k['draf'] ?? false) ? null : $op->ttd_path, 177);
+        $this->ttd($m, ($k['draf'] ?? false) ? null : $op['ttd'], 177);
         $this->ttd($m, $k['ttd_rohaniwan'][$agama] ?? null, 435);
         $this->ttd($m, $k['ttd_direktur'], 177, 232);   // tanda tangan direktur di atas garis namanya (khusus naskah sumprof)
-        if ($op->wakil_nama) {
-            $this->baris($m, $e($op->wakil_nama), 80, 89, 194, 10.1, true);
+        if ($op['wakil']) {
+            $this->baris($m, $e($op['wakil']), 80, 89, 194, 10.1, true);
         }
         $this->baris($m, $e($k['rohaniwan'][$agama] ?? ''), 338, 89, 194, 10.1, true);
     }

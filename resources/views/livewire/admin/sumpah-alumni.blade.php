@@ -34,7 +34,10 @@
             </div>
             <p class="text-[14px] text-muted">Draf: nomor surat dikosongkan (PP.07.02/F.XXX/ … /{{ $konteks['tanggal']->format('Y') }}), bertanda DRAF, tanpa gambar tanda tangan.</p>
             @if ($jumlahSiap < $jumlahSemua)
-                <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">{{ $jumlahSemua - $jumlahSiap }} alumni belum bisa dicetak; alasannya tertulis di kolom Status. Lengkapi di <a href="{{ route('admin.sumpah.pengaturan') }}" wire:navigate class="underline">Pengaturan format</a>.</p>
+                <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">{{ $jumlahSemua - $jumlahSiap }} alumni belum bisa dicetak; alasannya tertulis di kolom Status. Lengkapi di <a href="{{ route('admin.sumpah.pengaturan', ['gel' => $g->id]) }}" wire:navigate class="underline">Pengaturan format</a>.</p>
+            @endif
+            @if ($g->format_sumpah && ! ($konteks['format']['diperiksa'] ?? false))
+                <p class="text-[14px] bg-warn-bg text-warn-ink rounded-xl px-4 py-3" role="status">Rohaniwan dan wakil organisasi profesi {{ $g->label() }} masih salinan dari {{ $konteks['format']['asal'] }}. Pastikan namanya di <a href="{{ route('admin.sumpah.pengaturan', ['gel' => $g->id]) }}" wire:navigate class="underline">Pengaturan format</a> sebelum mencetak.</p>
             @endif
         @endif
     </section>
@@ -48,7 +51,7 @@
                         <td>{{ $loop->iteration }}</td>
                         <td class="font-semibold">{{ $l->nama }}</td>
                         <td>{{ $l->nim }}</td>
-                        <td>{{ $l->prodi->nama_singkat }}<br><span class="text-[13px] text-muted">{{ $l->prodi->organisasiProfesi?->singkatan }}</span></td>
+                        <td>{{ $l->prodi->nama_singkat }}<br><span class="text-[13px] text-muted">{{ \App\Services\FormatSumprof::prodi($konteks['format'], $l->prodi_id)['op']['singkatan'] ?? '' }}</span></td>
                         <td>{{ $l->agama ?: '—' }}</td>
                         <td>@if ($kendala[$l->id] ?? null)<span class="text-warn-ink text-[14px]">{{ $kendala[$l->id] }}</span>@else<span class="pill bg-teal-soft text-teal-ink">Siap cetak</span>@endif</td>
                         <td>@unless ($kendala[$l->id] ?? null)<a href="{{ route('admin.sumpah.naskah.gelombang', [$g, 'lulusan' => $l->id]) }}" target="_blank" class="btn-outline btn-sm">Cetak</a>@endunless

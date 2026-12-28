@@ -12,6 +12,7 @@ use App\Models\Prodi;
 use App\Models\SumpahAcara;
 use App\Models\User;
 use App\Services\BukuAlumniService;
+use App\Services\FormatSumprof;
 use App\Services\SumpahNaskahPdf;
 use App\Services\SumpahService;
 use App\Support\Tanggal;
@@ -19,6 +20,7 @@ use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -203,18 +205,19 @@ it('menulis tanggal naskah dengan huruf', function () {
 it('mencetak naskah sumpah/janji resmi per peserta dengan tanda tangan saksi', function () {
     Storage::fake('local');
     $akademik = petugas('admin_direktorat');
-    $op = OrganisasiProfesi::where('singkatan', 'PPNI')->first();
-    $ttd = UploadedFile::fake()->image('ttd.png', 400, 200);
+    $op = 'o'.OrganisasiProfesi::where('singkatan', 'PPNI')->value('id');
+    Livewire::actingAs($akademik)->test(SumpahPengaturan::class)
+        ->set("op.{$op}.wakil", 'Wakil Fiktif PPNI')->set("ttdOp.{$op}", UploadedFile::fake()->image('ttd.png', 400, 200))->call('simpan')->assertHasNoErrors();
 
-    $lw = Livewire::actingAs($akademik)->test(Sumpah::class)
-        ->set("wakilOp.{$op->id}", 'Wakil Fiktif PPNI')->set("ttdOp.{$op->id}", $ttd)->call('simpanOp', $op->id)->assertHasNoErrors()
+    Livewire::actingAs($akademik)->test(Sumpah::class)
         ->set('form.pejabat', 'Direktur')->set('form.tahun_lulus', 2026)->set('form.waktu', '2026-12-07T09:00')
         ->set('form.rohaniawan.Islam', 'Rohaniwan Fiktif')->set('form.rohaniawan.Kristen', 'Pdt. Fiktif')->set('form.rohaniawan.Katolik', 'Pastor Fiktif')
         ->set('form.nomor_naskah.Kristen', 'PP.07.02/UJI/2026')
         ->call('simpan')->assertHasNoErrors();
 
-    expect($op->fresh())->wakil_nama->toBe('Wakil Fiktif PPNI')->ttd_path->not->toBeNull();
-    Storage::disk('local')->assertExists($op->fresh()->ttd_path);
+    $f = GelombangYudisium::first()->format_sumpah;
+    expect($f['op'][$op]['wakil'])->toBe('Wakil Fiktif PPNI');
+    Storage::disk('local')->assertExists($f['op'][$op]['ttd']);
 
     $a = SumpahAcara::first();
     expect($a->nomor_naskah)->toBe(['Kristen' => 'PP.07.02/UJI/2026']);
@@ -252,22 +255,22 @@ it('mengatur format sumprof lalu mencetak naskah per gelombang dari menu alumni'
     Storage::fake('local');
     $akademik = petugas('admin_direktorat');
     $g = GelombangYudisium::first();
-    $op = OrganisasiProfesi::where('singkatan', 'PPNI')->first();
+    $op = 'o'.OrganisasiProfesi::where('singkatan', 'PPNI')->value('id');
 
     Livewire::actingAs($akademik)->test(SumpahPengaturan::class)
         ->set('rohaniwan.Islam', 'Rohaniwan Fiktif Islam')->set('rohaniwan.Kristen', 'Pdt. Fiktif')->set('rohaniwan.Katolik', 'Pastor Fiktif')
         ->set('ttdDirektur', UploadedFile::fake()->image('dir.png', 400, 200))
         ->set('ttdRohaniwan.Islam', UploadedFile::fake()->image('r.png', 300, 150))
-        ->set("wakilOp.{$op->id}", 'Wakil Fiktif')
-        ->set('gelombangId', $g->id)->set('tanggalSumpah', '2026-12-08')->set('nomor.Kristen', '3752')->set('nomor.Islam', 'NO/LAIN/2026')
+        ->set("op.{$op}.wakil", 'Wakil Fiktif')
+        ->set('tanggalSumpah', '2026-12-08')->set('nomor.Kristen', '3752')->set('nomor.Islam', 'NO/LAIN/2026')
         ->call('simpan')->assertHasNoErrors();
 
-    expect(Pengaturan::ambil('sumprof_rohaniwan_Islam'))->toBe('Rohaniwan Fiktif Islam');
-    Storage::disk('local')->assertExists(Pengaturan::ambil('sumprof_ttd_direktur'));
+    $f = $g->fresh()->format_sumpah;
+    expect($f['rohaniwan']['Islam']['nama'])->toBe('Rohaniwan Fiktif Islam')->and($f['op'][$op]['wakil'])->toBe('Wakil Fiktif')->and($f['diperiksa'])->toBeTrue();
+    Storage::disk('local')->assertExists($f['ttd_direktur']);
     expect($g->fresh())->tanggal_sumpah->format('Y-m-d')->toBe('2026-12-08')->nomor_sumpah->toBe(['Islam' => 'NO/LAIN/2026', 'Kristen' => 'PP.07.02/F.XXX/3752/2026']);
     $k = SumpahNaskahPdf::konteksGelombang($g->fresh());
     expect(SumpahNaskahPdf::nomor($k, 'Protestan'))->toBe('PP.07.02/F.XXX/3752/2026')->and(SumpahNaskahPdf::nomor($k, 'Hindu'))->toBe('');
-    expect($op->fresh()->wakil_nama)->toBe('Wakil Fiktif');
 
     Livewire::actingAs($akademik)->test(SumpahAlumni::class)
         ->assertSet('gelombangId', $g->id)->assertSee('8 Desember 2026')->assertSee('Siap cetak');
@@ -285,6 +288,66 @@ it('mengatur format sumprof lalu mencetak naskah per gelombang dari menu alumni'
     $this->get(route('admin.sumpah.naskah.gelombang', [$g, 'draf' => 1]))->assertOk()
         ->assertHeader('content-disposition', 'inline; filename="draf-naskah-sumpah-'.str($g->nama)->slug().'.pdf"');
     $this->actingAs(petugas('admin_jurusan', 'Keperawatan'))->get(route('admin.sumpah.naskah.gelombang', $g))->assertForbidden();
+});
+
+it('menyimpan format sumprof per gelombang agar naskah lama tetap sama saat dicetak ulang', function () {
+    Storage::fake('local');
+    $akademik = petugas('admin_direktorat');
+    $lama = GelombangYudisium::first();
+    $op = 'o'.OrganisasiProfesi::where('singkatan', 'PPNI')->value('id');
+    $gambar = fn () => UploadedFile::fake()->image('ttd.png', 300, 150);
+    $buka = fn (GelombangYudisium $g) => Livewire::actingAs($akademik)->test(SumpahPengaturan::class)->set('gelombangId', $g->id);
+    $buka($lama)->set('rohaniwan.Islam', 'Rohaniwan 2026')->set('ttdRohaniwan.Islam', $gambar())->set("op.{$op}.wakil", 'Wakil 2026')->set("ttdOp.{$op}", $gambar())
+        ->set('ttdDirektur', $gambar())->set('nomor.Islam', '3755')->call('simpan')->assertHasNoErrors();
+    $asli = $lama->fresh()->format_sumpah;
+
+    // Gelombang tahun berikutnya tidak mewarisi nama 2026 diam-diam.
+    $baru = GelombangYudisium::create(['nama' => 'Tahap I', 'tahun_akademik' => '2026/2027', 'nomor_sk' => 'SK-2027', 'tanggal_lulus' => '2027-09-15', 'tanggal_wisuda' => '2027-10-01']);
+    $juga = GelombangYudisium::create(['nama' => 'Yudisium Juni', 'tahun_akademik' => '2026/2027', 'nomor_sk' => 'SK-2027B', 'tanggal_lulus' => '2027-06-26', 'tanggal_wisuda' => '2027-10-01']);
+    expect(SumpahNaskahPdf::konteksGelombang($baru)['rohaniwan'])->toBe([]);
+    $buka($baru)->assertSee('belum diatur')->assertSet('rohaniwan.Islam', '')->assertSet("op.{$op}.wakil", '');
+
+    // Disalin, lalu rohaniwan dan OP diganti: tanda tangan orang lama tidak menempel pada nama baru.
+    $lw = $buka($baru)->set('salinDari', $lama->id)->call('salin')->assertHasNoErrors()->assertSet('rohaniwan.Islam', 'Rohaniwan 2026')->assertSet('nomor.Islam', '')->assertSee('masih salinan dari Tahap II');
+    expect($baru->fresh()->format_sumpah['rohaniwan']['Islam'])->toBe($asli['rohaniwan']['Islam'])->and($baru->fresh()->nomor_sumpah)->toBeNull();
+    $lw->set('rohaniwan.Islam', 'Rohaniwan 2027')->set("op.{$op}.singkatan", 'OPB')->set("op.{$op}.nama", 'Organisasi Perawat Baru')->set("op.{$op}.wakil", 'Wakil 2027')
+        ->set('ttdDirektur', $gambar())->set('samakan', true)->call('simpan')->assertHasNoErrors()->assertSee('Tanda tangan lama dilepas');
+    $f = $baru->fresh()->format_sumpah;
+    expect($f['rohaniwan']['Islam'])->toEqual(['nama' => 'Rohaniwan 2027', 'ttd' => null])->and($f['op'][$op]['ttd'])->toBeNull()
+        ->and($f['ttd_direktur'])->not->toBe($asli['ttd_direktur'])->and($juga->fresh()->format_sumpah)->toEqual($f);
+
+    // Naskah 2026 utuh: nama, OP, dan berkas tanda tangannya.
+    expect($lama->fresh()->format_sumpah)->toEqual($asli)
+        ->and(array_keys(FormatSumprof::untuk($lama->fresh())['rohaniwan']))->toBe(['Islam', 'Kristen', 'Katolik', 'Hindu']);
+    Storage::disk('local')->assertExists([$asli['ttd_direktur'], $asli['rohaniwan']['Islam']['ttd'], $asli['op'][$op]['ttd']]);
+    $l = Lulusan::where('gelombang_id', $lama->id)->whereHas('prodi', fn ($q) => $q->where('organisasi_profesi_id', (int) substr($op, 1)))->first();
+    OrganisasiProfesi::whereKey(substr($op, 1))->update(['nama' => 'Nama Diganti di Master']);
+    $l->prodi->update(['sumpah_profesi' => 'Profesi Diganti di Master']);
+    $p = FormatSumprof::prodi(SumpahNaskahPdf::konteksGelombang($lama->fresh())['format'], $l->prodi_id);
+    expect($p['op'])->toMatchArray(['singkatan' => 'PPNI', 'nama' => 'Persatuan Perawat Nasional Indonesia', 'wakil' => 'Wakil 2026'])->and($p['profesi'])->not->toContain('Master');
+
+    // Menghapus tanda tangan di satu gelombang tidak menghapus berkas yang masih dipakai gelombang lain.
+    $buka($baru)->set('salinDari', $lama->id)->call('salin')->call('hapusTtd', 'direktur');
+    expect($baru->fresh()->format_sumpah['ttd_direktur'])->toBeNull();
+    Storage::disk('local')->assertExists($asli['ttd_direktur']);
+    $buka($lama)->call('hapusTtd', 'direktur');
+    Storage::disk('local')->assertMissing($asli['ttd_direktur']);
+});
+
+it('memindahkan format sumprof bersama ke setiap gelombang ber-SK', function () {
+    $g = GelombangYudisium::first();
+    $g->update(['nomor_sumpah' => ['Islam' => 'X']]);
+    $lain = GelombangYudisium::create(['nama' => 'Tahap I', 'tahun_akademik' => '2025/2026', 'nomor_sk' => 'SK-1', 'tanggal_lulus' => '2026-09-15']);
+    $calon = GelombangYudisium::create(['nama' => 'Tahap I', 'tahun_akademik' => '2026/2027', 'tanggal_lulus' => '2027-09-15', 'tanggal_sementara' => true]);
+    DB::table('pengaturan')->insert([['kunci' => 'sumprof_rohaniwan_Islam', 'nilai' => 'Rohaniwan Lama'], ['kunci' => 'sumprof_ttd_direktur', 'nilai' => 'sumpah/ttd/direktur.png']]);
+    OrganisasiProfesi::where('singkatan', 'PPNI')->update(['wakil_nama' => 'Wakil Lama']);
+
+    (require database_path('migrations/2026_12_28_000030_gelombang_format_sumpah.php'))->isi();
+    $f = $g->fresh()->format_sumpah;
+    expect($f['rohaniwan']['Islam']['nama'])->toBe('Rohaniwan Lama')->and($f['ttd_direktur'])->toBe('sumpah/ttd/direktur.png')
+        ->and(collect($f['op'])->firstWhere('singkatan', 'PPNI')['wakil'])->toBe('Wakil Lama')->and($f['diperiksa'])->toBeTrue()
+        ->and($lain->fresh()->format_sumpah['diperiksa'])->toBeFalse()->and($calon->fresh()->format_sumpah)->toBeNull();
+    Livewire::actingAs(petugas('admin_direktorat'))->test(SumpahAlumni::class)->set('gelombangId', $lain->id)->assertSee('masih salinan dari format bersama');
 });
 
 it('menampilkan predikat dan mendahulukan Pujian, lalu Sangat Memuaskan, di setiap prodi', function () {

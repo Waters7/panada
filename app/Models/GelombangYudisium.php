@@ -19,6 +19,7 @@ class GelombangYudisium extends Model
         'tahap_sumprof' => TahapSumprof::class,
         'tanggal_sumpah' => 'date',
         'nomor_sumpah' => 'array',
+        'format_sumpah' => 'array',   // lihat App\Services\FormatSumprof
     ];
 
     /** Calon: SK yudisium belum terbit (nomor SK kosong); data diisi admin jurusan dari template calon. */

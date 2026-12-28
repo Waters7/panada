@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\OrganisasiProfesi;
 use App\Models\Prodi;
 use App\Models\SumpahAcara;
 use App\Models\SumpahPeserta;
@@ -33,15 +32,9 @@ class Sumpah extends KomponenPetugas
     /** Unggahan tanda tangan rohaniwan per agama (acara ini). */
     public array $ttdRohaniawan = [];
 
-    /** Wakil organisasi profesi: [id => nama] dan unggahan tanda tangannya. */
-    public array $wakilOp = [];
-
-    public array $ttdOp = [];
-
     public function mount(): void
     {
         $this->formBaru();
-        $this->wakilOp = OrganisasiProfesi::pluck('wakil_nama', 'id')->map(fn ($n) => (string) $n)->all();
     }
 
     private function formBaru(): void
@@ -114,30 +107,6 @@ class Sumpah extends KomponenPetugas
         session()->flash('pesan', "Acara disimpan; {$n} peserta baru ditambahkan.");
     }
 
-    /** Nama wakil & tanda tangan organisasi profesi (dipakai semua acara). */
-    public function simpanOp(int $id): void
-    {
-        $op = OrganisasiProfesi::findOrFail($id);
-        $this->validate(["wakilOp.$id" => ['nullable', 'string', 'max:150'], "ttdOp.$id" => ['nullable', 'image', 'max:4096']],
-            ["ttdOp.$id.image" => 'Tanda tangan harus berupa gambar (PNG/JPG).']);
-        $data = ['wakil_nama' => trim((string) ($this->wakilOp[$id] ?? '')) ?: null];
-        if ($berkas = $this->ttdOp[$id] ?? null) {
-            $data['ttd_path'] = $this->simpanTtd($berkas, 'sumpah/ttd/op-'.str($op->singkatan)->slug().'.png');
-            unset($this->ttdOp[$id]);
-        }
-        $op->update($data);
-        session()->flash('pesan', "Wakil {$op->singkatan} disimpan.");
-    }
-
-    public function hapusTtdOp(int $id): void
-    {
-        $op = OrganisasiProfesi::findOrFail($id);
-        if ($op->ttd_path) {
-            Storage::disk('local')->delete($op->ttd_path);
-        }
-        $op->update(['ttd_path' => null]);
-    }
-
     /** Simpan tanda tangan yang sudah dirapikan (tepi dipotong, latar transparan) ke disk lokal privat. */
     private function simpanTtd($berkas, string $tujuan): string
     {
@@ -169,15 +138,15 @@ class Sumpah extends KomponenPetugas
     public function render(SumpahService $s)
     {
         $a = $this->acaraId ? SumpahAcara::find($this->acaraId) : null;
+        $k = $a ? SumpahNaskahPdf::konteksAcara($a) : null;
 
         return view('livewire.admin.sumpah', [
             'semuaAcara' => SumpahAcara::withCount(['peserta', 'peserta as hadir_count' => fn ($q) => $q->whereNotNull('hadir_at')])->orderByDesc('waktu')->get(),
             'acara' => $a,
             'kelompok' => $a ? $s->perAgama($a) : collect(),
             'semuaProdi' => Prodi::orderBy('urutan')->get(),
-            'organisasi' => OrganisasiProfesi::orderBy('singkatan')->get(),
             'kendala' => $a ? $a->peserta()->with('lulusan.prodi')->get()
-                ->mapWithKeys(fn ($p) => [$p->id => SumpahNaskahPdf::kendala($p, $a)])->filter() : collect(),
+                ->mapWithKeys(fn ($p) => [$p->id => SumpahNaskahPdf::kendalaLulusan($p->lulusan, $k)])->filter() : collect(),
             'dokumen' => collect(SumpahService::DOKUMEN)->map(fn ($label, $k) => ['label' => $label, 'ada' => $s->adaTemplat($k)]),
         ]);
     }

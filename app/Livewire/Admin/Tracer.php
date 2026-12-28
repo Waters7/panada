@@ -13,6 +13,7 @@ use App\Services\RekapTracerExcel;
 use App\Services\TracerImporter;
 use App\Support\Normalisasi;
 use App\Support\TahunAktif;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -162,6 +163,32 @@ class Tracer extends KomponenPetugas
         ]);
     }
 
+    /** Lulusan belum mengisi sesuai saringan prodi, kontak, dan pencarian di tab Belum mengisi. */
+    private function belumTersaring(RekapTracer $rekap): Collection
+    {
+        $kata = mb_strtolower(trim($this->cari));
+
+        return $rekap->belumMengisi($this->tahun, $this->imporTerpilih(), $this->prodiId)
+            ->filter(fn ($x) => ($kata === '' || str_contains(mb_strtolower($x['lulusan']->nama), $kata) || str_contains($x['lulusan']->nim, $kata))
+                && match ($this->kontak) {
+                    'wa' => (bool) $x['wa'],
+                    'email' => (bool) $x['email'],
+                    'tanpa' => ! $x['wa'] && ! $x['email'],
+                    default => true,
+                })->values();
+    }
+
+    public function unduhBelum(RekapTracer $rekap, RekapTracerExcel $excel)
+    {
+        $impor = $this->imporTerpilih();
+        $buku = $excel->belum($this->belumTersaring($rekap));
+        $nama = "belum-mengisi-tracer-{$this->tahun}".($impor ? '-per-'.$impor->cakupan_per->format('d-m-Y') : '').'.xlsx';
+
+        return response()->streamDownload(fn () => $excel->simpanKe($buku, 'php://output'), $nama, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
     public function render(RekapTracer $rekap, PengingatTracer $p)
     {
         $impor = $this->imporTerpilih();
@@ -175,16 +202,8 @@ class Tracer extends KomponenPetugas
             $data['isiLama'] = $data['sebelum'] ? collect($rekap->hitung($this->tahun, $data['sebelum'])['baris'])->mapWithKeys(fn ($b) => [$b['jurusan'].'|'.$b['prodi'] => $b['isi_ya']]) : null;
         }
         if ($this->tab === 'belum') {
-            $data['belum'] = $rekap->belumMengisi($this->tahun, $impor, $this->prodiId)
+            $data['belum'] = $this->belumTersaring($rekap)
                 ->map(fn ($x) => $x + ['tautan' => $x['wa_valid'] ? $p->tautanWa($x['lulusan'], $x['wa']) : null]);
-            $kata = mb_strtolower(trim($this->cari));
-            $data['belum'] = $data['belum']->filter(fn ($x) => ($kata === '' || str_contains(mb_strtolower($x['lulusan']->nama), $kata) || str_contains($x['lulusan']->nim, $kata))
-                && match ($this->kontak) {
-                    'wa' => (bool) $x['wa'],
-                    'email' => (bool) $x['email'],
-                    'tanpa' => ! $x['wa'] && ! $x['email'],
-                    default => true,
-                })->values();
             $data['kirimMassal'] = (bool) config('panada.tracer.kirim_massal');
             $data['semuaProdi'] = Prodi::orderBy('urutan')->get();
             $data['gateway'] = (bool) config('panada.wa.gateway');

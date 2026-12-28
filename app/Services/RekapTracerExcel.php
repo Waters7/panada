@@ -6,6 +6,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Mengisi templates/rekap_tracer_format.xlsx: angka per baris prodi (8–22) diganti,
@@ -53,30 +54,47 @@ class RekapTracerExcel
             $s->setCellValue('B37', 'Prodi belum ada di format rekap: '.$lain->map(fn ($b) => "{$b['jurusan']} {$b['prodi']} ({$b['jml']} lulusan)")->implode(', ').'.');
         }
 
-        $d = $buku->createSheet();
-        $d->setTitle('BELUM MENGISI');
-        $d->fromArray(['No', 'Jurusan', 'Prodi', 'NIM', 'Nama', 'Email', 'WA', 'Status tracer', 'Kontak perlu diperbarui', 'Terakhir diingatkan'], null, 'A1');
-        $d->getStyle('A1:J1')->getFont()->setBold(true);
-        $d->getStyle('A1:J1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EDEDED');
-        $r = 2;
-        foreach ($belum as $i => $x) {
-            $l = $x['lulusan'];
-            $d->fromArray([
-                $i + 1, RekapTracer::labelJurusan($l->prodi->jurusan->nama), $l->prodi->nama_singkat, $l->nim, $l->nama,
-                $x['email'], $x['wa'], $x['status'],
-                implode(', ', array_keys(array_filter(['email' => ! $x['email_valid'], 'WA' => ! $x['wa_valid']]))) ?: '-',
-                $x['diingatkan'] ? (string) $x['diingatkan'] : '-',
-            ], null, "A{$r}");
-            $d->getCell("D{$r}")->setValueExplicit($l->nim, DataType::TYPE_STRING);
-            $d->getCell("G{$r}")->setValueExplicit((string) $x['wa'], DataType::TYPE_STRING);
-            $r++;
-        }
-        foreach (range('A', 'J') as $k) {
-            $d->getColumnDimension($k)->setAutoSize(true);
-        }
+        $this->isiBelum($buku->createSheet(), $belum);
         $buku->setActiveSheetIndex(0);
 
         return $buku;
+    }
+
+    /** Buku berisi daftar belum mengisi saja (tab Belum mengisi, sesuai saringan). */
+    public function belum(iterable $belum): Spreadsheet
+    {
+        $buku = new Spreadsheet;
+        $this->isiBelum($buku->getActiveSheet(), $belum);
+
+        return $buku;
+    }
+
+    private function isiBelum(Worksheet $d, iterable $belum): void
+    {
+        $d->setTitle('BELUM MENGISI');
+        $d->fromArray(['No', 'Jurusan', 'Prodi', 'NIM', 'Nama', 'Gelombang', 'Email', 'WA', 'Status tracer', 'Kontak perlu diperbarui', 'Terakhir diingatkan'], null, 'A1');
+        $d->getStyle('A1:K1')->getFont()->setBold(true);
+        $d->getStyle('A1:K1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EDEDED');
+        $r = 2;
+        foreach ($belum as $x) {
+            $l = $x['lulusan'];
+            $d->setCellValue("A{$r}", $r - 1);
+            // Teks eksplisit: NIM/nomor HP tetap utuh dan isian dari tracer tidak pernah dibaca sebagai rumus.
+            foreach ([
+                'B' => RekapTracer::labelJurusan($l->prodi->jurusan->nama), 'C' => $l->prodi->nama_singkat, 'D' => $l->nim, 'E' => $l->nama, 'F' => $l->gelombang->label(),
+                'G' => $x['email'], 'H' => $x['wa'], 'I' => $x['status'],
+                'J' => implode(', ', array_keys(array_filter(['email' => ! $x['email_valid'], 'WA' => ! $x['wa_valid']]))) ?: '-',
+                'K' => $x['diingatkan'] ?: '-',
+            ] as $kol => $isi) {
+                $d->setCellValueExplicit("{$kol}{$r}", (string) $isi, DataType::TYPE_STRING);
+            }
+            $r++;
+        }
+        foreach (range('A', 'K') as $k) {
+            $d->getColumnDimension($k)->setAutoSize(true);
+        }
+        $d->freezePane('A2');
+        $d->setAutoFilter('A1:K'.max(1, $r - 1));
     }
 
     public function simpanKe(Spreadsheet $buku, string $path): void

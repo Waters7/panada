@@ -135,7 +135,14 @@
     @if ($tab === 'belum')
         <section class="card p-5 space-y-4">
             <div>
-                <h2 class="font-head font-extrabold text-[18px]">Belum mengisi · {{ $belum->count() }} lulusan</h2>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="font-head font-extrabold text-[18px] flex-1">Belum mengisi · {{ $belum->count() }} lulusan</h2>
+                    @if ($belum->isNotEmpty())
+                        <button type="button" wire:click="unduhBelum" wire:loading.attr="disabled" wire:target="unduhBelum" class="btn-primary btn-sm">
+                            <span wire:loading.remove wire:target="unduhBelum">Unduh Excel{{ $prodiId || $kontak !== '' || trim($cari) !== '' ? ' (sesuai saringan)' : '' }}</span><span wire:loading wire:target="unduhBelum">Menyiapkan…</span>
+                        </button>
+                    @endif
+                </div>
                 <p class="text-[14px] text-muted">Kontak dari verifikasi draft (lebih baru) atau dari akun tracer. Tombol WA membuka WhatsApp ke nomor lulusan dengan pesan ajakan terisi. Klik judul kolom untuk mengurutkan.</p>
             </div>
             <div class="grid sm:grid-cols-3 gap-3">

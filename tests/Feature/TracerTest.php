@@ -17,6 +17,7 @@ use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
 
@@ -154,6 +155,29 @@ it('mengunduh rekap .xlsx sesuai format dengan rumus hidup dan sheet belum mengi
 
     Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)
         ->call('unduh')->assertFileDownloaded('rekap-tracer-2026-per-09-12-2026.xlsx');
+});
+
+it('mengunduh daftar belum mengisi .xlsx sesuai saringan', function () {
+    imporTracer($this);
+    $l = Lulusan::where('nim', '711490125004')->first();
+    $l->update(['email' => 'nadya@example.com', 'no_wa' => '6281234567890']);
+    $t = Livewire\Livewire::actingAs($this->tracer)->test(Tracer::class)->set('tab', 'belum')->assertSee('Unduh Excel');
+    $t->call('unduhBelum')->assertFileDownloaded('belum-mengisi-tracer-2026-per-09-12-2026.xlsx');
+
+    $baca = function ($t) {
+        $berkas = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($berkas, base64_decode($t->effects['download']['content']));
+        $isi = IOFactory::load($berkas)->getActiveSheet()->toArray();
+        unlink($berkas);
+
+        return $isi;
+    };
+    $semua = $baca($t);
+    expect($semua)->toHaveCount(app(RekapTracer::class)->belumMengisi(2026)->count() + 1)->and($semua[0][3])->toBe('NIM');
+
+    $isi = $baca($t->set('cari', '711490125004')->assertSee('sesuai saringan')->call('unduhBelum'));
+    expect($isi)->toHaveCount(2)->and($isi[1][3])->toBe('711490125004')->and($isi[1][5])->toBe('Tahap II · 2026')
+        ->and($isi[1][6])->toBe('nadya@example.com')->and($isi[1][7])->toBe('6281234567890');
 });
 
 it('menandai kontak tidak valid dan mengantrekan pengingat email', function () {
