@@ -34,7 +34,6 @@ return [
     'periode_contoh' => 'Example: Jan–Jun 2026',
     'beberapa_prodi' => 'More than one study program',
     'petunjuk_skor' => 'Assign one rating to each indicator based on your experience with the selected category.',
-    'na' => 'Not applicable or unable to assess',
     'tanya' => [
         'keunggulan' => '1. What are the strengths of our interns or graduates?',
         'perlu_ditingkatkan' => '2. What competencies need improvement?',
@@ -49,7 +48,7 @@ return [
         'wajib' => 'This field is required.',
         'pilih' => 'Please select one.',
         'panjang' => 'Too long.',
-        'skor' => 'Please select a rating or N/A.',
+        'skor' => 'Please select a rating from 1 to 5.',
         'email' => 'Invalid email address.',
         'angka' => 'Please enter a number.',
         'rentang' => 'Enter a number from 1 to 9999.',

@@ -84,7 +84,7 @@ class SurveiMitraController extends Controller
             'periode' => ['required', 'string', 'max:100'],
             'jumlah_dinilai' => ['required', 'integer', 'between:1,9999'],
             'skor' => ['required', 'array:'.implode(',', array_keys(SurveiMitra::BUTIR))],
-            ...collect(SurveiMitra::BUTIR)->mapWithKeys(fn ($_, $b) => ["skor.$b" => ['required', Rule::in(['1', '2', '3', '4', '5', 'na'])]])->all(),
+            ...collect(SurveiMitra::BUTIR)->mapWithKeys(fn ($_, $b) => ["skor.$b" => ['required', Rule::in(array_keys(SurveiMitra::SKALA))]])->all(),
             'bersedia' => ['required', Rule::in(array_keys(SurveiMitra::BERSEDIA))],
             'keunggulan' => ['nullable', 'string', 'max:3000'],
             'perlu_ditingkatkan' => ['nullable', 'string', 'max:3000'],
@@ -105,7 +105,7 @@ class SurveiMitraController extends Controller
 
         $skor = [];
         foreach (array_keys(SurveiMitra::BUTIR) as $b) {
-            $skor[$b] = $data['skor'][$b] === 'na' ? null : (int) $data['skor'][$b];
+            $skor[$b] = (int) $data['skor'][$b];
         }
 
         // Tombol kirim yang tertekan dua kali memakai kunci yang sama → tetap satu jawaban.

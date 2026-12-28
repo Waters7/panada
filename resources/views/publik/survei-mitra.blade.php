@@ -98,18 +98,17 @@
                     <p class="text-body">{{ $t('petunjuk_skor') }}</p>
                     <dl class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-[15px] rounded-xl bg-cream p-4">
                         @foreach (S::SKALA as $s => $teks)<div class="flex gap-2"><dt class="font-bold w-9 shrink-0">{{ $s }}</dt><dd>{{ $teks[$i] }}</dd></div>@endforeach
-                        <div class="flex gap-2"><dt class="font-bold w-9 shrink-0">N/A</dt><dd>{{ $t('na') }}</dd></div>
                     </dl>
                 </div>
                 @foreach (S::BUTIR as $b => $teks)
                     <fieldset class="border-t border-line pt-4" @error("skor.$b") aria-describedby="skor{{ $b }}-err" @enderror>
                         <legend class="float-left w-full mb-3"><span class="font-semibold">{{ $b }}. {{ $teks[$i] }}</span></legend>
-                        <div class="clear-both grid grid-cols-6 gap-1 sm:gap-2.5">
-                            @foreach ([5, 4, 3, 2, 1, 'na'] as $s)
+                        <div class="clear-both grid grid-cols-5 gap-1.5 sm:gap-2.5">
+                            @foreach (array_keys(S::SKALA) as $s)
                                 <label class="relative flex items-center justify-center min-h-[48px] rounded-xl border border-line bg-field font-head font-bold cursor-pointer has-[:checked]:bg-teal has-[:checked]:text-white has-[:checked]:border-teal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal has-[:focus-visible]:ring-offset-2">
                                     <input type="radio" name="skor[{{ $b }}]" value="{{ $s }}" @checked((string) old("skor.$b") === (string) $s) class="sr-only" required
-                                        aria-label="{{ $s === 'na' ? 'N/A, '.$t('na') : $s.', '.S::SKALA[$s][$i] }}">
-                                    <span aria-hidden="true">{{ $s === 'na' ? 'N/A' : $s }}</span>
+                                        aria-label="{{ $s.', '.S::SKALA[$s][$i] }}">
+                                    <span aria-hidden="true">{{ $s }}</span>
                                 </label>
                             @endforeach
                         </div>

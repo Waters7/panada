@@ -44,7 +44,7 @@
         <h2 id="svButir" class="font-head font-extrabold text-[18px]">Per indikator</h2>
         <div class="relative overflow-x-auto"><table class="tbl min-w-[680px]">
             <thead><tr><th class="w-12">No</th><th>Indikator</th><th>Jawaban valid</th><th>Rata-rata</th><th>Indeks</th></tr></thead>
-            <tbody>@foreach ($butir as $b)<tr wire:key="b{{ $b['no'] }}"><td>{{ $b['no'] }}</td><td>{{ $b['label'] }}</td><td>{{ $b['valid'] }}</td><td>{{ $b['rata'] === null ? 'N/A' : number_format($b['rata'], 2, ',', '.') }}</td><td class="font-semibold">{{ S::persen($b['indeks']) }}</td></tr>@endforeach</tbody>
+            <tbody>@foreach ($butir as $b)<tr wire:key="b{{ $b['no'] }}"><td>{{ $b['no'] }}</td><td>{{ $b['label'] }}</td><td>{{ $b['valid'] }}</td><td>{{ $b['rata'] === null ? '–' : number_format($b['rata'], 2, ',', '.') }}</td><td class="font-semibold">{{ S::persen($b['indeks']) }}</td></tr>@endforeach</tbody>
         </table></div>
     </section>
 
@@ -67,7 +67,7 @@
                     <span class="block text-[14px] text-muted">{{ S::KATEGORI[$s->kategori][0] }} · {{ $s->namaProdi() }} · {{ Tanggal::indo($s->created_at) }} · IK {{ S::persen(S::indeks(collect([$s]), range(1, 11))['indeks']) }}</span></summary>
                 <div class="border-t border-line p-4 space-y-4 text-[15px]">
                     <p>Responden: {{ $s->responden ?? '–' }}, {{ $s->jabatan }} · Email: {{ $s->email ?? '–' }}<br>Periode/tahun mulai: {{ $s->periode }} · Jumlah dinilai: {{ $s->jumlah_dinilai }}</p>
-                    <ol class="grid sm:grid-cols-2 gap-x-6 gap-y-1">@foreach (S::BUTIR as $b => $t)<li class="flex justify-between gap-3"><span>{{ $b }}. {{ $t[0] }}</span><b>{{ $s->skor[$b] ?? 'N/A' }}</b></li>@endforeach</ol>
+                    <ol class="grid sm:grid-cols-2 gap-x-6 gap-y-1">@foreach (S::BUTIR as $b => $t)<li class="flex justify-between gap-3"><span>{{ $b }}. {{ $t[0] }}</span><b>{{ $s->skor[$b] ?? '–' }}</b></li>@endforeach</ol>
                     <dl class="space-y-2">
                         @foreach (['Keunggulan' => $s->keunggulan, 'Perlu ditingkatkan' => $s->perlu_ditingkatkan, 'Bersedia menerima lagi' => S::BERSEDIA[$s->bersedia][0], 'Saran' => $s->saran] as $lbl => $isi)
                             <div><dt class="font-semibold">{{ $lbl }}</dt><dd class="whitespace-pre-line break-words">{{ $isi ?? '–' }}</dd></div>

@@ -102,7 +102,7 @@ class SurveiMitra extends KomponenPetugas
     public function ekspor(): StreamedResponse
     {
         $j = $this->saring($this->semua());
-        $angka = fn (?float $x) => $x === null ? 'N/A' : round($x, 1);
+        $angka = fn (?float $x) => $x === null ? '–' : round($x, 1);
         $buku = new Spreadsheet;
 
         $r = Survei::rekap($j);
@@ -123,7 +123,7 @@ class SurveiMitra extends KomponenPetugas
         ]);
         $this->isi($buku->createSheet()->setTitle('Per indikator'), [
             ['No', 'Indikator', 'Jawaban valid', 'Rata-rata (1–5)', 'Indeks (%)'],
-            ...$this->perButir($j)->map(fn ($b) => [$b['no'], $b['label'], $b['valid'], $b['rata'] === null ? 'N/A' : round($b['rata'], 2), $angka($b['indeks'])])->all(),
+            ...$this->perButir($j)->map(fn ($b) => [$b['no'], $b['label'], $b['valid'], $b['rata'] === null ? '–' : round($b['rata'], 2), $angka($b['indeks'])])->all(),
         ]);
         foreach (self::REKAP as $k => $label) {
             $this->isi($buku->createSheet()->setTitle('Per '.Str::lower($label)), [
@@ -136,7 +136,7 @@ class SurveiMitra extends KomponenPetugas
                 ...array_map(fn ($b, $t) => "{$b}. {$t[0]}", array_keys(Survei::BUTIR), Survei::BUTIR), 'Keunggulan', 'Perlu ditingkatkan', 'Bersedia lagi', 'Saran'],
             ...$j->map(fn (Survei $s) => [
                 $s->created_at->format('d/m/Y H:i'), Survei::KATEGORI[$s->kategori][0], $s->institusi, $s->negara, $s->responden, $s->jabatan, $s->email, $s->namaProdi(), $s->periode, $s->jumlah_dinilai, Survei::BAHASA[$s->bahasa][1],
-                ...array_map(fn ($b) => $s->skor[$b] ?? 'N/A', array_keys(Survei::BUTIR)), $s->keunggulan, $s->perlu_ditingkatkan, Survei::BERSEDIA[$s->bersedia][0], $s->saran,
+                ...array_map(fn ($b) => $s->skor[$b] ?? '–', array_keys(Survei::BUTIR)), $s->keunggulan, $s->perlu_ditingkatkan, Survei::BERSEDIA[$s->bersedia][0], $s->saran,
             ])->all(),
         ]);
         $buku->setActiveSheetIndex(0);

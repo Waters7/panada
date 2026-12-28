@@ -49,16 +49,16 @@ it('menutup formulir sampai pengelola membukanya', function () {
     $this->get(route('survei-mitra'))->assertOk()->assertSee('Submit response');
 });
 
-it('menyimpan jawaban instansi tanpa akun, dengan N/A dan tanpa kiriman ganda', function () {
+it('menyimpan jawaban instansi tanpa akun dan tanpa kiriman ganda', function () {
     bukaSurvei();
-    $isi = isianSurvei(['prodi' => $this->ners->id, 'institusi' => '  Sakura   Care  ', 'skor' => array_replace(array_fill(1, 12, '5'), [3 => 'na', 12 => 'na'])]);
+    $isi = isianSurvei(['prodi' => $this->ners->id, 'institusi' => '  Sakura   Care  ', 'skor' => array_replace(array_fill(1, 12, '5'), [3 => '1'])]);
     $this->post(route('survei-mitra.kirim'), $isi)->assertSessionHasNoErrors()->assertRedirect(route('survei-mitra', ['bahasa' => 'id']));
     $this->get(route('survei-mitra', ['bahasa' => 'id']))->assertSee('Terima kasih atas partisipasi Anda');
     $this->post(route('survei-mitra.kirim'), $isi)->assertSessionHasNoErrors();
 
     $s = SurveiMitra::sole();
     expect($s->institusi)->toBe('Sakura Care')->and($s->prodi_id)->toBe($this->ners->id)
-        ->and($s->skor[1])->toBe(5)->and($s->skor[3])->toBeNull()->and($s->skor)->toHaveCount(12);
+        ->and($s->skor[1])->toBe(5)->and($s->skor[3])->toBe(1)->and($s->skor)->toHaveCount(12);
 
     // Jebakan bot tidak menyimpan apa pun.
     $this->post(route('survei-mitra.kirim'), isianSurvei(['situs' => 'x']))->assertRedirect();
@@ -69,12 +69,12 @@ it('menolak isian yang kurang atau di luar skala', function () {
     bukaSurvei();
     $this->post(route('survei-mitra.kirim'), [])->assertSessionHasErrors(['kunci', 'kategori', 'institusi', 'negara', 'jabatan', 'prodi', 'periode', 'jumlah_dinilai', 'skor.1', 'skor.12', 'bersedia'])
         ->assertSessionDoesntHaveErrors(['responden', 'email', 'saran']);
-    $this->post(route('survei-mitra.kirim'), isianSurvei(['skor' => array_replace(array_fill(1, 12, '4'), [2 => '6']), 'prodi' => 99999, 'email' => 'salah']))
-        ->assertSessionHasErrors(['skor.2', 'prodi', 'email']);
+    $this->post(route('survei-mitra.kirim'), isianSurvei(['skor' => array_replace(array_fill(1, 12, '4'), [2 => '6', 3 => 'na', 4 => '0']), 'prodi' => 99999, 'email' => 'salah']))
+        ->assertSessionHasErrors(['skor.2', 'skor.3', 'skor.4', 'prodi', 'email']);
     expect(SurveiMitra::count())->toBe(0);
 });
 
-it('menghitung indeks sesuai panduan: N/A dikeluarkan dan butir 12 terpisah', function () {
+it('menghitung indeks sesuai panduan: skor kosong dikeluarkan dan butir 12 terpisah', function () {
     // Contoh instrumen: 10 jawaban valid berjumlah 45 → 90%.
     $skor = [1 => 5, 2 => 5, 3 => 5, 4 => 5, 5 => 5, 6 => 4, 7 => 4, 8 => 4, 9 => 4, 10 => 4, 11 => null, 12 => 1];
     $r = SurveiMitra::rekap(collect([new SurveiMitra(['skor' => $skor])]));
@@ -82,7 +82,7 @@ it('menghitung indeks sesuai panduan: N/A dikeluarkan dan butir 12 terpisah', fu
         ->and($r['keseluruhan'])->toMatchArray(['valid' => 1, 'indeks' => 20.0]);
 
     $kosong = SurveiMitra::rekap(collect([new SurveiMitra(['skor' => array_fill(1, 12, null)])]));
-    expect($kosong['ik']['indeks'])->toBeNull()->and(SurveiMitra::persen(null))->toBe('N/A');
+    expect($kosong['ik']['indeks'])->toBeNull()->and(SurveiMitra::persen(null))->toBe('–');
 });
 
 it('membatasi hasil per jurusan, merekap, dan mengekspor teks publik dengan aman', function () {
@@ -117,7 +117,8 @@ it('membatasi hasil per jurusan, merekap, dan mengekspor teks publik dengan aman
 it('menampilkan formulir dalam bahasa Indonesia, Inggris, dan Jepang dengan bawaan Inggris', function () {
     bukaSurvei();
     foreach (['id' => ['Kepuasan secara keseluruhan', 'Kirim jawaban'], 'en' => ['Overall satisfaction', 'Submit response'], 'ja' => ['総合的な満足度', '回答を送信']] as $b => $teks) {
-        $this->get(route('survei-mitra', ['bahasa' => $b]))->assertOk()->assertSee($teks)->assertSee('lang="'.$b.'"', false)->assertDontSee('survei.');
+        $this->get(route('survei-mitra', ['bahasa' => $b]))->assertOk()->assertSee($teks)->assertSee('lang="'.$b.'"', false)->assertDontSee('survei.')
+            ->assertDontSee('N/A')->assertSeeInOrder(array_map(fn ($s) => 'name="skor[1]" value="'.$s.'"', range(1, 5)), false);
     }
     $this->get(route('survei-mitra'), ['Accept-Language' => 'id'])->assertSee('Submit response');
     $this->get(route('survei-mitra', ['bahasa' => 'xx']))->assertSee('Submit response');

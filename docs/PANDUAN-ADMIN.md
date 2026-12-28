@@ -172,7 +172,7 @@ Menu **Data → Tahun Data**. Tidak ada data yang dihapus; tahun lama tetap dibu
 Menu **Alumni → Survei Mitra**. Instansi mengisi `/survei-mitra` tanpa akun, dalam bahasa Inggris (bawaan), Indonesia, atau Jepang (tautan langsung: `?bahasa=id|en|ja`). Formulir bawaan **ditutup**; tekan *Buka survei* setelah instrumen disahkan pengelola mutu.
 
 - Poster A4 dan PNG QR: tombol *Cetak / unduh QR*. Selama survei dibuka, menu **Survei Mitra** tampil di menu utama dan beranda.
-- Indeks Kepuasan = jumlah skor valid butir 1–11 ÷ (5 × jawaban valid) × 100%. Butir 12 dilaporkan terpisah. N/A tidak dihitung.
+- Indeks Kepuasan = jumlah skor valid butir 1–11 ÷ (5 × jawaban valid) × 100%. Butir 12 dilaporkan terpisah. Skala 1 (sangat tidak puas) sampai 5 (sangat puas), semua butir wajib diisi.
 - Hak `survei.lihat`: lihat hasil (admin jurusan hanya prodi jurusannya). Hak `survei.kelola`: buka/tutup dan hapus jawaban.
 
 ## Skema dan integrasi

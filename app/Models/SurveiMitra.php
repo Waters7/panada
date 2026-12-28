@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 
-/** Satu jawaban survei kepuasan institusi mitra luar negeri (instrumen dwibahasa, 12 butir skala 1–5 atau N/A). */
+/** Satu jawaban survei kepuasan institusi mitra luar negeri (instrumen dwibahasa, 12 butir skala 1–5). */
 class SurveiMitra extends Model
 {
     protected $table = 'survei_mitra';
@@ -62,11 +62,11 @@ class SurveiMitra extends Model
     ];
 
     public const SKALA = [
-        5 => ['Sangat puas', 'Very satisfied', '大変満足'],
-        4 => ['Puas', 'Satisfied', '満足'],
-        3 => ['Cukup puas', 'Moderately satisfied', 'やや満足'],
-        2 => ['Tidak puas', 'Dissatisfied', '不満'],
         1 => ['Sangat tidak puas', 'Very dissatisfied', '大変不満'],
+        2 => ['Tidak puas', 'Dissatisfied', '不満'],
+        3 => ['Cukup puas', 'Moderately satisfied', 'やや満足'],
+        4 => ['Puas', 'Satisfied', '満足'],
+        5 => ['Sangat puas', 'Very satisfied', '大変満足'],
     ];
 
     public const BUTIR = [
@@ -116,7 +116,7 @@ class SurveiMitra extends Model
     }
 
     /**
-     * Indeks (%) = jumlah skor valid ÷ (5 × jumlah jawaban valid) × 100. N/A dan kosong tidak dihitung.
+     * Indeks (%) = jumlah skor valid ÷ (5 × jumlah jawaban valid) × 100. Skor kosong tidak dihitung.
      *
      * @param  Collection<int, self>  $jawaban
      * @param  list<int>  $butir
@@ -143,7 +143,7 @@ class SurveiMitra extends Model
 
     public static function persen(?float $nilai): string
     {
-        return $nilai === null ? 'N/A' : number_format($nilai, 1, ',', '.').'%';
+        return $nilai === null ? '–' : number_format($nilai, 1, ',', '.').'%';
     }
 
     public function namaProdi(): string

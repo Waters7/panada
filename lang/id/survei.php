@@ -34,7 +34,6 @@ return [
     'periode_contoh' => 'Contoh: Jan–Jun 2026',
     'beberapa_prodi' => 'Beberapa program studi',
     'petunjuk_skor' => 'Berikan satu skor pada setiap indikator sesuai pengalaman Anda terhadap mahasiswa magang atau lulusan dalam kategori yang dipilih.',
-    'na' => 'Tidak dapat dinilai',
     'tanya' => [
         'keunggulan' => '1. Apa keunggulan mahasiswa magang atau lulusan kami?',
         'perlu_ditingkatkan' => '2. Kompetensi apa yang perlu ditingkatkan?',
@@ -49,7 +48,7 @@ return [
         'wajib' => 'Wajib diisi.',
         'pilih' => 'Pilih salah satu.',
         'panjang' => 'Terlalu panjang.',
-        'skor' => 'Pilih satu skor atau N/A.',
+        'skor' => 'Pilih satu skor dari 1 sampai 5.',
         'email' => 'Alamat email tidak valid.',
         'angka' => 'Isi dengan angka.',
         'rentang' => 'Isi angka 1 sampai 9999.',
