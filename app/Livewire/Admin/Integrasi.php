@@ -52,7 +52,7 @@ class Integrasi extends KomponenPetugas
                 }
             }],
         ], ['nama.required' => 'Isi nama aplikasi.', 'nama.unique' => 'Nama aplikasi sudah terdaftar.', 'penanggungJawab.required' => 'Isi nama penanggung jawab.',
-            'izin.*' => 'Pilih minimal satu data yang boleh dibaca.', 'kedaluwarsa.*' => 'Tanggal harus setelah hari ini.']);
+            'izin.*' => 'Pilih minimal satu izin.', 'kedaluwarsa.*' => 'Tanggal harus setelah hari ini.']);
 
         $k = new KlienIntegrasi(['nama' => trim($this->nama), 'penanggung_jawab' => trim($this->penanggungJawab), 'izin' => array_values($this->izin),
             'alamat_ip' => $ip ?: null, 'kedaluwarsa_at' => $this->kedaluwarsa ?: null, 'dibuat_oleh' => $this->petugas()->id]);

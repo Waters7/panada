@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\DataAlumni;
 use App\Livewire\Admin\Integrasi;
 use App\Models\GelombangYudisium;
 use App\Models\KlienIntegrasi;
@@ -73,6 +74,28 @@ it('mengirim lulusan per halaman, hanya yang berubah, tanpa data pribadi sensiti
     $sejak = urlencode(Carbon::parse('2026-12-17 09:00:00')->toIso8601String());
     $this->withToken($t)->getJson("/api/v1/lulusan?diubah_sejak={$sejak}")->assertJsonCount(1, 'data')->assertJsonPath('data.0.nim', $l->nim);
     $this->withToken($t)->getJson('/api/v1/gelombang')->assertOk()->assertJsonPath('data.0.tanggal_lulus', '2026-12-07');
+});
+
+it('menerima riwayat organisasi dari BRUDEL dan menampilkannya di Data Alumni', function () {
+    [$a, $b] = Lulusan::orderBy('id')->take(2)->get()->all();
+    $baris = fn (string $org, string $peran) => ['organisasi' => $org, 'peran' => $peran, 'kategori' => 'Unit', 'periode' => '2025/2026', 'mulai' => '2025-09-01', 'selesai' => '2026-08-31', 'lulusan_id' => $b->id];
+    $isi = ['data' => [['nim' => $a->nim, 'riwayat' => [$baris('BEM Fiktif', 'Ketua'), $baris('UKM Fiktif', 'Anggota')]], ['nim' => '99999999', 'riwayat' => []]]];
+
+    $baca = ($this->klien)(['izin' => ['lulusan.baca']]);
+    $this->withToken($baca)->postJson('/api/v1/riwayat-organisasi', $isi)->assertForbidden();
+    $t = ($this->klien)(['nama' => 'BRUDEL', 'izin' => ['organisasi.tulis']]);
+    $this->withToken($t)->getJson('/api/v1/lulusan')->assertForbidden();
+
+    foreach ([1, 2] as $_) {   // dikirim ulang tidak menggandakan
+        $this->withToken($t)->postJson('/api/v1/riwayat-organisasi', $isi)->assertOk()->assertExactJson(['disimpan' => 1, 'tidak_ditemukan' => ['99999999']]);
+    }
+    expect($a->riwayatOrganisasi()->count())->toBe(2)->and($b->riwayatOrganisasi()->count())->toBe(0);
+    $this->withToken($t)->postJson('/api/v1/riwayat-organisasi', ['data' => [['nim' => $a->nim, 'riwayat' => [['organisasi' => 'X']]]]])->assertUnprocessable();
+    expect($a->riwayatOrganisasi()->count())->toBe(2);
+
+    $s = petugas('super_admin');
+    Livewire::actingAs($s)->test(DataAlumni::class)->set('tahun', 2026)->assertSee('BEM Fiktif · Ketua');
+    $this->actingAs($s)->get(route('admin.lulusan', $a))->assertOk()->assertSee('Riwayat organisasi')->assertSee('periode 2025/2026')->assertSee('1 September 2025');
 });
 
 it('membuat token sekali tampil, mengganti, dan mematikannya dari halaman Integrasi', function () {

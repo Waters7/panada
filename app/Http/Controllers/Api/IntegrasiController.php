@@ -11,9 +11,10 @@ use App\Models\Prodi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
- * API baca-saja untuk aplikasi lain (docs/API-INTEGRASI.md). Susunan jawaban adalah kontrak: boleh ditambah, jangan diubah/dihapus.
+ * API untuk aplikasi lain (docs/API-INTEGRASI.md): baca-saja, kecuali kiriman riwayat organisasi dari BRUDEL. Susunan jawaban adalah kontrak: boleh ditambah, jangan diubah/dihapus.
  * NIK, PIN, tanggal lahir, email, dan nomor WhatsApp sengaja tidak pernah dikirim; hanya ada/tidaknya NIK dan PIN.
  */
 class IntegrasiController extends Controller
@@ -80,6 +81,39 @@ class IntegrasiController extends Controller
         $l = Lulusan::with('prodi.jurusan', 'gelombang')->where('nim', $nim)->first();
 
         return $l ? response()->json(['data' => $this->isiLulusan($l)]) : response()->json(['pesan' => 'NIM tidak ditemukan.'], 404);
+    }
+
+    /** Kiriman BRUDEL: isi untuk satu NIM menggantikan seluruh riwayat organisasi NIM itu, jadi aman dikirim ulang. */
+    public function riwayatOrganisasi(Request $request): JsonResponse
+    {
+        $d = $request->validate([
+            'data' => 'required|array|min:1|max:100',
+            'data.*.nim' => 'required|string|max:20|distinct',
+            'data.*.riwayat' => 'present|array|max:100',
+            'data.*.riwayat.*.organisasi' => 'required|string|max:200',
+            'data.*.riwayat.*.kategori' => 'nullable|string|max:80',
+            'data.*.riwayat.*.peran' => 'required|string|max:80',
+            'data.*.riwayat.*.divisi' => 'nullable|string|max:150',
+            'data.*.riwayat.*.periode' => 'nullable|string|max:30',
+            'data.*.riwayat.*.mulai' => 'nullable|date_format:Y-m-d',
+            'data.*.riwayat.*.selesai' => 'nullable|date_format:Y-m-d',
+        ]);
+        $lulusan = Lulusan::whereIn('nim', array_column($d['data'], 'nim'))->get(['id', 'nim'])->keyBy('nim');
+        $kolom = array_flip(['organisasi', 'kategori', 'peran', 'divisi', 'periode', 'mulai', 'selesai']);
+        $tidakAda = [];
+        DB::transaction(function () use ($d, $lulusan, $kolom, &$tidakAda) {
+            foreach ($d['data'] as $x) {
+                if (! $l = $lulusan->get($x['nim'])) {
+                    $tidakAda[] = $x['nim'];
+
+                    continue;
+                }
+                $l->riwayatOrganisasi()->delete();
+                $l->riwayatOrganisasi()->createMany(array_map(fn (array $r) => array_intersect_key($r, $kolom), $x['riwayat']));
+            }
+        });
+
+        return response()->json(['disimpan' => count($d['data']) - count($tidakAda), 'tidak_ditemukan' => $tidakAda]);
     }
 
     /** @return array<string, mixed> */

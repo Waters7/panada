@@ -12,6 +12,7 @@ class KlienIntegrasi extends Model
         'prodi.baca' => 'Prodi dan jurusan',
         'gelombang.baca' => 'Gelombang yudisium, SK, dan tanggalnya',
         'lulusan.baca' => 'Lulusan dan tahap ijazah (tanpa NIK, PIN, tanggal lahir, kontak)',
+        'organisasi.tulis' => 'Mengirim riwayat organisasi lulusan (untuk BRUDEL)',
     ];
 
     protected $table = 'klien_integrasi';

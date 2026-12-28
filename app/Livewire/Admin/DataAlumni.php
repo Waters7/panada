@@ -88,7 +88,7 @@ class DataAlumni extends KomponenPetugas
     private function baris(): Collection
     {
         $kunci = $this->jurusanTerkunci();
-        $lulusan = $this->lulusan()->with('prodi.jurusan', 'gelombang')
+        $lulusan = $this->lulusan()->with('prodi.jurusan', 'gelombang', 'riwayatOrganisasi')
             ->whereHas('gelombang', fn ($q) => $q->whereYear('tanggal_lulus', $this->tahun))
             ->when($this->gelombangId, fn ($q) => $q->where('gelombang_id', $this->gelombangId))
             ->when(! $kunci && $this->jurusan !== '', fn ($q) => $q->whereHas('prodi', fn ($p) => $p->where('jurusan_id', (int) $this->jurusan)))

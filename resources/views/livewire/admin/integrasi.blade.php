@@ -2,7 +2,7 @@
 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
     <div>
         <h1 class="h2">Integrasi aplikasi</h1>
-        <p class="text-body mt-1 max-w-[820px]">Aplikasi lain membaca data PANADA lewat API dengan token sendiri. NIK, PIN, tanggal lahir, email, dan nomor WhatsApp tidak pernah dikirim.</p>
+        <p class="text-body mt-1 max-w-[820px]">Aplikasi lain membaca data PANADA lewat API dengan token sendiri. NIK, PIN, tanggal lahir, email, dan nomor WhatsApp tidak pernah dikirim. Satu-satunya data yang boleh masuk adalah riwayat organisasi dari BRUDEL.</p>
     </div>
 
     @if ($tokenTampil)
@@ -25,7 +25,7 @@
             <div><label for="iExp" class="lbl">Berlaku sampai (boleh kosong)</label><input id="iExp" type="date" wire:model="kedaluwarsa" class="field">@error('kedaluwarsa')<p class="err mt-2">{{ $message }}</p>@enderror</div>
         </div>
         <fieldset class="space-y-2">
-            <legend class="lbl">Data yang boleh dibaca</legend>
+            <legend class="lbl">Izin token</legend>
             @foreach (KlienIntegrasi::IZIN as $k => $v)
                 <label class="flex items-center gap-3 min-h-[44px]"><input type="checkbox" wire:model="izin" value="{{ $k }}" class="w-5 h-5 accent-teal shrink-0"><span>{{ $v }}</span></label>
             @endforeach

@@ -137,6 +137,21 @@
             </section>
 
             {{-- Riwayat --}}
+            @if ($l->riwayatOrganisasi->isNotEmpty())
+                <section class="card p-5">
+                    <h2 class="font-head font-bold text-[18px]">Riwayat organisasi</h2>
+                    <p class="text-[13px] text-muted mb-2">Dari BRUDEL, diperbarui {{ Tanggal::indo($l->riwayatOrganisasi->max('updated_at')) }}.</p>
+                    <ul>
+                        @foreach ($l->riwayatOrganisasi as $r)
+                            <li class="border-t border-line py-2 text-[15px]">
+                                <span class="font-semibold">{{ $r->organisasi }}</span> · {{ $r->peran }}
+                                <span class="block text-[13px] text-muted">{{ implode(' · ', array_filter([$r->kategori, $r->divisi, $r->periode ? 'periode '.$r->periode : null, $r->masa()])) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             <section class="card p-5">
                 <h2 class="font-head font-bold text-[18px] mb-3">Riwayat proses</h2>
                 <ol class="space-y-3 border-l-2 border-line pl-4">

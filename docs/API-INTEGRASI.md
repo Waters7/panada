@@ -1,6 +1,6 @@
 # API integrasi PANADA (v1)
 
-API baca-saja untuk aplikasi yang dikembangkan tim IT. Semua jawaban berbentuk JSON.
+API untuk aplikasi yang dikembangkan tim IT. Semuanya baca-saja, kecuali kiriman riwayat organisasi dari BRUDEL. Semua jawaban berbentuk JSON.
 
 - Alamat dasar: `https://panada.poltekkes-manado.ac.id/api/v1`
 - Token: dibuat super admin di menu **Pengaturan → Integrasi Aplikasi**, satu token per aplikasi. Token hanya tampil sekali.
@@ -29,6 +29,7 @@ $r = Http::withToken(config('services.panada.token'))->acceptJson()
 | `GET /gelombang` | `gelombang.baca` | Gelombang yudisium, nomor SK, tanggal, jumlah lulusan |
 | `GET /lulusan` | `lulusan.baca` | Daftar lulusan per halaman |
 | `GET /lulusan/{nim}` | `lulusan.baca` | Satu lulusan |
+| `POST /riwayat-organisasi` | `organisasi.tulis` | Mengirim riwayat organisasi lulusan |
 
 Penyaring `GET /lulusan` (semua boleh kosong):
 
@@ -60,6 +61,21 @@ Jawaban `GET /lulusan` (data fiktif):
 ```
 
 `GET /lulusan/{nim}` mengembalikan satu objek yang sama di dalam `data`.
+
+## Riwayat organisasi dari BRUDEL
+
+`POST /riwayat-organisasi`, maksimal 100 NIM per permintaan. Isi untuk satu NIM **menggantikan** seluruh riwayat organisasi NIM itu, jadi boleh dikirim ulang. `riwayat` kosong menghapus riwayatnya.
+
+```json
+{ "data": [{ "nim": "711430126901", "riwayat": [
+  { "organisasi": "BEM", "kategori": "Lembaga Kemahasiswaan", "peran": "Ketua", "divisi": null,
+    "periode": "2025/2026", "mulai": "2025-09-01", "selesai": "2026-08-31" }
+] }] }
+```
+
+Jawaban: `{"disimpan": 1, "tidak_ditemukan": []}`. Hanya `organisasi` dan `peran` yang wajib. Hasilnya tampil di Data Alumni dan halaman detail lulusan.
+
+BRUDEL membaca `GET /lulusan` setiap hari. Mahasiswa yang `gelombang.tanggal_lulus`-nya sudah tiba menjadi alumni di BRUDEL, lalu riwayat organisasinya dikirim ke alamat ini. Token untuk BRUDEL: izin `lulusan.baca` dan `organisasi.tulis`.
 
 ## Menyalin data secara berkala
 

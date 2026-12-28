@@ -156,6 +156,12 @@ class Lulusan extends Authenticatable
         return $this->tracer()->terhitung()->where('ada_jawaban', true)->latest('id')->first();
     }
 
+    /** Jabatan dan keanggotaan organisasi kemahasiswaan dari BRUDEL, terbaru dulu. */
+    public function riwayatOrganisasi(): HasMany
+    {
+        return $this->hasMany(RiwayatOrganisasi::class)->orderByDesc('mulai')->orderBy('id');
+    }
+
     public function cetak(): HasMany
     {
         return $this->hasMany(CetakIjazah::class)->latest('dicetak_at');

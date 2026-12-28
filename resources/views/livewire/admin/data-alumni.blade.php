@@ -34,10 +34,10 @@
                 <p class="text-[14px] text-muted">Jurusan {{ $p->jurusan->nama }} · {{ $baris->count() }} alumni · {{ $baris->where('tracer', 'sudah')->count() }} sudah tracer</p>
             </div>
             <div class="overflow-x-auto">
-                <table class="tbl min-w-[1180px]">
+                <table class="tbl min-w-[1400px]">
                     <thead><tr>
                         <th class="w-12">No</th><th>Nama</th><th>NIM</th><th>Program studi</th><th>Tanggal yudisium</th><th>Tanggal wisuda</th>
-                        <th>NIK</th><th>No. WhatsApp</th><th>Email</th><th>Tracer</th><th>Tahap ijazah</th>
+                        <th>NIK</th><th>No. WhatsApp</th><th>Email</th><th>Tracer</th><th>Tahap ijazah</th><th>Riwayat organisasi</th>
                     </tr></thead>
                     <tbody>
                         @foreach ($baris as $b)
@@ -62,6 +62,7 @@
                                     @else <span class="pill bg-warn-bg text-warn-ink">Belum</span> @endif
                                 </td>
                                 <td class="whitespace-nowrap">{{ $l->tahap->label() }}</td>
+                                <td class="text-[14px]">@forelse ($l->riwayatOrganisasi as $r)<div>{{ $r->organisasi }} · {{ $r->peran }}</div>@empty – @endforelse</td>
                             </tr>
                         @endforeach
                     </tbody>
