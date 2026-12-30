@@ -45,6 +45,30 @@ class IntegrasiController extends Controller
         ]);
     }
 
+    /** Agenda untuk kalender aplikasi lain: hanya tanggal yang sudah ditetapkan, selalu daftar lengkap. */
+    public function agenda(): JsonResponse
+    {
+        $gelombang = GelombangYudisium::orderBy('tanggal_lulus')->orderBy('id')->get();
+        $agenda = [];
+        foreach ($gelombang as $g) {
+            $nama = trim(preg_replace('/^yudisium\s+/i', '', $g->nama)." · TA {$g->tahun_akademik}", ' ·');
+            if ($g->tanggal_lulus && ! $g->tanggal_sementara) {
+                $agenda[] = ['id' => "yudisium-{$g->id}", 'jenis' => 'yudisium', 'judul' => "Yudisium {$nama}", 'mulai' => $g->tanggal_lulus->toDateString()];
+            }
+            // Hanya bila tanggal sumpah diisi sendiri; tanggal bawaan (= yudisium) bukan jadwal yang ditetapkan.
+            if ($g->tanggal_sumpah) {
+                $agenda[] = ['id' => "sumpah-{$g->id}", 'jenis' => 'sumpah_profesi', 'judul' => "Sumpah profesi {$nama}", 'mulai' => $g->tanggal_sumpah->toDateString()];
+            }
+        }
+        // Beberapa gelombang bisa ikut satu wisuda: satu agenda per tanggal.
+        foreach ($gelombang->whereNotNull('tanggal_wisuda')->unique(fn (GelombangYudisium $g) => $g->tanggal_wisuda->toDateString()) as $g) {
+            $tanggal = $g->tanggal_wisuda->toDateString();
+            $agenda[] = ['id' => "wisuda-{$tanggal}", 'jenis' => 'wisuda', 'judul' => 'Wisuda Poltekkes Kemenkes Manado', 'mulai' => $tanggal];
+        }
+
+        return response()->json(['data' => array_map(fn (array $a) => [...$a, 'selesai' => $a['mulai']], $agenda)]);
+    }
+
     public function lulusan(Request $request): JsonResponse
     {
         $d = $request->validate([

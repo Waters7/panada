@@ -11,6 +11,7 @@ class KlienIntegrasi extends Model
     public const IZIN = [
         'prodi.baca' => 'Prodi dan jurusan',
         'gelombang.baca' => 'Gelombang yudisium, SK, dan tanggalnya',
+        'agenda.baca' => 'Agenda yudisium, sumpah profesi, dan wisuda (untuk TINUTUAN)',
         'lulusan.baca' => 'Lulusan dan tahap ijazah (tanpa NIK, PIN, tanggal lahir, kontak)',
         'organisasi.tulis' => 'Mengirim riwayat organisasi lulusan (untuk BRUDEL)',
     ];

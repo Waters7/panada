@@ -116,3 +116,20 @@ it('membuat token sekali tampil, mengganti, dan mematikannya dari halaman Integr
 
     Livewire::actingAs(petugas('admin_direktorat'))->test(Integrasi::class)->assertForbidden();
 });
+
+it('mengirim agenda dengan tanggal pasti saja dan satu wisuda per tanggal', function () {
+    GelombangYudisium::query()->update(['tanggal_wisuda' => '2026-12-17', 'tanggal_sumpah' => '2026-12-16']);
+    $g = GelombangYudisium::first();
+    $lain = GelombangYudisium::create(['nama' => 'Yudisium 25 Mei 2026', 'tahun_akademik' => '2025/2026', 'tanggal_lulus' => '2026-05-25', 'tanggal_wisuda' => '2026-12-17']);
+    GelombangYudisium::create(['nama' => 'Tahap I', 'tahun_akademik' => '2026/2027', 'tanggal_lulus' => '2027-09-15', 'tanggal_sementara' => true]);
+
+    $this->withToken(($this->klien)(['nama' => 'Tanpa izin agenda', 'izin' => ['lulusan.baca']]))->getJson('/api/v1/agenda')->assertForbidden();
+    $data = $this->withToken(($this->klien)(['izin' => ['agenda.baca']]))->getJson('/api/v1/agenda')->assertOk()->json('data');
+
+    expect($data)->toBe([
+        ['id' => "yudisium-{$lain->id}", 'jenis' => 'yudisium', 'judul' => 'Yudisium 25 Mei 2026 · TA 2025/2026', 'mulai' => '2026-05-25', 'selesai' => '2026-05-25'],
+        ['id' => "yudisium-{$g->id}", 'jenis' => 'yudisium', 'judul' => 'Yudisium Tahap II · TA 2025/2026', 'mulai' => '2026-12-07', 'selesai' => '2026-12-07'],
+        ['id' => "sumpah-{$g->id}", 'jenis' => 'sumpah_profesi', 'judul' => 'Sumpah profesi Tahap II · TA 2025/2026', 'mulai' => '2026-12-16', 'selesai' => '2026-12-16'],
+        ['id' => 'wisuda-2026-12-17', 'jenis' => 'wisuda', 'judul' => 'Wisuda Poltekkes Kemenkes Manado', 'mulai' => '2026-12-17', 'selesai' => '2026-12-17'],
+    ]);
+});

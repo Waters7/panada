@@ -27,6 +27,7 @@ $r = Http::withToken(config('services.panada.token'))->acceptJson()
 |---|---|---|
 | `GET /prodi` | `prodi.baca` | Perguruan tinggi, semua prodi, dan jurusannya |
 | `GET /gelombang` | `gelombang.baca` | Gelombang yudisium, nomor SK, tanggal, jumlah lulusan |
+| `GET /agenda` | `agenda.baca` | Agenda yudisium, sumpah profesi, dan wisuda yang tanggalnya sudah ditetapkan |
 | `GET /lulusan` | `lulusan.baca` | Daftar lulusan per halaman |
 | `GET /lulusan/{nim}` | `lulusan.baca` | Satu lulusan |
 | `POST /riwayat-organisasi` | `organisasi.tulis` | Mengirim riwayat organisasi lulusan |
@@ -61,6 +62,23 @@ Jawaban `GET /lulusan` (data fiktif):
 ```
 
 `GET /lulusan/{nim}` mengembalikan satu objek yang sama di dalam `data`.
+
+## Agenda
+
+`GET /agenda` selalu mengirim daftar lengkap. Agenda yang tidak lagi ada di daftar berarti dibatalkan atau tanggalnya belum pasti, jadi hapus salinannya.
+
+```json
+{ "data": [
+  { "id": "yudisium-1", "jenis": "yudisium", "judul": "Yudisium Tahap II · TA 2025/2026", "mulai": "2026-12-07", "selesai": "2026-12-07" },
+  { "id": "wisuda-2026-12-17", "jenis": "wisuda", "judul": "Wisuda Poltekkes Kemenkes Manado", "mulai": "2026-12-17", "selesai": "2026-12-17" }
+] }
+```
+
+`jenis`: `yudisium`, `sumpah_profesi` (hanya bila tanggal sumpah gelombang diisi), atau `wisuda` (satu per tanggal walau diikuti beberapa gelombang).
+
+## TINUTUAN
+
+TINUTUAN memakai `GET /lulusan/{nim}` saat legalisir dan buku tamu, `GET /agenda` untuk kalender, serta `GET /prodi` untuk data master. Token untuk TINUTUAN: izin `lulusan.baca`, `agenda.baca`, dan `prodi.baca`. Nomor ijazah tidak dikirim; petugas mencatatnya dari ijazah asli.
 
 ## Riwayat organisasi dari BRUDEL
 
