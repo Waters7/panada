@@ -143,19 +143,47 @@
   .bgaris { background: var(--color-teal-bright); }
 }
 
+/* Halaman depan: roset garis pengaman, lembar contoh draft (selalu kertas terang), dan jalur tahap ijazah. */
+@layer components {
+  .brd-rosa { position: absolute; width: 1000px; height: 1000px; right: -240px; top: 50%; translate: 0 -50%; color: var(--color-lime); opacity: .2; stroke-width: .9; pointer-events: none; }
+  .brd-lembar { background: #FFFFFF; color: var(--color-navy); color-scheme: light; padding: 10px; border-radius: 6px; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .5); width: 100%; max-width: 540px; margin-inline: auto; rotate: 1.5deg; }
+  .brd-isi { border: 1.5px solid var(--color-teal); outline: 1px solid var(--color-lime); outline-offset: -6px; padding: 24px 22px 20px; }
+  .brd-redup { color: #55687A; }
+  .brd-garis { border-top: 1px solid #55687A; }
+  .brd-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; border-bottom: 1px solid #E6DFCC; }
+  .brd-cek { animation: brd-cek .45s cubic-bezier(.3, 1.5, .5, 1) calc(.5s + var(--urut) * .35s) backwards; }
+  .brd-ttd { stroke-dasharray: 1; animation: brd-ttd 1.3s ease-in-out 1.7s backwards; }
+
+  .brd-tahap { display: grid; font-size: 15px; font-weight: 600; color: var(--color-body); }
+  .brd-tahap li { position: relative; padding: 0 0 18px 28px; }
+  .brd-tahap li:last-child { padding-bottom: 0; }
+  .brd-tahap li::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: -12px; width: 2px; background: var(--color-line); }
+  .brd-tahap li:last-child::before { display: none; }
+  .brd-tahap li::after { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-card); border: 3px solid var(--color-teal); }
+  .brd-tahap li:last-child::after { background: var(--color-teal); }
+  @media (min-width: 48rem) {
+    .brd-tahap { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .brd-tahap li, .brd-tahap li:last-child { padding: 26px 12px 0 0; }
+    .brd-tahap li::before { left: 14px; right: 0; top: 6px; bottom: auto; width: auto; height: 2px; }
+    .brd-tahap li::after { top: 0; }
+  }
+}
+@media (max-width: 64rem) { .brd-rosa { right: -420px; top: auto; bottom: -420px; translate: none; } }
+@keyframes brd-cek { from { scale: 0; opacity: 0; } }
+@keyframes brd-ttd { from { stroke-dashoffset: 1; } }
+
 /* Animasi "Tiga langkah verifikasi draft" (beranda): sorotan berpindah 1 → 2 → 3 dalam 9 detik. */
 @layer components {
-  .lk-kartu { animation: lk-sorot 9s infinite; border: 1.5px solid transparent; }
+  .lk-bingkai { animation: lk-sorot 9s infinite; border: 1.5px solid transparent; }
   .lk-kartu:nth-child(2), .lk-kartu:nth-child(2) * { animation-delay: 3s; }
   .lk-kartu:nth-child(3), .lk-kartu:nth-child(3) * { animation-delay: 6s; }
-  .lk-ilus { color: var(--color-teal); }
+  .lk-ilus { color: var(--color-teal-ink); }
   .lk-ketik { transform-box: fill-box; transform-origin: left; animation: lk-ketik 9s infinite; }
   .lk-ketik-2 { animation-name: lk-ketik-2; }
   .lk-pop { transform-box: fill-box; transform-origin: center; animation: lk-pop 9s infinite; }
   .lk-ttd { stroke-dasharray: 120; animation: lk-ttd 9s infinite; }
   .lk-kertas { animation: lk-kertas 9s infinite; }
   .lk-kirim { animation: lk-kirim 9s infinite; }
-  .lk-maju { transform-origin: left; animation: lk-maju 9s linear infinite; }
 }
 @keyframes lk-sorot { 0%, 33% { border-color: var(--color-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 25%, transparent); } 36%, 100% { border-color: transparent; box-shadow: none; } }
 @keyframes lk-ketik { 0% { transform: scaleX(0); } 10%, 100% { transform: scaleX(1); } }
@@ -164,7 +192,6 @@
 @keyframes lk-ttd { 0%, 8% { stroke-dashoffset: 120; } 22%, 100% { stroke-dashoffset: 0; } }
 @keyframes lk-kertas { 0%, 4% { transform: translateY(-26px); opacity: 0; } 14%, 100% { transform: translateY(0); opacity: 1; } }
 @keyframes lk-kirim { 0%, 16% { transform: translateX(0); } 28%, 100% { transform: translateX(44px); } }
-@keyframes lk-maju { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 
 /* Judul kolom yang bisa diurutkan (resources/js/urut-tabel.js) */
 .tbl th[aria-sort] { cursor: pointer; user-select: none; white-space: nowrap; }

@@ -130,10 +130,9 @@ it('menampilkan formulir dalam bahasa Indonesia, Inggris, dan Jepang dengan bawa
 });
 
 it('menampilkan menu survei hanya selama dibuka dan menyediakan poster QR per bahasa', function () {
-    $this->get(route('beranda'))->assertOk()->assertDontSee('Survei Mitra')->assertDontSee('Take the survey');
+    $this->get(route('beranda'))->assertOk()->assertDontSee('Survei Mitra');
     bukaSurvei();
-    $this->get(route('beranda'))->assertSee('Survei Mitra')->assertSee('Take the survey')
-        ->assertSee(Qr::dataUri(route('survei-mitra'), 180), false);
+    $this->get(route('beranda'))->assertSee('Survei Mitra')->assertDontSee('Take the survey');
 
     $this->get(route('admin.survei.qr'))->assertRedirect(route('login'));
     $this->actingAs(petugas('pimpinan'));
