@@ -100,7 +100,7 @@
         <div id="tracer" class="card p-5 sm:p-6 space-y-4 scroll-mt-20">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="font-head font-bold text-[20px] flex-1">Tracer study</h2>
-                @if ($tracer)
+                @if ($tracer || $l->tracerManual)
                     <span class="pill bg-teal-soft text-teal-ink">Sudah mengisi</span>
                 @else
                     <span class="pill bg-warn-bg text-warn-ink">Belum mengisi</span>
@@ -108,6 +108,8 @@
             </div>
             @if ($tracer)
                 <p class="text-body">Terima kasih, jawaban tracer Anda tercatat (cakupan per {{ Tanggal::indo($tracer->import->cakupan_per) }}).</p>
+            @elseif ($l->tracerManual)
+                <p class="text-body">Terima kasih, jawaban tracer Anda sudah dicatat petugas pada {{ Tanggal::indo($l->tracerManual->created_at) }}.</p>
             @else
                 <p class="text-body"><strong>Penting:</strong> saat mengisi, tulis nama, NIM, NIK, email, dan nomor WhatsApp yang sama dengan data di PANADA agar jawaban Anda tercocokkan.</p>
                 <p class="text-body">Isi tracer study sekali, sekitar 10 menit. Datanya dipakai untuk akreditasi dan perbaikan kurikulum. Status di sini diperbarui setelah bagian akademik mengimpor data tracer terbaru.</p>

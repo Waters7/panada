@@ -7,6 +7,7 @@ use App\Models\Lulusan;
 use App\Models\Prodi;
 use App\Models\TracerImport;
 use App\Models\TracerJawaban;
+use App\Services\RekapTracer;
 use App\Support\TahunAktif;
 use App\Support\Tanggal;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,10 +97,8 @@ class DataAlumni extends KomponenPetugas
             ->cari($this->cari)
             ->get();
 
-        // Status tracer: impor terbaru, sama dengan modul Tracer Study.
-        $impor = TracerImport::terbaru();
-        $jawaban = $impor ? TracerJawaban::where('tracer_import_id', $impor->id)->terhitung()
-            ->whereIn('lulusan_id', $lulusan->modelKeys())->orderBy('ada_jawaban')->orderBy('id')->get()->keyBy('lulusan_id') : collect();
+        // Status tracer: impor terbaru + isian manual, sama dengan modul Tracer Study.
+        $jawaban = app(RekapTracer::class)->jawaban(TracerImport::terbaru(), $lulusan);
         $kontakTracer = TracerJawaban::whereIn('lulusan_id', $lulusan->modelKeys())->orderBy('id')->get(['lulusan_id', 'email', 'wa'])->groupBy('lulusan_id');
 
         $nikLengkap = $this->nikLengkap();

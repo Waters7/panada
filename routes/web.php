@@ -148,6 +148,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
 
     // Tracer study (aturan 6: admin_tracer hanya modul ini).
     Route::livewire('/tracer', Admin\Tracer::class)->middleware('permission:tracer.kelola')->name('tracer');
+    Route::livewire('/tracer/isi-manual', Admin\TracerManual::class)->middleware('permission:tracer.kelola')->name('tracer.manual');
 
     Route::livewire('/pengguna', Admin\Pengguna::class)->middleware('permission:pengguna.kelola')->name('pengguna');
     Route::livewire('/hak-akses', Admin\HakAkses::class)->middleware('permission:hakakses.atur')->name('hak-akses');

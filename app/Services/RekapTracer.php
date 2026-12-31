@@ -8,6 +8,8 @@ use App\Models\Pengingat;
 use App\Models\Prodi;
 use App\Models\TracerImport;
 use App\Models\TracerJawaban;
+use App\Models\TracerManual;
+use App\Support\Normalisasi;
 use App\Support\Tanggal;
 use Illuminate\Support\Collection;
 
@@ -31,17 +33,49 @@ class RekapTracer
             ->get();
     }
 
-    /** Jawaban terhitung per lulusan_id (akun ber-jawaban diutamakan). @return Collection<int, TracerJawaban> */
+    /**
+     * Jawaban terhitung per lulusan_id (akun ber-jawaban diutamakan). Lulusan tanpa jawaban di ekspor memakai isian
+     * manual petugas (model yang tidak tersimpan); untuk cakupan lama hanya isian yang sudah ada pada tanggal itu.
+     *
+     * @return Collection<int, TracerJawaban>
+     */
     public function jawaban(?TracerImport $impor, Collection $lulusan): Collection
     {
-        if (! $impor) {
+        $jawaban = $impor
+            ? TracerJawaban::where('tracer_import_id', $impor->id)->terhitung()
+                ->whereIn('lulusan_id', $lulusan->modelKeys())
+                ->orderBy('ada_jawaban')->orderBy('id')->get()
+                ->keyBy('lulusan_id')
+            : collect();
+
+        $lama = $impor && ! $impor->is(TracerImport::terbaru());
+        TracerManual::whereIn('lulusan_id', $lulusan->modelKeys())
+            ->when($lama, fn ($q) => $q->whereDate('created_at', '<=', $impor->cakupan_per->toDateString()))
+            ->get()
+            ->reject(fn (TracerManual $m) => $jawaban->get($m->lulusan_id)?->ada_jawaban)
+            ->each(fn (TracerManual $m) => $jawaban->put($m->lulusan_id, $m->sebagaiJawaban()));
+
+        return $jawaban;
+    }
+
+    /**
+     * NIM yang sudah menjawab sendiri di SI-Poltekkes (ekspor mana pun), termasuk alumni di luar data lulusan PANADA.
+     *
+     * @param  iterable<string>  $nim
+     * @return Collection<string, true> kunci 'n'.NIM (awalan huruf supaya tetap teks)
+     */
+    public function sudahDiPortal(iterable $nim): Collection
+    {
+        $nim = collect($nim)->filter()->map(fn ($n) => (string) $n)->unique();
+        if ($nim->isEmpty()) {
             return collect();
         }
 
-        return TracerJawaban::where('tracer_import_id', $impor->id)->terhitung()
-            ->whereIn('lulusan_id', $lulusan->modelKeys())
-            ->orderBy('ada_jawaban')->orderBy('id')->get()
-            ->keyBy('lulusan_id');
+        $mentah = TracerJawaban::where('ada_jawaban', true)->whereIn('nim_mentah', $nim->concat($nim->map(fn ($n) => $n.'.0'))->all())->pluck('nim_mentah')
+            ->map(fn ($n) => Normalisasi::nim($n));
+        $cocok = Lulusan::whereIn('nim', $nim->all())->whereHas('tracer', fn ($q) => $q->terhitung()->where('ada_jawaban', true))->pluck('nim');
+
+        return $mentah->concat($cocok)->unique()->mapWithKeys(fn ($n) => ['n'.$n => true]);
     }
 
     public static function labelJurusan(?string $nama): string
@@ -105,7 +139,7 @@ class RekapTracer
             'impor' => $impor,
             'baris' => $baris,
             'total' => $total,
-            'catatan' => $this->catatan($tahun, $impor, $total, $lulusan),
+            'catatan' => $this->catatan($tahun, $impor, $total, $lulusan, $jawaban->filter(fn ($j) => ! $j->exists)->count()),
             'perlu_konfirmasi' => $semua ? (clone $semua)->where('perlu_konfirmasi', true)->count() : 0,
             'tak_cocok' => $semua ? (clone $semua)->whereNull('lulusan_id')->where('ada_jawaban', true)->count() : 0,
         ];
@@ -132,7 +166,7 @@ class RekapTracer
     }
 
     /** @return list<string> */
-    private function catatan(int $tahun, ?TracerImport $impor, array $t, Collection $lulusan): array
+    private function catatan(int $tahun, ?TracerImport $impor, array $t, Collection $lulusan, int $diisikan): array
     {
         $c = [];
         $c[] = $impor ? 'Cakupan per '.Tanggal::indo($impor->cakupan_per).'.' : 'Belum ada data tracer yang diimpor.';
@@ -148,6 +182,9 @@ class RekapTracer
         }
         $c[] = $tunggu;
         $c[] = "Sudah mengisi berarti ada jawaban kuesioner untuk kelulusan {$tahun}. Akun tanpa jawaban dihitung belum mengisi.";
+        if ($diisikan) {
+            $c[] = "{$diisikan} jawaban diisikan petugas dari keterangan alumni (isi tracer manual), belum ada di ekspor.";
+        }
         $manual = $impor ? TracerJawaban::where('tracer_import_id', $impor->id)->terhitung()->whereIn('cara_cocok', ['nama', 'manual'])->count() : 0;
         $c[] = 'Pencocokan memakai NIM SK.'.($manual ? " {$manual} entri diverifikasi manual melalui nama dan prodi." : '');
         $sk = GelombangYudisium::whereYear('tanggal_lulus', $tahun)->orderBy('tanggal_lulus')->get()

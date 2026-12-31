@@ -145,6 +145,12 @@ class Lulusan extends Authenticatable
         return $this->hasMany(TracerJawaban::class);
     }
 
+    /** Jawaban tracer yang diisikan petugas. */
+    public function tracerManual(): HasOne
+    {
+        return $this->hasOne(TracerManual::class);
+    }
+
     public function pengingat(): HasMany
     {
         return $this->hasMany(Pengingat::class);

@@ -411,6 +411,30 @@ Table tracer_jawaban {
   updated_at timestamp [null]
 }
 
+Table tracer_manual {
+  id bigint [pk, not null]
+  nim varchar(20) [unique, not null]
+  nama varchar(255) [not null]
+  kode_prodi varchar(5) [not null]
+  tahun_lulus smallint [not null]
+  lulusan_id bigint [unique, null, ref: > lulusan.id]
+  lanjut_studi tinyint(1) [not null]
+  bekerja tinyint(1) [not null]
+  alasan_tidak_bekerja varchar(255) [null]
+  jenis_tempat_kerja varchar(255) [null]
+  sesuai_profesi tinyint(1) [null]
+  bidang varchar(255) [null]
+  jabatan varchar(255) [null]
+  instansi varchar(255) [null]
+  provinsi varchar(60) [null]
+  negara varchar(80) [null]
+  tgl_kerja_pertama date [null]
+  status_kepegawaian varchar(80) [null]
+  user_id bigint [null, ref: > users.id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
 Table users {
   id bigint [pk, not null]
   name varchar(255) [not null]

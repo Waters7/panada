@@ -84,6 +84,8 @@ return [
         'url_kuesioner' => env('PANADA_TRACER_URL', 'https://tracer.poltekkes.kemkes.go.id'),
         // Tombol kirim email/WA massal di tab "Belum mengisi" (disembunyikan dulu; hubungi per lulusan lewat wa.me).
         'kirim_massal' => (bool) env('PANADA_TRACER_KIRIM_MASSAL', false),
+        // Tahun lulus yang sedang disurvei; bawaan halaman Isi tracer manual.
+        'tahun_survei' => (int) env('PANADA_TRACER_TAHUN_SURVEI', 2025),
         // Label jurusan di berkas rekap (templates/rekap_tracer_format.xlsx).
         'label_jurusan' => [
             'Keperawatan' => 'KEPERAWATAN', 'Kebidanan' => 'KEBIDANAN', 'Kesehatan Lingkungan' => 'SANITASI',

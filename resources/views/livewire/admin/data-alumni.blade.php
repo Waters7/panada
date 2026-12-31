@@ -1,7 +1,7 @@
 <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
     <div>
         <h1 class="h2">Data alumni</h1>
-        <p class="text-body mt-1 max-w-[860px]">Semua lulusan per program studi, termasuk yang ijazahnya masih diproses. Kontak diambil dari data lulusan, atau dari akun tracer bila kosong. Status tracer mengikuti impor tracer terbaru{{ $imporTracer ? ' (per '.\App\Support\Tanggal::indo($imporTracer->cakupan_per).')' : '' }}.
+        <p class="text-body mt-1 max-w-[860px]">Semua lulusan per program studi, termasuk yang ijazahnya masih diproses. Kontak diambil dari data lulusan, atau dari akun tracer bila kosong. Status tracer mengikuti impor tracer terbaru dan isian manual petugas{{ $imporTracer ? ' (per '.\App\Support\Tanggal::indo($imporTracer->cakupan_per).')' : '' }}.
             @if ($terkunci) Anda melihat lulusan jurusan Anda saja. @endif</p>
     </div>
 

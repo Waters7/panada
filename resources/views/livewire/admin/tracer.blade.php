@@ -27,6 +27,7 @@
         @foreach (['rekap' => 'Rekap', 'belum' => 'Belum mengisi', 'konfirmasi' => 'Perlu konfirmasi'.($rekap['perlu_konfirmasi'] ? ' · '.$rekap['perlu_konfirmasi'] : ''), 'impor' => 'Impor'] as $k => $label)
             <a href="#" wire:click.prevent="$set('tab', '{{ $k }}')" @if ($tab === $k) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
+        <a href="{{ route('admin.tracer.manual') }}" wire:navigate>Isi manual</a>
     </nav>
 
     @php $t = $rekap['total']; $pct = fn ($a, $b) => $b ? round($a / $b * 100).'%' : 'n.a.'; @endphp
@@ -169,7 +170,7 @@
             @endif
             <div class="overflow-x-auto">
                 <table class="tbl min-w-[900px]">
-                    <thead><tr><th class="w-12">No</th><th>Nama</th><th>Program studi</th><th>Email</th><th>No. handphone</th><th class="no-sort">WhatsApp</th></tr></thead>
+                    <thead><tr><th class="w-12">No</th><th>Nama</th><th>Program studi</th><th>Email</th><th>No. handphone</th><th class="no-sort">WhatsApp</th><th class="no-sort">Isi manual</th></tr></thead>
                     <tbody>
                         @forelse ($belum as $x)
                             @php $l = $x['lulusan']; @endphp
@@ -184,9 +185,10 @@
                                         <a href="{{ $x['tautan'] }}" target="_blank" rel="noopener" wire:click="catatWa({{ $l->id }})" class="btn-primary btn-sm" aria-label="Hubungi {{ $l->nama }} lewat WhatsApp">WA</a>
                                     @else <span class="text-muted">–</span> @endif
                                 </td>
+                                <td><a href="{{ route('admin.tracer.manual', ['lulusan' => $l->id]) }}" wire:navigate class="btn-outline btn-sm" aria-label="Isi tracer manual untuk {{ $l->nama }}">Isi</a></td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-muted">Tidak ada lulusan pada pilihan ini.</td></tr>
+                            <tr><td colspan="7" class="text-muted">Tidak ada lulusan pada pilihan ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
