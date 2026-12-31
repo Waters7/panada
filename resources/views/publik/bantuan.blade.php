@@ -65,7 +65,7 @@
                     </div>
                     <div>
                         <label for="nim" class="lbl">NIM</label>
-                        <input id="nim" name="nim" value="{{ old('nim', auth('lulusan')->user()?->nim) }}" class="field" inputmode="numeric" autocomplete="off" required maxlength="30" placeholder="Contoh: 711490125001" @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
+                        <input id="nim" name="nim" value="{{ old('nim', auth('lulusan')->user()?->nim) }}" class="field" inputmode="numeric" autocomplete="off" required maxlength="30" placeholder="Contoh: 711490125000" @error('nim') aria-invalid="true" aria-describedby="nim-err" @enderror>
                         @error('nim') <p id="nim-err" class="err mt-2">{{ $message }}</p> @enderror
                     </div>
                 </div>

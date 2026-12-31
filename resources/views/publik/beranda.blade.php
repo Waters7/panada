@@ -32,7 +32,7 @@
                     </div>
                     <p class="mt-5 text-center font-serif font-bold text-[30px] sm:text-[38px] leading-none">Draft Ijazah</p>
                     <dl class="mt-5 sm:mt-6">
-                        @foreach (['Nama' => 'Maria Fiktif Contoh', 'NIM' => '711490125001', 'Tempat, tanggal lahir' => 'Manado, 17 Agustus 2004'] as $label => $isi)
+                        @foreach (['Nama' => 'Maria Fiktif Contoh', 'NIM' => '711490125000', 'Tempat, tanggal lahir' => 'Manado, 17 Agustus 2004'] as $label => $isi)
                             <div class="brd-baris">
                                 <div class="min-w-0"><dt class="brd-redup text-[13px]">{{ $label }}</dt><dd class="font-semibold text-[16px] sm:text-[18px]">{{ $isi }}</dd></div>
                                 <svg class="brd-cek size-7 shrink-0" style="--urut: {{ $loop->index }}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="var(--color-teal)"/><path d="m7 12.5 3.3 3.3L17 9" stroke="var(--color-white)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -61,7 +61,7 @@
                 <form action="{{ route('cek-status') }}" method="GET" class="flex-[1_1_380px]">
                     <label for="nimCek" class="lbl">NIM</label>
                     <div class="flex flex-wrap gap-2.5">
-                        <input id="nimCek" name="nim" class="field min-h-[56px] flex-[1_1_200px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125001" required>
+                        <input id="nimCek" name="nim" class="field min-h-[56px] flex-[1_1_200px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125000" required>
                         <button class="btn-primary min-h-[56px] flex-[1_0_auto] sm:flex-none px-7">Cek Status</button>
                     </div>
                 </form>

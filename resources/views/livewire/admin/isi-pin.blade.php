@@ -19,7 +19,7 @@
         <summary class="font-head font-bold cursor-pointer min-h-[44px] flex items-center">Tempel dari Excel (NIM dan PIN)</summary>
         <form wire:submit="terapkanTempel" class="space-y-3 mt-2">
             <label for="pTempel" class="lbl">Salin dua kolom dari Excel: NIM lalu PIN, satu lulusan per baris</label>
-            <textarea id="pTempel" wire:model="tempel" rows="5" class="field py-3 font-mono text-[15px]" placeholder="711430122002	405025143012026200001"></textarea>
+            <textarea id="pTempel" wire:model="tempel" rows="5" class="field py-3 font-mono text-[15px]" placeholder="711430122000	405025143012026200001"></textarea>
             <button class="btn-outline btn-sm">Masukkan ke tabel</button>
         </form>
     </details>

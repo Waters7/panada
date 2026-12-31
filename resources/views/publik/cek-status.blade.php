@@ -16,7 +16,7 @@
             </div>
             <form method="GET" action="{{ route('cek-status') }}" class="flex flex-wrap gap-2.5">
                 <label for="nim" class="sr-only">NIM</label>
-                <input id="nim" name="nim" value="{{ $nim }}" class="field flex-[1_1_220px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125001" required>
+                <input id="nim" name="nim" value="{{ $nim }}" class="field flex-[1_1_220px]" inputmode="numeric" autocomplete="off" placeholder="Contoh: 711490125000" required>
                 <button class="btn-navy">Cek Status</button>
             </form>
 

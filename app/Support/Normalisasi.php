@@ -52,7 +52,7 @@ final class Normalisasi
         return preg_replace('/\D/', '', $s);
     }
 
-    /** Tahun angkatan = digit ke-8 dan ke-9 NIM 12 digit (711430122003 → 2022). Null bila NIM tidak sesuai format. */
+    /** Tahun angkatan = digit ke-8 dan ke-9 NIM 12 digit (711430122000 → 2022). Null bila NIM tidak sesuai format. */
     public static function angkatan(mixed $nim): ?int
     {
         $n = self::nim($nim);
