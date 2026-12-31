@@ -411,6 +411,28 @@ Table tracer_jawaban {
   updated_at timestamp [null]
 }
 
+Table tracer_kiriman {
+  id bigint [pk, not null]
+  nim varchar(20) [not null, note: 'boleh berulang']
+  nama varchar(255) [not null]
+  kode_prodi varchar(5) [not null]
+  tahun_lulus smallint [not null]
+  lanjut_studi tinyint(1) [not null]
+  bekerja tinyint(1) [not null]
+  alasan_tidak_bekerja varchar(255) [null]
+  jenis_tempat_kerja varchar(255) [null]
+  sesuai_profesi tinyint(1) [null]
+  bidang varchar(255) [null]
+  jabatan varchar(255) [null]
+  instansi varchar(255) [null]
+  provinsi varchar(60) [null]
+  negara varchar(80) [null]
+  tgl_kerja_pertama date [null]
+  status_kepegawaian varchar(80) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
 Table tracer_manual {
   id bigint [pk, not null]
   nim varchar(20) [unique, not null]

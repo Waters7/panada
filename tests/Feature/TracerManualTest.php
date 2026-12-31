@@ -1,11 +1,15 @@
 <?php
 
 use App\Livewire\Admin\DataAlumni;
+use App\Livewire\Admin\TracerKiriman as HalamanKiriman;
 use App\Livewire\Admin\TracerManual as Halaman;
+use App\Livewire\IsiTracer;
 use App\Models\GelombangYudisium;
 use App\Models\Lulusan;
+use App\Models\Pengaturan;
 use App\Models\Prodi;
 use App\Models\TracerJawaban;
+use App\Models\TracerKiriman;
 use App\Models\TracerManual;
 use App\Services\RekapTracer;
 use App\Services\TracerImporter;
@@ -14,6 +18,7 @@ use App\Support\PilihanTracer;
 use Database\Seeders\MasterSeeder;
 use Database\Seeders\PeranSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -177,4 +182,63 @@ it('hanya untuk petugas tracer', function () {
     $this->get(route('admin.tracer.manual', ['lulusan' => $this->l->id]))->assertOk()->assertSee($this->l->nama);
     $this->get(route('admin.tracer', ['tab' => 'belum']))->assertOk()->assertSee('Isi manual');
     $this->actingAs(petugas('admin_jurusan', 'Gizi'))->get(route('admin.tracer.manual'))->assertForbidden();
+});
+
+function isiPublik(array $isi, bool $benar = true)
+{
+    $t = Livewire::test(IsiTracer::class);
+    foreach ($isi as $k => $v) {
+        $t->set("form.{$k}", $v);
+    }
+
+    return $t->set('benar', $benar)->call('kirim');
+}
+
+it('menerima isian lulusan 2025 tanpa login, termasuk duplikat, terpisah dari isian petugas', function () {
+    auth()->logout();
+    $this->get('/isi-tracer')->assertOk()->assertSee('Tracer study lulusan 2025');
+    $orang = ['nim' => '711430121777', 'nama' => 'Contoh Tanpa Login', 'kode_prodi' => '14301', ...KERJA];
+
+    isiPublik($orang, false)->assertHasErrors('benar');
+    isiPublik(['nim' => '711430121777'])->assertHasErrors(['form.nama', 'form.kode_prodi', 'form.lanjut_studi', 'form.bekerja']);
+    expect(TracerKiriman::count())->toBe(0);
+
+    isiPublik($orang)->assertHasNoErrors()->assertSet('terkirim', true)->assertSet('form.nim', '')->assertDontSee('Contoh Tanpa Login');
+    $this->travel(5)->minutes();
+    isiPublik([...$orang, 'jabatan' => 'Kepala Ruangan'])->assertHasNoErrors()->assertSet('terkirim', true);
+    // Sudah mengisi di SI-Poltekkes: tetap diterima, tetapi tidak ikut diunduh.
+    $this->impor->jawaban()->create(['nim_mentah' => '711430121888.0', 'ada_jawaban' => true, 'data' => []]);
+    isiPublik([...$orang, 'nim' => '711430121888', 'nama' => 'Contoh Sudah Portal'])->assertHasNoErrors();
+    expect(TracerKiriman::count())->toBe(3)->and(TracerManual::count())->toBe(0);
+
+    $this->actingAs($this->tracer)->get(route('admin.tracer.kiriman'))->assertOk()
+        ->assertSee('3 kiriman dari 2 NIM')->assertSee('Duplikat, 2 kiriman')->assertSee('Sudah di SI-Poltekkes')->assertSee('Unduh templat terisi (1)');
+    $h = Livewire::test(HalamanKiriman::class);
+    $status = $h->viewData('daftar')->mapWithKeys(fn ($b) => [$b['k']->nama.'/'.$b['k']->jabatan => $b['status']]);
+    expect($status->all())->toEqual(['Contoh Sudah Portal/Perawat & Pelaksana' => 'portal', 'Contoh Tanpa Login/Kepala Ruangan' => 'dipakai', 'Contoh Tanpa Login/Perawat & Pelaksana' => 'lama']);
+    $h->call('unduh')->assertFileDownloaded('tracer-kiriman-20-12-2026.xlsx');
+
+    // Menghapus kiriman terbaru membuat kiriman sebelumnya dipakai.
+    $h->call('hapus', TracerKiriman::where('jabatan', 'Kepala Ruangan')->value('id'));
+    expect(Livewire::test(HalamanKiriman::class)->viewData('daftar')->firstWhere('status', 'dipakai')['k']->jabatan)->toBe('Perawat & Pelaksana');
+    $this->actingAs(petugas('admin_jurusan', 'Gizi'))->get(route('admin.tracer.kiriman'))->assertForbidden();
+});
+
+it('menolak kiriman umum yang tidak semestinya', function () {
+    $orang = ['nim' => '711430121666', 'nama' => 'Contoh', 'kode_prodi' => '14301', ...KERJA];
+    auth()->logout();
+    isiPublik([...$orang, 'nim' => $this->l->nim])->assertHasErrors('form.nim')->assertDontSee($this->l->nama);
+    Livewire::test(IsiTracer::class)->set('situs', 'http://bot')->call('kirim')->assertSet('terkirim', true);
+
+    $this->actingAs($this->tracer);
+    Livewire::test(HalamanKiriman::class)->call('ubahStatus');
+    auth()->logout();
+    $this->get('/isi-tracer')->assertOk()->assertSee('Pengisian sudah ditutup');
+    isiPublik($orang);
+    Pengaturan::simpan(TracerKiriman::KUNCI_TUTUP, null, $this->tracer->id);
+    foreach (range(1, 40) as $i) {
+        RateLimiter::hit('isi-tracer:127.0.0.1', 600);
+    }
+    isiPublik($orang)->assertHasErrors('kirim');
+    expect(TracerKiriman::count())->toBe(0);
 });

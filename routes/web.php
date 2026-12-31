@@ -18,6 +18,7 @@ use App\Http\Controllers\Lulusan\DraftController;
 use App\Http\Controllers\Lulusan\TandaTerimaLulusanController;
 use App\Http\Controllers\SurveiMitraController;
 use App\Livewire\Admin;
+use App\Livewire\IsiTracer;
 use Illuminate\Support\Facades\Route;
 
 // ---------------- Publik ----------------
@@ -30,6 +31,9 @@ Route::post('/bantuan/cek', [BantuanController::class, 'cek'])->middleware('thro
 // Survei kepuasan institusi mitra luar negeri: diisi instansi tanpa akun.
 Route::get('/survei-mitra', [SurveiMitraController::class, 'form'])->name('survei-mitra');
 Route::post('/survei-mitra', [SurveiMitraController::class, 'kirim'])->middleware('throttle:10,10')->name('survei-mitra.kirim');
+
+// Tracer study tahun lulus yang disurvei: diisi alumni tanpa login, diperiksa petugas di admin.tracer.kiriman.
+Route::livewire('/isi-tracer', IsiTracer::class)->middleware('throttle:60,1')->name('isi-tracer');
 
 // ---------------- Lulusan (guard "lulusan") ----------------
 // Tautan/QR isi tanda terima: /terima/{nim} membuka halaman masuk dengan NIM terisi, lalu formulir tanda terima.
@@ -149,6 +153,7 @@ Route::middleware($petugas)->prefix('admin')->name('admin.')->group(function () 
     // Tracer study (aturan 6: admin_tracer hanya modul ini).
     Route::livewire('/tracer', Admin\Tracer::class)->middleware('permission:tracer.kelola')->name('tracer');
     Route::livewire('/tracer/isi-manual', Admin\TracerManual::class)->middleware('permission:tracer.kelola')->name('tracer.manual');
+    Route::livewire('/tracer/kiriman', Admin\TracerKiriman::class)->middleware('permission:tracer.kelola')->name('tracer.kiriman');
 
     Route::livewire('/pengguna', Admin\Pengguna::class)->middleware('permission:pengguna.kelola')->name('pengguna');
     Route::livewire('/hak-akses', Admin\HakAkses::class)->middleware('permission:hakakses.atur')->name('hak-akses');

@@ -2,12 +2,12 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\FormTracer;
 use App\Models\Lulusan;
 use App\Models\TracerManual as Isian;
 use App\Services\RekapTracer;
 use App\Services\TracerManualExcel;
 use App\Support\Normalisasi;
-use App\Support\PilihanTracer;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -23,10 +23,7 @@ use Livewire\Attributes\Url;
 #[Title('Isi Tracer Manual')]
 class TracerManual extends KomponenPetugas
 {
-    private const JAWABAN = ['lanjut_studi' => '', 'bekerja' => '', 'alasan_tidak_bekerja' => '', 'jenis_tempat_kerja' => '', 'sesuai_profesi' => '',
-        'bidang' => '', 'jabatan' => '', 'instansi' => '', 'provinsi' => '', 'negara' => '', 'tgl_kerja_pertama' => '', 'status_kepegawaian' => ''];
-
-    private const KOSONG = ['nim' => '', 'nama' => '', 'kode_prodi' => '', ...self::JAWABAN];
+    use FormTracer;
 
     /** Tahun lulus yang diisi; juga menyaring daftar dan unduhan. */
     #[Url]
@@ -38,9 +35,6 @@ class TracerManual extends KomponenPetugas
     /** Identitas berasal dari data lulusan PANADA, jadi tidak bisa diubah di sini. */
     #[Locked]
     public bool $terkunci = false;
-
-    /** @var array<string, mixed> */
-    public array $form = self::KOSONG;
 
     public function mount(): void
     {
@@ -130,81 +124,22 @@ class TracerManual extends KomponenPetugas
         $this->resetValidation();
     }
 
-    /** Daftar bidang mengikuti "sesuai profesi": pilihan lama yang tidak cocok dikosongkan. */
-    public function updatedFormSesuaiProfesi(): void
-    {
-        $this->form['bidang'] = '';
-    }
-
     public function simpan(): void
     {
-        $this->form = array_map(fn ($v) => trim(preg_replace('/\s+/u', ' ', is_scalar($v) ? (string) $v : '')), [...self::KOSONG, ...array_intersect_key($this->form, self::KOSONG)]);
-        $this->form['nim'] = Normalisasi::nim($this->form['nim']);
+        $this->rapikanForm();
         // Identitas lulusan PANADA selalu diambil dari datanya, bukan dari kiriman formulir.
         $l = Lulusan::with('prodi', 'gelombang')->where('nim', $this->form['nim'])->first();
         if ($l) {
             $this->pakaiLulusan($l);
         }
-        $kerja = $this->form['bekerja'] === 'ya';
-        $luar = $this->form['jenis_tempat_kerja'] === PilihanTracer::LUAR_NEGERI;
-        $sesuai = match ($this->form['sesuai_profesi']) {
-            'ya' => true,
-            'tidak' => false,
-            default => null,
-        };
-
-        // Kolom yang tidak berlaku untuk jawabannya harus kosong (sel abu-abu di templat).
-        $kosongkan = $kerja
-            ? ['alasan_tidak_bekerja', $luar ? 'provinsi' : 'negara']
-            : ['jenis_tempat_kerja', 'sesuai_profesi', 'bidang', 'jabatan', 'instansi', 'provinsi', 'negara', 'tgl_kerja_pertama', 'status_kepegawaian'];
-        $this->form = [...$this->form, ...array_fill_keys($kosongkan, '')];
-
-        $tulisan = ['required', 'string', 'min:2', 'max:255', 'not_regex:/^[\d\s.,]+$/'];
-        $d = $this->validate([
+        $simpan = $this->periksaForm([
             'tahun' => ['required', Rule::in($this->semuaTahun())],
             'form.nim' => ['required', 'digits_between:5,20', Rule::unique('tracer_manual', 'nim')->ignore($this->ubahId), function ($a, $v, $gagal) {
                 if ($galat = $this->kendalaNim($v)) {
                     $gagal($galat);
                 }
             }],
-            'form.nama' => $tulisan,
-            'form.kode_prodi' => ['required', Rule::in(array_map('strval', array_keys(PilihanTracer::PRODI)))],
-            'form.lanjut_studi' => 'required|in:ya,tidak',
-            'form.bekerja' => 'required|in:ya,tidak',
-            ...($this->form['bekerja'] === 'tidak' ? [
-                'form.alasan_tidak_bekerja' => ['required', 'string', 'min:3', 'max:255', 'regex:/\p{L}/u', function ($a, $v, $gagal) {
-                    if (mb_strtolower($v) === 'melanjutkan studi' && $this->form['lanjut_studi'] === 'tidak') {
-                        $gagal('Alasannya melanjutkan studi, jadi jawaban "melanjutkan studi" di atas harus Ya.');
-                    }
-                }],
-            ] : []),
-            ...($kerja ? [
-                'form.jenis_tempat_kerja' => ['required', Rule::in(PilihanTracer::JENIS)],
-                'form.sesuai_profesi' => 'required|in:ya,tidak',
-                'form.bidang' => ['required', Rule::in(PilihanTracer::bidang($sesuai))],
-                'form.jabatan' => $tulisan,
-                'form.instansi' => $tulisan,
-                'form.provinsi' => $luar ? [] : ['required', Rule::in(PilihanTracer::PROVINSI)],
-                'form.negara' => $luar ? ['required', Rule::in(PilihanTracer::NEGARA)] : [],
-                'form.tgl_kerja_pertama' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
-                'form.status_kepegawaian' => ['required', Rule::in(PilihanTracer::KEPEGAWAIAN)],
-            ] : []),
-        ], [
-            'required' => 'Wajib diisi.',
-            'in' => 'Pilih dari daftar.',
-            'form.nim.digits_between' => 'NIM terdiri dari 5 sampai 20 angka.',
-            'form.nim.unique' => 'NIM ini sudah diisikan. Ubah isian yang sudah ada di daftar bawah.',
-            'min' => 'Terlalu pendek.',
-            'max' => 'Paling banyak 255 huruf.',
-            'form.alasan_tidak_bekerja.regex' => 'Alasan harus berupa tulisan.',
-            'not_regex' => 'Harus berupa tulisan, bukan angka saja.',
-            'form.tgl_kerja_pertama.*' => 'Isi tanggal antara 1 Januari 2000 dan hari ini.',
-        ])['form'];
-
-        $simpan = array_map(fn ($v) => $v === '' ? null : $v, [...$this->form, ...$d]);
-        $simpan['lanjut_studi'] = $d['lanjut_studi'] === 'ya';
-        $simpan['bekerja'] = $kerja;
-        $simpan['sesuai_profesi'] = $kerja ? $sesuai : null;
+        ], ['form.nim.unique' => 'NIM ini sudah diisikan. Ubah isian yang sudah ada di daftar bawah.']);
 
         $m = $this->ubahId ? Isian::findOrFail($this->ubahId) : new Isian;
         $m->fill([...$simpan, 'tahun_lulus' => $this->tahun, 'lulusan_id' => $l?->id, 'user_id' => $this->petugas()->id])->save();
@@ -263,11 +198,7 @@ class TracerManual extends KomponenPetugas
             'daftar' => $daftar,
             'portal' => $rekap->sudahDiPortal($daftar->pluck('nim')),
             'semuaTahun' => $this->semuaTahun(),
-            'bidang' => PilihanTracer::bidang(match ($this->form['sesuai_profesi'] ?? '') {
-                'ya' => true,
-                'tidak' => false,
-                default => null,
-            }),
+            'bidang' => $this->daftarBidang(),
         ]);
     }
 }

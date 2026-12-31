@@ -28,6 +28,7 @@
             <a href="#" wire:click.prevent="$set('tab', '{{ $k }}')" @if ($tab === $k) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
         <a href="{{ route('admin.tracer.manual') }}" wire:navigate>Isi manual</a>
+        <a href="{{ route('admin.tracer.kiriman') }}" wire:navigate>Kiriman tanpa login</a>
     </nav>
 
     @php $t = $rekap['total']; $pct = fn ($a, $b) => $b ? round($a / $b * 100).'%' : 'n.a.'; @endphp
