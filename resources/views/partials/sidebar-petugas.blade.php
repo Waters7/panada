@@ -8,6 +8,13 @@
             <span class="flex-1 text-left ciut:sr-only">Cari…</span>
             <kbd class="text-[11px] font-sans border border-line rounded-md px-1.5 py-0.5 ciut:hidden">Ctrl K</kbd>
         </button>
+        @if (\App\Support\PanduanPetugas::untuk($u))
+            <button type="button" x-data x-on:click="$dispatch('buka-panduan')" title="Tuntun saya langkah demi langkah"
+                    class="mt-2 w-full min-h-[44px] flex items-center gap-2.5 px-3 rounded-xl border border-line text-[15px] font-head font-semibold hover:border-teal ciut:justify-center ciut:px-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="{{ \App\Support\MenuPetugas::IKON['bantuan'] }}"/></svg>
+                <span class="ciut:sr-only">Tuntun saya</span>
+            </button>
+        @endif
     </div>
 
     <nav class="flex-1 overflow-y-auto p-3" aria-label="Navigasi petugas">

@@ -15,10 +15,10 @@
 
     <div class="card p-4 flex flex-wrap gap-3 items-end">
         <div class="flex-[1_1_200px]"><label for="sCari" class="lbl text-[13px]">Cari nama atau NIM</label><input id="sCari" wire:model.live.debounce.400ms="cari" class="field min-h-[44px]"></div>
-        <div><label for="sGel" class="lbl text-[13px]">Gelombang</label>
-            <select id="sGel" wire:model.live="gelombang" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->label() }}</option>@endforeach</select></div>
-        <div><label for="sProdi" class="lbl text-[13px]">Program studi</label>
-            <select id="sProdi" wire:model.live="prodi" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}">{{ $p->nama_singkat }}</option>@endforeach</select></div>
+        <div class="max-w-full"><label for="sGel" class="lbl text-[13px]">Gelombang</label>
+            <select id="sGel" wire:model.live="gelombang" class="field min-h-[44px] w-auto max-w-full pr-8"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->label() }}</option>@endforeach</select></div>
+        <div class="max-w-full"><label for="sProdi" class="lbl text-[13px]">Program studi</label>
+            <select id="sProdi" wire:model.live="prodi" class="field min-h-[44px] w-auto max-w-full pr-8"><option value="">Semua</option>@foreach ($semuaProdi as $p)<option value="{{ $p->id }}">{{ $p->nama_singkat }}</option>@endforeach</select></div>
         <div><label for="sTahap" class="lbl text-[13px]">Tahap</label>
             <select id="sTahap" wire:model.live="tahap" class="field min-h-[44px] w-auto pr-8"><option value="">Semua</option>@foreach (TahapIjazah::cases() as $t)<option value="{{ $t->value }}">{{ $t->label() }}</option>@endforeach</select></div>
         <div><label for="sPin" class="lbl text-[13px]">PIN</label>
@@ -36,7 +36,7 @@
     @endif
 
     @if ($akademik)
-        <div class="card p-4 flex flex-wrap gap-3 items-center">
+        <div data-panduan="status-tahap" class="card p-4 flex flex-wrap gap-3 items-center">
             <label class="flex items-center gap-2 min-h-[44px] font-semibold text-[15px]">
                 <input type="checkbox" class="w-5 h-5 accent-teal" x-on:change="$wire.pilihSemua($event.target.checked, @js($daftar->pluck('id')))">Pilih semua yang tampil
             </label>

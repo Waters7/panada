@@ -60,6 +60,10 @@ Pemetaan bawaan diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga g
 8. **Sumpah profesi**: rohaniwan, wakil/organisasi profesi, tanda tangan, tanggal, dan nomor surat diatur di *Format Sumprof* untuk **setiap gelombang**, sehingga naskah tahun atau tahap lama tetap tercetak seperti aslinya. Untuk gelombang baru, salin format gelombang sebelumnya lalu ganti nama yang berbeda; yudisium yang diwisuda bersama bisa disamakan sekali simpan. *Cetak draf* di menu Sumpah Profesi tersedia untuk setiap yudisium (nomor surat dikosongkan `PP.07.02/F.XXX/ … /tahun`, bertanda DRAF, tanpa gambar tanda tangan). Untuk acara: buat acara, pilih prodi/tahun lulus, unduh naskah per agama, berita acara, sertifikat, daftar hadir, kartu QR.
 9. **Buku alumni**: atur sambutan, terbitkan per tahun, unduh PDF cetak.
 
+### Tuntun saya
+
+Tombol **Tuntun saya** di menu samping (di HP: di menu atas) membuka panduan langkah demi langkah: *Verifikasi draft*, *Cetak ijazah*, dan *Setting sumpah profesi*. Yang tampil mengikuti hak akses. Panel menyorot bagian yang dimaksud, berlanjut saat pindah halaman, dan berhenti bila ditekan **Tutup**. Panduan tidak menekan tombol atau mengubah data. Isinya diatur di `App\Support\PanduanPetugas`.
+
 ## 4. Notifikasi (email & WA)
 
 - Dikirim lewat **antrean** (`App\Jobs\KirimNotifikasi`), 3 kali coba. Hasil tercatat di riwayat proses lulusan ("Notifikasi dikirim").

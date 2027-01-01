@@ -7,7 +7,7 @@
     <x-tab-sumpah aktif="admin.sumpah" />
 
     <section class="card p-5 space-y-4">
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div data-panduan="sumpah-saring" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div><label for="fTahun" class="lbl">Tahun</label>
                 <select id="fTahun" wire:model.live="tahun" class="field">@foreach ($daftarTahun as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach</select></div>
             <div><label for="fGel" class="lbl">Gelombang</label>
@@ -20,7 +20,7 @@
         </div>
 
         @if ($g)
-            <div class="flex flex-wrap items-center gap-3">
+            <div data-panduan="sumpah-cetak" class="flex flex-wrap items-center gap-3">
                 <p class="flex-1 text-[15px]">
                     <b>{{ $g->nama }}</b> · sumpah {{ \App\Support\Tanggal::indo($konteks['tanggal']) }} · {{ $jumlahSemua }} alumni, {{ $jumlahSiap }} siap cetak
                     @if ($g->tahap_sumprof)<span class="pill bg-teal-soft text-teal-ink">{{ $g->tahap_sumprof->label() }}</span>@endif

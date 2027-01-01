@@ -26,7 +26,7 @@
     <div class="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5 items-start">
         <div class="space-y-5">
             {{-- Hasil verifikasi lulusan --}}
-            <section class="card p-5 space-y-4">
+            <section data-panduan="draft-hasil" class="card p-5 space-y-4">
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="font-head font-bold text-[18px] flex-1">Verifikasi lulusan</h2>
                     @if ($v)
@@ -75,13 +75,13 @@
                             <div class="rounded-xl bg-warn-bg text-warn-ink px-4 py-3 space-y-2">
                                 <p class="font-semibold">Lembar verifikasi cetak belum diterima.</p>
                                 <p class="text-[14px]">Lulusan wajib mencetak lembar verifikasi (kode <strong>{{ $v?->kode_verifikasi }}</strong>) dan menyerahkannya ke admin jurusan. Cocokkan kode/QR di lembar dengan data ini, lalu tandai.</p>
-                                <button wire:click="terimaLembar" wire:confirm="Lembar cetak dengan kode {{ $v?->kode_verifikasi }} sudah Anda terima dan cocok?" class="btn-primary btn-sm">Tandai lembar cetak sudah diterima</button>
+                                <button data-panduan="draft-lembar" wire:click="terimaLembar" wire:confirm="Lembar cetak dengan kode {{ $v?->kode_verifikasi }} sudah Anda terima dan cocok?" class="btn-primary btn-sm">Tandai lembar cetak sudah diterima</button>
                             </div>
                         @endif
                         <label for="catatanKeputusan" class="lbl">Catatan (wajib bila dikembalikan)</label>
                         <textarea id="catatanKeputusan" wire:model="catatanKeputusan" rows="2" class="field py-3"></textarea>
                         @error('catatanKeputusan') <p class="err">{{ $message }}</p> @enderror
-                        <div class="flex flex-wrap gap-2.5">
+                        <div data-panduan="draft-putusan" class="flex flex-wrap gap-2.5">
                             <button wire:click="setujui" wire:confirm="Setujui verifikasi {{ $l->nama }}?" class="btn-primary" @disabled(! $v?->lembar_diterima_at) title="{{ $v?->lembar_diterima_at ? '' : 'Tandai lembar cetak diterima dulu' }}">Setujui</button>
                             <button wire:click="kembalikan" class="btn-warn">Kembalikan untuk perbaikan</button>
                         </div>
@@ -101,7 +101,7 @@
             </section>
 
             {{-- Data lulusan --}}
-            <section class="card p-5 space-y-3">
+            <section data-panduan="draft-koreksi" class="card p-5 space-y-3">
                 <div class="flex items-center gap-3">
                     <h2 class="font-head font-bold text-[18px] flex-1">Data lulusan</h2>
                     @unless ($ubahData)
@@ -174,7 +174,7 @@
 
         <div class="space-y-5">
             {{-- Siap cetak --}}
-            <section class="card p-5 space-y-3">
+            <section data-panduan="draft-lengkap" class="card p-5 space-y-3">
                 <h2 class="font-head font-bold text-[18px]">Kelengkapan cetak</h2>
                 @if ($kekurangan === [] && $l->tahap->minimal(TahapIjazah::DisetujuiJurusan))
                     <p class="ok">Lengkap untuk dicetak.</p>

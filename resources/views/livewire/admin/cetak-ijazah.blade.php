@@ -3,12 +3,12 @@
     <div>
         <h1 class="h2">Cetak ijazah</h1>
         <p class="text-body mt-1 max-w-[820px]">Semua lulusan yang verifikasinya sudah disetujui jurusan. PDF berukuran A4 lanskap (297 × 210 mm) dan hanya berisi isian ijazah dan garis pas foto 3 × 4, untuk dicetak di atas blanko. Di jendela cetak pilih kertas <b>A4</b>, skala <b>100%</b> (ukuran sebenarnya).</p>
-        <p class="mt-2"><a href="{{ route('admin.cetak.uji') }}" target="_blank" class="btn-outline btn-sm">Halaman uji posisi (kertas biasa)</a></p>
+        <p class="mt-2"><a data-panduan="cetak-uji" href="{{ route('admin.cetak.uji') }}" target="_blank" class="btn-outline btn-sm">Halaman uji posisi (kertas biasa)</a></p>
     </div>
 
     @if ($errors->any())<p class="err" role="alert">{{ $errors->first() }}</p>@endif
 
-    <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Status cetak">
+    <div data-panduan="cetak-status" class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Status cetak">
         @foreach (\App\Livewire\Admin\CetakIjazah::STATUS as $k => $v)
             <button type="button" wire:key="st{{ $k }}" wire:click="$set('status', '{{ $k }}')" aria-pressed="{{ $aktif === $k ? 'true' : 'false' }}" @class(['card p-3 sm:p-4 text-left', 'ring-2 ring-teal' => $aktif === $k])>
                 <span class="block font-head font-extrabold text-[24px]">{{ $jumlah[$k] }}</span><span class="block text-[14px] sm:text-[15px]">{{ $v }}</span>
@@ -16,7 +16,7 @@
         @endforeach
     </div>
 
-    <section class="card p-5 grid sm:grid-cols-3 gap-3">
+    <section data-panduan="cetak-saring" class="card p-5 grid sm:grid-cols-3 gap-3">
         <div><label for="ciGel" class="lbl">Gelombang</label>
             <select id="ciGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->ketTanggal() }}</option>@endforeach</select></div>
         <div><label for="ciProdi" class="lbl">Program studi</label>
@@ -41,7 +41,7 @@
                     <div><label for="ciPrn" class="lbl">Printer</label>
                         <select id="ciPrn" name="printer_id" class="field"><option value="">Tanpa offset</option>@foreach ($printer as $p)<option value="{{ $p->id }}">{{ $p->nama }}</option>@endforeach</select></div>
                 @endif
-                <button class="btn-primary" disabled x-bind:disabled="n === 0 || n > {{ \App\Services\CetakIjazahService::MAKS }}">{{ $ulang ? 'Cetak ulang terpilih' : 'Cetak ijazah terpilih' }} (PDF)</button>
+                <button data-panduan="cetak-tombol" class="btn-primary" disabled x-bind:disabled="n === 0 || n > {{ \App\Services\CetakIjazahService::MAKS }}">{{ $ulang ? 'Cetak ulang terpilih' : 'Cetak ijazah terpilih' }} (PDF)</button>
             @endif
         </div>
 
@@ -50,7 +50,7 @@
                 <thead><tr>
                     @if ($bisaCetak)
                         <th class="w-12 no-sort"><label class="sr-only" for="ciSemua">Pilih semua</label>
-                            <input id="ciSemua" type="checkbox" class="w-5 h-5 accent-teal" x-on:change="$el.closest('table').querySelectorAll('input[name=\'ids[]\']:not(:disabled)').forEach(c => c.checked = $event.target.checked)"></th>
+                            <input data-panduan="cetak-pilih" id="ciSemua" type="checkbox" class="w-5 h-5 accent-teal" x-on:change="$el.closest('table').querySelectorAll('input[name=\'ids[]\']:not(:disabled)').forEach(c => c.checked = $event.target.checked)"></th>
                     @endif
                     <th class="w-12">No</th><th>Nama</th><th>NIM</th><th>Program studi</th><th>Nomor ijazah (PIN)</th>
                     <th>{{ $aktif === 'kurang' ? 'Yang belum lengkap' : ($ulang ? 'Terakhir dicetak' : 'Tahap') }}</th>

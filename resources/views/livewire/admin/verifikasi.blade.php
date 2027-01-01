@@ -14,13 +14,13 @@
     </div>
     @error('kode') <p class="err">{{ $message }}</p> @enderror
 
-    <nav class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Status verifikasi">
+    <nav data-panduan="draft-status" class="subnav flex gap-2 overflow-x-auto pb-1" aria-label="Status verifikasi">
         @foreach ($tab as $k => $label)
             <a href="#" wire:click.prevent="$set('status', '{{ $k }}')" @if ($status === $k) aria-current="page" @endif>{{ $label }} · {{ $jumlah[$k] }}</a>
         @endforeach
     </nav>
 
-    <div class="flex flex-wrap gap-3 items-end">
+    <div data-panduan="draft-cari" class="flex flex-wrap gap-3 items-end">
         <div class="flex-[1_1_220px]">
             <label for="cari" class="lbl text-[13px]">Cari nama atau NIM</label>
             <input id="cari" wire:model.live.debounce.400ms="cari" class="field min-h-[44px]">
@@ -32,16 +32,16 @@
                 @foreach ($semuaTahun as $t) <option value="{{ $t }}">{{ $t }}</option> @endforeach
             </select>
         </div>
-        <div>
+        <div class="max-w-full">
             <label for="gelombang" class="lbl text-[13px]">Gelombang</label>
-            <select id="gelombang" wire:model.live="gelombang" class="field min-h-[44px] w-auto pr-8">
+            <select id="gelombang" wire:model.live="gelombang" class="field min-h-[44px] w-auto max-w-full pr-8">
                 <option value="">Semua</option>
                 @foreach ($semuaGelombang as $g) <option value="{{ $g->id }}">{{ $g->label() }}</option> @endforeach
             </select>
         </div>
-        <div>
+        <div class="max-w-full">
             <label for="prodi" class="lbl text-[13px]">Program studi</label>
-            <select id="prodi" wire:model.live="prodi" class="field min-h-[44px] w-auto pr-8">
+            <select id="prodi" wire:model.live="prodi" class="field min-h-[44px] w-auto max-w-full pr-8">
                 <option value="">Semua</option>
                 @foreach ($semuaProdi as $p) <option value="{{ $p->id }}">{{ $p->nama_singkat }}</option> @endforeach
             </select>
@@ -79,7 +79,7 @@
                         </div>
                     </td>
                     <td class="whitespace-nowrap">
-                        <a href="{{ route('admin.lulusan', $l) }}" wire:navigate class="{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'btn-primary' : 'btn-outline' }} btn-sm">{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'Verifikasi' : 'Detail' }}</a>
+                        <a href="{{ route('admin.lulusan', $l) }}" wire:navigate @if ($l->tahap === \App\Enums\TahapIjazah::DikirimLulusan) data-panduan="draft-buka" @endif class="{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'btn-primary' : 'btn-outline' }} btn-sm">{{ $l->tahap === \App\Enums\TahapIjazah::DikirimLulusan ? 'Verifikasi' : 'Detail' }}</a>
                     </td>
                 </tr>
             @empty

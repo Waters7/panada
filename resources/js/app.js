@@ -2,6 +2,7 @@ import SignaturePad from 'signature_pad';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 import './urut-tabel';
+import './panduan';
 
 window.SignaturePad = SignaturePad;
 window.Cropper = Cropper;

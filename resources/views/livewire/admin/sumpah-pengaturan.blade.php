@@ -9,10 +9,10 @@
 
     <section class="card p-5 space-y-4">
         <div class="grid lg:grid-cols-2 gap-5 items-end">
-            <div><label for="pGel" class="lbl">Format untuk gelombang</label>
+            <div data-panduan="sumpah-gelombang"><label for="pGel" class="lbl">Format untuk gelombang</label>
                 <select id="pGel" wire:model.live="gelombangId" class="field">@foreach ($semuaGelombang as $x)<option value="{{ $x->id }}">{{ $x->label() }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select></div>
             @if ($gelombang && $sumberSalin->isNotEmpty())
-                <div><label for="pSalin" class="lbl">Salin dari gelombang lain</label>
+                <div data-panduan="sumpah-salin"><label for="pSalin" class="lbl">Salin dari gelombang lain</label>
                     <div class="flex gap-2">
                         <select id="pSalin" wire:model="salinDari" class="field"><option value="">Pilih gelombang</option>@foreach ($sumberSalin as $x)<option value="{{ $x->id }}">{{ $x->label() }} · yudisium {{ $x->ketTanggal() }}</option>@endforeach</select>
                         <button type="button" wire:click="salin" wire:confirm="Isian rohaniwan, organisasi profesi, dan tanda tangan {{ $gelombang->label() }} diganti dengan salinan gelombang yang dipilih. Lanjutkan?" class="btn-outline shrink-0">Salin</button>
@@ -33,7 +33,7 @@
 
     <form wire:submit="simpan" class="space-y-5">
         <div class="grid lg:grid-cols-2 gap-5 items-start">
-            <section class="card p-5 space-y-3">
+            <section data-panduan="sumpah-direktur" class="card p-5 space-y-3">
                 <h2 class="font-head font-extrabold text-[18px]">Pengambil sumpah (Direktur)</h2>
                 <p class="text-[15px]"><b>{{ $direktur?->nama_gelar ?? 'Belum ada direktur aktif di Data Master' }}</b>@if ($direktur)<br><span class="text-muted">NIP. {{ preg_replace('/\D/', '', $direktur->nip) }} · nama & NIP diambil dari Data Master → Penanda tangan</span>@endif</p>
                 <div class="space-y-1">
@@ -45,7 +45,7 @@
                 </div>
             </section>
 
-            <section class="card p-5 space-y-3">
+            <section data-panduan="sumpah-surat" class="card p-5 space-y-3">
                 <h2 class="font-head font-extrabold text-[18px]">Tanggal & nomor surat {{ $gelombang?->label() }}</h2>
                 <div><label for="pTgl" class="lbl">Tanggal pengambilan sumpah</label>
                     <input id="pTgl" type="date" wire:model="tanggalSumpah" class="field">
@@ -61,7 +61,7 @@
             </section>
         </div>
 
-        <section class="card p-5 space-y-3">
+        <section data-panduan="sumpah-rohaniwan" class="card p-5 space-y-3">
             <h2 class="font-head font-extrabold text-[18px]">Rohaniwan (saksi kanan)</h2>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach ($rohaniwan as $ag => $v)
@@ -77,7 +77,7 @@
             </div>
         </section>
 
-        <section class="card p-5 space-y-3">
+        <section data-panduan="sumpah-op" class="card p-5 space-y-3">
             <h2 class="font-head font-extrabold text-[18px]">Organisasi profesi (saksi kiri)</h2>
             <p class="text-[14px] text-muted">Ganti nama wakil, atau nama organisasinya bila berubah pada gelombang ini. Bila nama wakil diganti, tanda tangan lama dilepas dan perlu diunggah lagi.</p>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -126,7 +126,7 @@
                 <span><b>Terapkan juga ke yudisium yang diwisuda bersama</b> ({{ \App\Support\Tanggal::indo($gelombang->tanggal_wisuda) }}): {{ $sewisuda->map->label()->implode(', ') }}.<br><span class="text-[14px] text-muted">Rohaniwan, organisasi profesi, dan tanda tangan disamakan. Tanggal sumpah dan nomor surat tetap masing-masing.</span></span></label>
         @endif
 
-        <div class="flex gap-3"><button class="btn-primary">Simpan format {{ $gelombang?->label() }}</button>
+        <div class="flex gap-3"><button data-panduan="sumpah-simpan" class="btn-primary">Simpan format {{ $gelombang?->label() }}</button>
             <a href="{{ route('admin.sumpah') }}" wire:navigate class="btn-outline">Ke daftar alumni</a></div>
     </form>
 </div>

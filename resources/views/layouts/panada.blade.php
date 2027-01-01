@@ -72,6 +72,11 @@
             <button type="button" x-on:click="buka = false; $dispatch('buka-cari')" class="w-full min-h-[48px] flex items-center gap-2 px-3 my-1 rounded-xl border border-line bg-field text-muted font-sans font-normal">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Cari menu atau lulusan…
             </button>
+            @if ($samping && \App\Support\PanduanPetugas::untuk($staf))
+                <button type="button" x-on:click="buka = false; $dispatch('buka-panduan')" class="w-full min-h-[48px] flex items-center gap-2 px-3 my-1 rounded-xl border border-line">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{ \App\Support\MenuPetugas::IKON['bantuan'] }}"/></svg>Tuntun saya
+                </button>
+            @endif
             @include('partials.menu-petugas', ['gaya' => 'daftar'])
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="block w-full text-left py-3">Keluar</button></form>
         @elseif ($lulusan)
@@ -89,6 +94,7 @@
 @if ($samping)
     @include('partials.sidebar-petugas')
     @include('partials.palet-cari')
+    @include('partials.panduan-petugas')
 @elseif ($sampingLulusan)
     @include('partials.sidebar-lulusan')
 @endif
