@@ -47,11 +47,16 @@
   --paper: #FBF7EE; --cream: #F5EEDC; --card: #FFFFFF; --ink: #0D3F6E; --body: #2E4A63;
   --muted: #55687A; --line: #E6DFCC; --field: #FBF7EE; --teal-soft: #E3F4F0; --teal-ink: #08665D;
   --warn-bg: #FDF4DA; --warn-ink: #5C4508; --band: #0D3F6E;
+  /* Grafik skala 1–5: oranye (tidak puas) → abu-abu → hijau toska (puas); -t = warna angka di atasnya. */
+  --skala-1: #B4481E; --skala-2: #E9A97F; --skala-3: #CBD3DA; --skala-4: #6CC0B5; --skala-5: #08766C;
+  --skala-1-t: #FFFFFF; --skala-2-t: #0A2A47; --skala-3-t: #0A2A47; --skala-4-t: #0A2A47; --skala-5-t: #FFFFFF;
 }
 .dark {
   --paper: #0B1E30; --cream: #0F2840; --card: #13304A; --ink: #EAF1F7; --body: #C3D3E2;
   --muted: #9FB3C6; --line: #26496B; --field: #0E2A43; --teal-soft: #0F3B3A; --teal-ink: #7FD3C6;
   --warn-bg: #3A2E10; --warn-ink: #F2CF73; --band: #0A2A47;
+  --skala-1: #F08A55; --skala-2: #A3583A; --skala-3: #5A6D80; --skala-4: #1F7A72; --skala-5: #5FD3C4;
+  --skala-1-t: #0A2A47; --skala-2-t: #FFFFFF; --skala-3-t: #FFFFFF; --skala-4-t: #FFFFFF; --skala-5-t: #0A2A47;
 }
 
 @theme inline {

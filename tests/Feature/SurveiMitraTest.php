@@ -141,3 +141,27 @@ it('menampilkan menu survei hanya selama dibuka dan menyediakan poster QR per ba
     $this->get(route('admin.survei.qr', ['bahasa' => 'ja']))->assertDontSee('No account needed')
         ->assertSee(Qr::dataUri(route('survei-mitra', ['bahasa' => 'ja']), 600), false);
 });
+
+it('membuka tahun berjalan dan tetap menyimpan hasil tahun sebelumnya', function () {
+    bukaSurvei();
+    $this->travelTo('2026-12-30 10:00');
+    $this->post(route('survei-mitra.kirim'), isianSurvei(['institusi' => 'Mitra Lama (fiktif)', 'skor' => array_fill(1, 12, '2')]))->assertSessionHasNoErrors();
+    $this->travelTo('2027-01-02 10:00');
+    $this->get(route('survei-mitra'))->assertSee('Thank you');   // pesan dari kiriman sebelumnya
+    $this->get(route('survei-mitra'))->assertSee('Survey year 2027')->assertSee('Jan–Jun 2027');
+
+    $this->actingAs(petugas('pimpinan'));
+    $this->get(route('admin.survei.qr'))->assertSee('2027');
+    Livewire::test(Halaman::class)->assertSet('tahun', '2027')->assertSee('Belum ada jawaban tahun 2027')->assertDontSee('Sebaran jawaban per indikator')
+        ->set('tahun', '2026')->assertSee('Mitra Lama (fiktif)')->assertSee('Sebaran jawaban per indikator');
+
+    foreach ([5, 5, 3] as $skor) {
+        $this->post(route('survei-mitra.kirim'), isianSurvei(['skor' => array_fill(1, 12, (string) $skor)]))->assertSessionHasNoErrors();
+    }
+    Livewire::test(Halaman::class)
+        ->assertViewHas('ringkas', fn ($r) => $r['n'] === 3)
+        ->assertViewHas('butir', fn ($b) => $b[0]['sebaran'] === [1 => 0, 2 => 0, 3 => 1, 4 => 0, 5 => 2])
+        ->assertViewHas('perTahun', fn ($p) => $p->pluck('n', 'label')->all() === [2026 => 1, 2027 => 3])
+        ->assertSee('Indeks Kepuasan dari tahun ke tahun')->assertSee('Cukup puas: 1, Puas: 0, Sangat puas: 2')
+        ->set('tahun', 'semua')->assertViewHas('ringkas', fn ($r) => $r['n'] === 4)->call('ekspor')->assertFileDownloaded();
+});

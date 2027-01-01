@@ -4,6 +4,7 @@
 return [
     'judul' => 'Survei Kepuasan Pengguna Mahasiswa Magang dan Lulusan di Luar Negeri',
     'judul_pendek' => 'Survei Kepuasan Institusi Mitra',
+    'edisi' => 'Survei tahun :tahun',
     'terima_kasih' => 'Terima kasih atas partisipasi Anda.',
     'diterima' => [
         'magang' => 'Jawaban Anda sudah kami terima. Jika institusi Anda juga menilai mahasiswa magang, silakan isi satu formulir lagi untuk kategori itu.',
@@ -31,7 +32,7 @@ return [
     ],
     'opsional' => '(opsional)',
     'pilih' => 'Pilih',
-    'periode_contoh' => 'Contoh: Jan–Jun 2026',
+    'periode_contoh' => 'Contoh: Jan–Jun :tahun',
     'beberapa_prodi' => 'Beberapa program studi',
     'petunjuk_skor' => 'Berikan satu skor pada setiap indikator sesuai pengalaman Anda terhadap mahasiswa magang atau lulusan dalam kategori yang dipilih.',
     'tanya' => [

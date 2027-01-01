@@ -4,6 +4,7 @@
 return [
     'judul' => 'International Satisfaction Survey for Host Institutions and Employers of Interns and Graduates',
     'judul_pendek' => 'Partner Institution Satisfaction Survey',
+    'edisi' => 'Survey year :tahun',
     'terima_kasih' => 'Thank you for your participation.',
     'diterima' => [
         'magang' => 'Your response has been received. If your institution also assesses interns, please complete a separate form for that category.',
@@ -31,7 +32,7 @@ return [
     ],
     'opsional' => '(optional)',
     'pilih' => 'Select',
-    'periode_contoh' => 'Example: Jan–Jun 2026',
+    'periode_contoh' => 'Example: Jan–Jun :tahun',
     'beberapa_prodi' => 'More than one study program',
     'petunjuk_skor' => 'Assign one rating to each indicator based on your experience with the selected category.',
     'tanya' => [

@@ -12,6 +12,7 @@
         </nav>
         <p class="font-head font-bold text-teal-ink">Poltekkes Kemenkes Manado</p>
         <h1 class="h2">{{ $t('judul') }}</h1>
+        <p class="text-[17px] font-semibold">{{ __('survei.edisi', ['tahun' => $tahun]) }}</p>
     </header>
 
     @if ($terkirim)
@@ -68,7 +69,7 @@
                         ['jabatan', true, ['autocomplete' => 'organization-title', 'maxlength' => 120]],
                         ['email', false, ['type' => 'email', 'autocomplete' => 'email', 'maxlength' => 150]],
                         ['prodi', true, []],
-                        ['periode', true, ['maxlength' => 100, 'placeholder' => $t('periode_contoh')]],
+                        ['periode', true, ['maxlength' => 100, 'placeholder' => __('survei.periode_contoh', ['tahun' => $tahun])]],
                         ['jumlah_dinilai', true, ['type' => 'number', 'inputmode' => 'numeric', 'min' => 1, 'max' => 9999]],
                     ] as [$n, $wajib, $atr])
                         @php $a = (new \Illuminate\View\ComponentAttributeBag($atr))->merge(['id' => $n, 'name' => $n, 'class' => 'field', 'required' => $wajib, 'aria-invalid' => $errors->has($n) ? 'true' : null, 'aria-describedby' => $errors->has($n) ? $n.'-err' : null]); @endphp

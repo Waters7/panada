@@ -36,6 +36,7 @@
             @foreach ($teks as $b)
                 <p lang="{{ $b }}" @class(['font-head font-extrabold leading-tight', 'text-[30px]' => $loop->first, 'text-[19px]' => ! $loop->first])>{{ $t('judul', $b) }}</p>
             @endforeach
+            <p class="font-head font-extrabold text-[24px]">{{ $tahun }}</p>
         </div>
         <img id="qr" src="{{ \App\Support\Qr::dataUri($tautan, 600) }}" alt="QR menuju {{ $tautan }}" class="w-[82mm] max-w-full aspect-square mx-auto">
         <div class="space-y-1 text-[18px]">
@@ -54,7 +55,7 @@
             c.drawImage(document.getElementById('qr'), 90, 90, 1020, 1020);
             const a = document.createElement('a');
             a.href = k.toDataURL('image/png');
-            a.download = 'qr-survei-mitra{{ $bahasa !== '' ? '-'.$bahasa : '' }}.png';
+            a.download = 'qr-survei-mitra-{{ $tahun }}{{ $bahasa !== '' ? '-'.$bahasa : '' }}.png';
             a.click();
         }
     </script>

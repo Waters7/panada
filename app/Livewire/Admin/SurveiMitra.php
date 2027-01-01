@@ -26,6 +26,7 @@ class SurveiMitra extends KomponenPetugas
     #[Url]
     public string $kategori = '';
 
+    /** Tahun pengisian; 'semua' = seluruh tahun. Bawaan: tahun berjalan. */
     #[Url]
     public string $tahun = '';
 
@@ -37,6 +38,11 @@ class SurveiMitra extends KomponenPetugas
 
     #[Url]
     public string $menurut = 'negara';
+
+    public function mount(): void
+    {
+        $this->tahun = $this->tahun ?: (string) Survei::tahunBerjalan();
+    }
 
     public function ubahStatus(): void
     {
@@ -72,7 +78,7 @@ class SurveiMitra extends KomponenPetugas
     {
         return $semua
             ->when($this->kategori !== '', fn ($c) => $c->where('kategori', $this->kategori))
-            ->when($this->tahun !== '', fn ($c) => $c->filter(fn ($s) => $s->created_at->format('Y') === $this->tahun))
+            ->when($this->tahun !== 'semua', fn ($c) => $c->filter(fn ($s) => $s->created_at->format('Y') === $this->tahun))
             ->when($this->negara !== '', fn ($c) => $c->filter(fn ($s) => self::samakan($s->negara) === $this->negara))
             ->when($this->prodi !== '', fn ($c) => $c->filter(fn ($s) => (string) ($s->prodi_id ?? 'beberapa') === $this->prodi))
             ->values();
@@ -96,7 +102,7 @@ class SurveiMitra extends KomponenPetugas
 
     private function perButir(Collection $jawaban): Collection
     {
-        return collect(Survei::BUTIR)->map(fn ($teks, $b) => ['no' => $b, 'label' => $teks[0], ...Survei::indeks($jawaban, [$b])])->values();
+        return collect(Survei::BUTIR)->map(fn ($teks, $b) => ['no' => $b, 'label' => $teks[0], 'sebaran' => Survei::sebaran($jawaban, $b), ...Survei::indeks($jawaban, [$b])])->values();
     }
 
     public function ekspor(): StreamedResponse
@@ -111,7 +117,7 @@ class SurveiMitra extends KomponenPetugas
             ['Dibuat', now()->format('d/m/Y H:i')],
             ['Saringan', implode(' · ', array_filter([
                 $this->kategori !== '' ? Survei::KATEGORI[$this->kategori][0] ?? '' : 'semua kategori',
-                $this->tahun !== '' ? 'tahun '.$this->tahun : 'semua tahun',
+                $this->tahun !== 'semua' ? 'tahun '.$this->tahun : 'semua tahun',
                 $this->negara !== '' ? $this->negara : 'semua negara',
                 $this->prodi !== '' ? ($this->prodi === 'beberapa' ? 'beberapa prodi' : Prodi::find((int) $this->prodi)?->nama_singkat) : 'semua prodi',
             ]))],
@@ -141,7 +147,7 @@ class SurveiMitra extends KomponenPetugas
         ]);
         $buku->setActiveSheetIndex(0);
 
-        return response()->streamDownload(fn () => (new Xlsx($buku))->save('php://output'), 'survei-mitra-'.now()->format('Ymd-His').'.xlsx', [
+        return response()->streamDownload(fn () => (new Xlsx($buku))->save('php://output'), 'survei-mitra-'.($this->tahun !== 'semua' ? (int) $this->tahun : 'semua').'-'.now()->format('Ymd-His').'.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
@@ -175,7 +181,8 @@ class SurveiMitra extends KomponenPetugas
             'butir' => $this->perButir($jawaban),
             'rekap' => $this->rekapMenurut($jawaban, $this->menurut),
             'bersedia' => $jawaban->countBy('bersedia'),
-            'daftarTahun' => $semua->map(fn ($s) => $s->created_at->format('Y'))->unique()->sortDesc()->values(),
+            'perTahun' => $this->rekapMenurut($semua, 'periode'),
+            'daftarTahun' => $semua->toBase()->map(fn ($s) => $s->created_at->format('Y'))->push((string) Survei::tahunBerjalan())->unique()->sortDesc()->values(),
             'daftarNegara' => $semua->mapWithKeys(fn ($s) => [self::samakan($s->negara) => $s->negara])->sort(),
             'daftarProdi' => $semua->sortBy(fn ($s) => $s->prodi?->urutan ?? 999)->mapWithKeys(fn ($s) => [(string) ($s->prodi_id ?? 'beberapa') => $s->namaProdi()]),
             'dibuka' => Survei::dibuka(),

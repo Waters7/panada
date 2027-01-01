@@ -32,6 +32,7 @@ class SurveiMitraController extends Controller
             'bahasa' => $bahasa,
             'i' => SurveiMitra::BAHASA[$bahasa][0],
             'dibuka' => $dibuka,
+            'tahun' => SurveiMitra::tahunBerjalan(),
             // Pengelola boleh melihat formulir sebelum dibuka; kiriman tetap ditolak.
             'pratinjau' => ! $dibuka && (bool) auth('web')->user()?->can('survei.kelola'),
             'terkirim' => session('survei_terkirim'),
@@ -50,6 +51,7 @@ class SurveiMitraController extends Controller
             'bahasa' => $b,
             'tautan' => route('survei-mitra', array_filter(['bahasa' => $b])),
             'dibuka' => SurveiMitra::dibuka(),
+            'tahun' => SurveiMitra::tahunBerjalan(),
         ]);
     }
 

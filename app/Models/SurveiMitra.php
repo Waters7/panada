@@ -103,6 +103,12 @@ class SurveiMitra extends Model
         return $this->belongsTo(Prodi::class);
     }
 
+    /** Tahun survei yang berjalan. Jawaban masuk ke tahun saat dikirim, jadi berganti sendiri setiap 1 Januari. */
+    public static function tahunBerjalan(): int
+    {
+        return (int) now()->format('Y');
+    }
+
     public static function dibuka(): bool
     {
         return Pengaturan::ambil(self::KUNCI_BUKA) === '1';
@@ -139,6 +145,18 @@ class SurveiMitra extends Model
             'ik' => self::indeks($jawaban, range(1, 11)),
             'keseluruhan' => self::indeks($jawaban, [self::BUTIR_KESELURUHAN]),
         ];
+    }
+
+    /**
+     * Sebaran skor 1–5 satu butir; skor kosong tidak dihitung.
+     *
+     * @return array<int, int>
+     */
+    public static function sebaran(Collection $jawaban, int $butir): array
+    {
+        $n = $jawaban->countBy(fn (self $j) => $j->skor[$butir] ?? 0);
+
+        return collect(self::SKALA)->map(fn ($_, $s) => (int) ($n[$s] ?? 0))->all();
     }
 
     public static function persen(?float $nilai): string
