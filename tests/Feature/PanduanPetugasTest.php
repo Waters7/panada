@@ -14,8 +14,8 @@ beforeEach(fn () => $this->seed([MasterSeeder::class, PeranSeeder::class]));
 it('menampilkan panduan sesuai hak akses', function () {
     $kunci = fn ($u) => array_column(PanduanPetugas::untuk($u), 'kunci');
     $jurusan = petugas('admin_jurusan', 'Gizi');
-    expect($kunci(petugas('admin_direktorat')))->toBe(['draft', 'cetak', 'sumpah'])
-        ->and($kunci($jurusan))->toBe(['draft'])
+    expect($kunci(petugas('admin_direktorat')))->toBe(['draft', 'pin', 'cetak', 'terima', 'wisuda', 'sumpah'])
+        ->and($kunci($jurusan))->toBe(['draft', 'pin'])
         ->and($kunci(petugas('pimpinan')))->toBe([])
         ->and($kunci(null))->toBe([]);
 
@@ -36,7 +36,8 @@ it('hanya menunjuk halaman dan bagian yang benar-benar ada', function () {
 
     $this->actingAs(petugas('admin_direktorat'));
     foreach (['admin.cetak-ijazah' => ['cetak-uji', 'cetak-status', 'cetak-saring', 'cetak-pilih', 'cetak-tombol'], 'admin.status' => ['status-tahap'], 'admin.sumpah' => ['sumpah-saring'],
-        'admin.sumpah.pengaturan' => ['sumpah-gelombang', 'sumpah-direktur', 'sumpah-surat', 'sumpah-rohaniwan', 'sumpah-op', 'sumpah-simpan'], 'admin.verifikasi' => ['draft-status', 'draft-cari']] as $rute => $bagian) {
+        'admin.sumpah.pengaturan' => ['sumpah-gelombang', 'sumpah-direktur', 'sumpah-surat', 'sumpah-rohaniwan', 'sumpah-op', 'sumpah-simpan'], 'admin.verifikasi' => ['draft-status', 'draft-cari'],
+        'admin.isi-pin' => ['pin-saring', 'pin-tempel', 'pin-tabel', 'pin-simpan'], 'admin.tanda-terima' => ['terima-nim'], 'admin.tanda-terima.massal' => ['massal-saring']] as $rute => $bagian) {
         $h = $this->get(route($rute))->assertOk();
         foreach ($bagian as $b) {
             $h->assertSee('data-panduan="'.$b.'"', false);

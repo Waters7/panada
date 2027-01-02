@@ -10,7 +10,7 @@
     @if ($daftarTahun->isEmpty())
         <p class="card p-5 text-muted">Belum ada lulusan.</p>
     @else
-    <section class="card p-4 sm:p-5 space-y-3" aria-labelledby="mtTahun">
+    <section data-panduan="pantau-terima" class="card p-4 sm:p-5 space-y-3" aria-labelledby="mtTahun">
         <div class="flex flex-wrap items-end gap-3">
             <div class="w-40"><label for="mtTahunPilih" id="mtTahun" class="lbl">Tahun wisuda</label>
                 <select id="mtTahunPilih" wire:model.live="tahun" class="field">@foreach ($daftarTahun as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach</select></div>

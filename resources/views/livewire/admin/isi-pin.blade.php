@@ -7,7 +7,7 @@
 
     @include('partials.pengingat-pin', ['pengingat' => $pengingat, 'bisaIsi' => true, 'aktif' => $gelombangId])
 
-    <section class="card p-5 grid sm:grid-cols-3 gap-3">
+    <section data-panduan="pin-saring" class="card p-5 grid sm:grid-cols-3 gap-3">
         <div><label for="pGel" class="lbl">Gelombang</label>
             <select id="pGel" wire:model.live="gelombangId" class="field"><option value="">Semua</option>@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}">{{ $g->nama }} · {{ $g->ketTanggal() }}</option>@endforeach</select></div>
         <div><label for="pProdi" class="lbl">Program studi</label>
@@ -15,7 +15,7 @@
         <div><label for="pCari" class="lbl">Cari nama atau NIM</label><input id="pCari" wire:model.live.debounce.300ms="cari" class="field"></div>
     </section>
 
-    <details class="card p-5">
+    <details data-panduan="pin-tempel" class="card p-5">
         <summary class="font-head font-bold cursor-pointer min-h-[44px] flex items-center">Tempel dari Excel (NIM dan PIN)</summary>
         <form wire:submit="terapkanTempel" class="space-y-3 mt-2">
             <label for="pTempel" class="lbl">Salin dua kolom dari Excel: NIM lalu PIN, satu lulusan per baris</label>
@@ -24,14 +24,14 @@
         </form>
     </details>
 
-    @if ($hasil) <p @class(['ok' => ! $galat, 'err' => (bool) $galat]) role="status">{{ $hasil }}</p> @endif
+    @if ($hasil) <p data-panduan="pin-hasil" @class(['ok' => ! $galat, 'err' => (bool) $galat]) role="status">{{ $hasil }}</p> @endif
 
     <form wire:submit="simpan" class="space-y-3">
         <div class="flex flex-wrap items-center gap-3">
             <p class="flex-1 text-[15px]">{{ $jumlah }} lulusan belum punya PIN @if ($jumlah > count($daftar)) · tampil {{ count($daftar) }} pertama, saring per prodi untuk sisanya @endif</p>
-            <button class="btn-primary" wire:loading.attr="disabled" wire:target="simpan">Simpan semua</button>
+            <button data-panduan="pin-simpan" class="btn-primary" wire:loading.attr="disabled" wire:target="simpan">Simpan semua</button>
         </div>
-        <div class="card overflow-x-auto">
+        <div data-panduan="pin-tabel" class="card overflow-x-auto">
             <table class="tbl min-w-[900px]">
                 <thead><tr><th class="w-12">No</th><th>Nama</th><th>NIM</th><th>Program studi</th><th>Tahap</th><th class="no-sort w-[300px]">PIN (21 digit)</th></tr></thead>
                 <tbody>

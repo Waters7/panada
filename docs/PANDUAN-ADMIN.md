@@ -62,7 +62,7 @@ Pemetaan bawaan diuji otomatis di `tests/Feature/AuditAksesTest.php`. Tes juga g
 
 ### Tuntun saya
 
-Tombol **Tuntun saya** di menu samping (di HP: di menu atas) membuka panduan langkah demi langkah: *Verifikasi draft*, *Cetak ijazah*, dan *Setting sumpah profesi*. Yang tampil mengikuti hak akses. Panel menyorot bagian yang dimaksud, berlanjut saat pindah halaman, dan berhenti bila ditekan **Tutup**. Panduan tidak menekan tombol atau mengubah data. Isinya diatur di `App\Support\PanduanPetugas`.
+Tombol **Tuntun saya** di menu samping (di HP: di menu atas) membuka panduan langkah demi langkah: *Verifikasi draft*, *Isi PIN ijazah*, *Cetak ijazah*, *Tanda terima di loket*, *Tanda terima wisuda massal*, dan *Setting sumpah profesi*. Yang tampil mengikuti hak akses. Panel menyorot bagian yang dimaksud, berlanjut saat pindah halaman, dan berhenti bila ditekan **Tutup**. Panduan tidak menekan tombol atau mengubah data. Isinya diatur di `App\Support\PanduanPetugas`.
 
 ## 4. Notifikasi (email & WA)
 

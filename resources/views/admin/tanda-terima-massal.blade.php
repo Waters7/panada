@@ -11,7 +11,7 @@
     </div>
     @if (session('pesan')) <p class="ok" role="status">{{ session('pesan') }}</p> @endif
 
-    <form method="GET" class="card p-4 flex flex-wrap gap-3 items-end">
+    <form data-panduan="massal-saring" method="GET" class="card p-4 flex flex-wrap gap-3 items-end">
         <div><label for="mGel" class="lbl text-[13px]">Gelombang</label>
             <select id="mGel" name="gel" class="field min-h-[44px] w-auto pr-8" onchange="this.form.submit()">@foreach ($semuaGelombang as $g)<option value="{{ $g->id }}" @selected($gel?->id === $g->id)>{{ $g->nama }} · {{ $g->tanggal_wisuda ? 'wisuda '.Tanggal::indo($g->tanggal_wisuda) : $g->tanggal_lulus->year.', wisuda belum dijadwalkan' }}</option>@endforeach</select></div>
         <div><label for="mProdi" class="lbl text-[13px]">Program studi</label>
@@ -26,7 +26,7 @@
           x-data="{ n: {{ $bisa->count() }}, hitung() { this.n = $el.querySelectorAll('input[name=\'ids[]\']:checked').length } }" x-on:change="hitung()">
         @csrf
         <input type="hidden" name="gelombang_id" value="{{ $gel->id }}">
-        <div class="card overflow-x-auto">
+        <div data-panduan="massal-daftar" class="card overflow-x-auto">
             <table class="tbl min-w-[760px]">
                 <thead><tr>
                     <th class="w-12 no-sort"><label class="sr-only" for="mSemua">Pilih semua</label><input id="mSemua" type="checkbox" checked class="w-5 h-5 accent-teal" x-on:change="$el.closest('table').querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)"></th>
@@ -46,7 +46,7 @@
         @error('ids') <p class="err">{{ $message }}</p> @enderror
 
         <div class="grid lg:grid-cols-2 gap-5 items-start">
-            <div class="card p-5 space-y-4">
+            <div data-panduan="massal-bukti" class="card p-5 space-y-4">
                 <div><label for="acara" class="lbl">Acara wisuda</label>
                     <input id="acara" name="acara_wisuda" class="field" value="{{ old('acara_wisuda', 'Wisuda '.$gel->nama.' Poltekkes Kemenkes Manado '.Tanggal::indo($gel->tanggal_wisuda)) }}">
                     @error('acara_wisuda') <p class="err mt-2">{{ $message }}</p> @enderror</div>
@@ -66,7 +66,7 @@
                     @error('dokumen') <p class="err mt-2">{{ $message }}</p> @enderror</fieldset>
                 <label class="flex gap-3 items-center min-h-[44px]"><input type="checkbox" name="kirim_email" value="1" class="w-5 h-5 accent-teal" @checked(old('kirim_email'))>Kirim email tanda terima ke lulusan yang emailnya tercatat</label>
             </div>
-            <div class="card p-5 space-y-3" x-data="padTtd('ttd_petugas', null)">
+            <div data-panduan="massal-catat" class="card p-5 space-y-3" x-data="padTtd('ttd_petugas', null)">
                 <div class="flex justify-between items-center">
                     <span class="lbl mb-0" id="lbl-ttd-petugas">Tanda tangan petugas (dipakai untuk semua tanda terima ini)</span>
                     <button type="button" class="text-[14px] font-semibold underline min-h-[44px] px-2" x-on:click="ulangi()">Ulangi</button>

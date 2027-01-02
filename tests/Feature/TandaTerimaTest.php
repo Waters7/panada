@@ -299,3 +299,20 @@ it('memantau siapa yang sudah dan belum tanda tangan tanda terima per tahun dan 
         ->assertViewHas('total', fn ($t) => $t['n'] === $jumlah)->assertDontSee('PDF tanda terima');
     $this->actingAs(petugas('admin_tracer'))->get(route('admin.monitoring-tanda-terima'))->assertForbidden();
 });
+
+it('menampilkan bagian yang ditunjuk panduan tanda terima', function () {
+    $this->actingAs($this->akademik);
+    $ada = function (string $url, array $bagian) {
+        $h = $this->get($url)->assertOk();
+        foreach ($bagian as $b) {
+            $h->assertSee('data-panduan="'.$b.'"', false);
+        }
+    };
+    $loket = route('admin.tanda-terima', ['nim' => $this->l->nim]);
+    $ada($loket, ['terima-nim', 'terima-data', 'terima-qr', 'terima-cara', 'terima-waktu', 'terima-penerima', 'terima-dokumen', 'terima-ttd', 'terima-simpan']);
+    $ada(route('admin.tanda-terima.massal', ['gel' => $this->l->gelombang_id]), ['massal-saring', 'massal-daftar', 'massal-bukti', 'massal-catat']);
+    $ada(route('admin.monitoring-tanda-terima'), ['pantau-terima']);
+
+    $this->post(route('admin.tanda-terima.simpan', $this->l), isianLoket())->assertSessionHasNoErrors();
+    $ada($loket, ['terima-selesai']);
+});

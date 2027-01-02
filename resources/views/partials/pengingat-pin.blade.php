@@ -1,7 +1,7 @@
 {{-- Pengingat lulusan belum ada PIN per gelombang (terlama dulu). $pengingat dari KomponenPetugas::pengingatPin(); $bisaIsi: tampilkan tautan Isi PIN; $aktif: id gelombang yang sedang dibuka (opsional). --}}
 @if ($pengingat->isNotEmpty())
     @php $lama = $pengingat->where('lama', true); @endphp
-    <section id="pengingat-pin" @class(['rounded-2xl p-4 sm:p-5 space-y-3 border', 'bg-warn-bg text-warn-ink border-warn-line' => $lama->isNotEmpty(), 'card' => $lama->isEmpty()]) role="status" aria-labelledby="judulPengingatPin">
+    <section id="pengingat-pin" data-panduan="pin-pengingat" @class(['rounded-2xl p-4 sm:p-5 space-y-3 border', 'bg-warn-bg text-warn-ink border-warn-line' => $lama->isNotEmpty(), 'card' => $lama->isEmpty()]) role="status" aria-labelledby="judulPengingatPin">
         <div>
             <h2 id="judulPengingatPin" class="font-head font-bold text-[18px]">Pengingat: {{ $pengingat->sum('n') }} lulusan belum ada PIN</h2>
             <p class="text-[15px] mt-0.5">

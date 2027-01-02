@@ -13,7 +13,7 @@
             <a href="{{ route('admin.tanda-terima.qr') }}" class="btn-outline btn-sm">QR isi tanda terima lulusan</a></p>
     </div>
 
-    <form method="GET" action="{{ route('admin.tanda-terima') }}" class="card p-4 sm:p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+    <form data-panduan="terima-nim" method="GET" action="{{ route('admin.tanda-terima') }}" class="card p-4 sm:p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-end">
         <div>
             <label for="nim" class="lbl">NIM lulusan</label>
             <input id="nim" name="nim" value="{{ $nim }}" class="field" inputmode="numeric" list="daftar-siap" placeholder="Ketik atau pilih NIM" autocomplete="off">
@@ -32,7 +32,7 @@
     @endif
 
     @if ($l)
-        <div class="rounded-2xl bg-navy text-white p-5 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-[14px]">
+        <div data-panduan="terima-data" class="rounded-2xl bg-navy text-white p-5 sm:p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-[14px]">
             <div class="col-span-2 sm:col-span-4">
                 <p class="font-head font-bold text-lime text-[13px]">{{ $l->tahap->label() }}</p>
                 <p class="font-serif font-bold text-[24px]">{{ $l->nama }}</p>
@@ -47,7 +47,7 @@
         @php $isian = $l->pengisianTandaTerima; @endphp
         @unless ($l->tandaTerima)
             @php $tautan = route('terima', $l->nim); @endphp
-            <div class="card p-4 sm:p-5 grid grid-cols-[112px_1fr] gap-4 items-center">
+            <div data-panduan="terima-qr" class="card p-4 sm:p-5 grid grid-cols-[112px_1fr] gap-4 items-center">
                 <img src="{{ \App\Support\Qr::dataUri($tautan, 112) }}" alt="QR isi tanda terima {{ $l->nim }}" class="w-28 h-28 bg-white rounded-lg p-1">
                 <div class="space-y-2 min-w-0">
                     <p class="font-head font-bold">Tautan isi tanda terima untuk lulusan</p>
@@ -64,7 +64,7 @@
         @endunless
         @if ($l->tandaTerima)
             @php $r = $l->tandaTerima; @endphp
-            <div class="card p-5 sm:p-6 space-y-2">
+            <div data-panduan="terima-selesai" class="card p-5 sm:p-6 space-y-2">
                 <p class="pill bg-teal-soft text-teal-ink">Diterima</p>
                 <h2 class="font-serif font-bold text-[24px]">{{ TandaTerimaService::waktu($r->diterima_at) }}</h2>
                 <p class="text-body">{{ $r->caraLabel() }}{{ $r->acara_wisuda ? ' · '.$r->acara_wisuda : '' }} ·
@@ -106,7 +106,7 @@
                     </div>
                 @endif
 
-                <fieldset class="card p-4 sm:p-5 space-y-3">
+                <fieldset data-panduan="terima-cara" class="card p-4 sm:p-5 space-y-3">
                     <legend class="lbl text-[16px] float-left w-full">Cara penyerahan</legend>
                     <div class="grid sm:grid-cols-2 gap-2.5 clear-both">
                         <label class="opt"><input type="radio" name="cara" value="loket" x-model="cara" class="w-5 h-5 accent-teal">Di loket akademik (diisi lulusan)</label>
@@ -114,7 +114,7 @@
                     </div>
                 </fieldset>
 
-                <div class="card p-4 sm:p-5 border-2 border-teal">
+                <div data-panduan="terima-waktu" class="card p-4 sm:p-5 border-2 border-teal">
                     <p class="lbl text-[16px]">Tanggal dan jam diterima</p>
                     <div class="grid grid-cols-2 gap-3">
                         <div><label for="tanggal" class="sr-only">Tanggal diterima</label><input id="tanggal" name="tanggal" type="date" class="field" value="{{ old('tanggal', $sekarang->format('Y-m-d')) }}" max="{{ $sekarang->format('Y-m-d') }}"></div>
@@ -131,7 +131,7 @@
                     </div>
                 </div>
 
-                <fieldset class="card p-4 sm:p-5 space-y-3" x-show="cara === 'loket' && {{ $isian ? 'false' : 'true' }}">
+                <fieldset data-panduan="terima-penerima" class="card p-4 sm:p-5 space-y-3" x-show="cara === 'loket' && {{ $isian ? 'false' : 'true' }}">
                     <legend class="lbl text-[16px] float-left w-full">Ijazah diambil oleh</legend>
                     <div class="grid grid-cols-2 gap-2.5 clear-both">
                         <label class="opt"><input type="radio" name="penerima" value="sendiri" x-model="penerima" class="w-5 h-5 accent-teal">Sendiri</label>
@@ -157,7 +157,7 @@
                     <p class="text-[14px] text-muted">Tanda tangan lulusan diambil dari daftar terima wisuda, jadi kotak tanda tangan penerima tidak wajib.</p>
                 </div>
 
-                <fieldset class="card p-4 sm:p-5 space-y-1">
+                <fieldset data-panduan="terima-dokumen" class="card p-4 sm:p-5 space-y-1">
                     <legend class="lbl text-[16px] float-left w-full">Dokumen yang diterima</legend>
                     @foreach ($tt['dokumen'] as $k => $label)
                         <label class="flex items-center gap-3 min-h-[44px] clear-both"><input type="checkbox" name="dokumen[]" value="{{ $k }}" class="w-5 h-5 accent-teal" @checked(in_array($k, old('dokumen', ['ijazah', 'transkrip']), true))>{{ $label }}</label>
@@ -172,7 +172,7 @@
                 </label>
                 @error('pemeriksaan') <p class="err">{{ $message }}</p> @enderror
 
-                <div class="grid sm:grid-cols-2 gap-4">
+                <div data-panduan="terima-ttd" class="grid sm:grid-cols-2 gap-4">
                     <div class="card p-4" x-data="padTtd('ttd_penerima', null)" :class="cara === 'wisuda' && 'opacity-60'" @if ($isian) x-show="cara === 'wisuda'" x-cloak @endif>
                         <div class="flex justify-between items-center mb-2">
                             <span class="lbl mb-0" id="lbl-ttd-penerima">Tanda tangan penerima <span x-show="cara === 'wisuda'" x-cloak class="font-normal text-muted">(tidak wajib)</span></span>
@@ -199,7 +199,7 @@
                     @error('foto') <p class="err mt-2">{{ $message }}</p> @enderror
                 </div>
 
-                <button class="btn-primary w-full min-h-[56px] text-[17px]">Simpan Tanda Terima</button>
+                <button data-panduan="terima-simpan" class="btn-primary w-full min-h-[56px] text-[17px]">Simpan Tanda Terima</button>
                 <p class="text-[14px] text-muted text-center">Setelah disimpan, tahap menjadi Diterima dan PDF tanda terima dikirim ke email lulusan{{ $l->email ? ' ('.$l->email.')' : '' }}.</p>
             </form>
         @endif
